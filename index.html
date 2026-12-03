@@ -27,7 +27,7 @@
       padding: 12px 16px; background: rgba(17, 24, 39, 0.96);
       border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
     }
-    .top-left { display: flex; align-items: center; gap: 10px; }
+    .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .menu-btn {
       width: 40px; height: 40px; border-radius: 10px;
@@ -72,7 +72,7 @@
     .nav-btn:hover { background: var(--panel-2); }
     .nav-btn.active { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent); }
 
-    .main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+    .main { max-width: 1380px; margin: 0 auto; padding: 16px; }
     .section { display: none; }
     .section.active { display: block; }
 
@@ -96,6 +96,9 @@
       font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer;
       white-space: nowrap;
     }
+    .btn-sm {
+      padding: 6px 10px; font-size: 12px; border-radius: 8px;
+    }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: #0284c7; }
     .btn-primary:hover { background: #0369a1; }
@@ -108,14 +111,23 @@
     .btn-red { background: var(--red); }
     .btn-red:hover { background: #b91c1c; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-copy { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+    .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-copy.copied { background: rgba(22, 163, 74, 0.25); border-color: #4ade80; color: #86efac; }
 
-    .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
     .subtab-btn {
-      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--panel); color: #cbd5e1; font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
     .subtab-btn.active {
-      background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: var(--accent);
+      background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent);
+    }
+    .subtab-btn.highlight-given {
+      border-color: rgba(250, 204, 21, 0.5); color: #fde047;
+    }
+    .subtab-btn.highlight-given.active {
+      background: rgba(234, 179, 8, 0.2); border-color: #facc15; color: #fef08a;
     }
 
     .excel-grid {
@@ -123,6 +135,41 @@
     }
     @media (max-width: 760px) { .excel-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 440px) { .excel-grid { grid-template-columns: 1fr; } }
+
+    /* KOMPYUTER EKRANIDA 4 TA AVTOSALONNI BIR VAQTDA YONMA-YON KO'RISH */
+    .four-brands-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1150px) {
+      .four-brands-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .four-brands-grid { grid-template-columns: 1fr; }
+    }
+
+    .brand-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 220px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .brand-col-head {
+      position: sticky; top: 0; z-index: 2;
+      padding: 8px 10px; border-radius: 8px;
+      font-weight: 800; font-size: 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand-col-head.kia { background: #1e3a8a; color: #eff6ff; }
+    .brand-col-head.haval { background: #115e59; color: #f0fdfa; }
+    .brand-col-head.changan { background: #92400e; color: #fffbeb; }
+    .brand-col-head.chery { background: #581c87; color: #faf5ff; }
 
     .worker-lock-banner {
       padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px;
@@ -165,24 +212,24 @@
       padding: 10px 14px; margin-bottom: 12px; font-size: 13px;
     }
     .history-frame {
-      background: var(--bg);
+      background: var(--panel);
       border: 1px solid #334663;
       border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
     .history-frame.bonus-frame { border-left-color: #f59e0b; }
     .hf-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-bottom: 5px;
     }
-    .hf-worker { font-size: 14px; font-weight: 700; color: #38bdf8; }
-    .hf-time { font-size: 12px; color: #cbd5e1; background: var(--panel-2); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); }
-    .hf-prod { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .hf-meta { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
-    .hf-qty { font-size: 14px; font-weight: 800; color: #4ade80; }
+    .hf-worker { font-size: 13px; font-weight: 700; color: #38bdf8; }
+    .hf-time { font-size: 11.5px; color: #cbd5e1; background: var(--panel-2); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .hf-prod { font-size: 13.5px; font-weight: 700; margin-bottom: 5px; line-height: 1.35; }
+    .hf-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .hf-qty { font-size: 13.5px; font-weight: 800; color: #4ade80; }
+    .hf-copy-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -210,9 +257,12 @@
   <div class="top-left">
     <button type="button" class="menu-btn" id="menuBtn" onclick="toggleDrawer(true)" title="Menyu" style="display:none;">☰</button>
     <h1 class="page-title" id="headerTitle">4 Avtosalon — Ombor & Tarix</h1>
+    <button type="button" class="btn btn-amber" onclick="openGivenSectionDirect()">
+      📋 Kimga qaysi avtosalondan nima berilgani
+    </button>
   </div>
   <div class="top-right">
-    <span class="role-badge" id="roleBadge">Oddiy ko'rinish (faqat ko'rish)</span>
+    <span class="role-badge" id="roleBadge">Oddiy ko'rinish (o'zgartirib bo'lmaydi)</span>
     <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
     <button type="button" class="btn btn-primary" id="loginOpenBtn" onclick="openLoginModal()">Kirish</button>
     <button type="button" class="btn btn-red" id="logoutBtn" onclick="logoutSession()" style="display:none;">Chiqish</button>
@@ -266,21 +316,80 @@
         <button type="button" class="btn btn-scan" onclick="downloadBrandExcel('CHERY')">📊 CHERY Excel</button>
       </div>
       <div class="item-meta" style="margin-top:8px;">
-        Har bir Excel faylda qator va ustun chiziqlari, ranglar, <strong>Tovar nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qoldiq (dona)</strong> aniq ko'rsatiladi. Ma'lumotlar har 30 soniyada avtomatik yangilanib turadi.
+        Har bir Excel faylda qator va ustun chiziqlari, ranglar, <strong>Tovar nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qoldiq (dona)</strong> aniq ko'rsatiladi. Yangilanish har 10 soniyada avtomatik ishlaydi.
       </div>
     </div>
 
-    <!-- ICHKI KO'RINISHLAR -->
+    <!-- ASOSIY KNOPKALAR -->
     <div class="tabs-bar">
+      <button type="button" class="subtab-btn highlight-given" id="tabGiven" onclick="switchPublicTab('given')">
+        📋 Kimga qaysi avtosalondan nima berilgani
+      </button>
       <button type="button" class="subtab-btn active" id="tabStock" onclick="switchPublicTab('stock')">
         📦 4 ta ombor ostatkasi
       </button>
       <button type="button" class="subtab-btn" id="tabAlerts" onclick="switchPublicTab('alerts')">
         ⚠️ Kam qolgan va tugagan tovarlar
       </button>
-      <button type="button" class="subtab-btn" id="tabGiven" onclick="switchPublicTab('given')">
-        📋 Kimga nima berilgani (ochiq ko'rish)
-      </button>
+    </div>
+
+    <!-- KİMGA QAYSİ AVTOSALONDAN NİMA BERİLGANİ (4 USTUN BIR VAQTDA + NOMI VA ARTIKULINI ALOHIDA NUSXALASH) -->
+    <div class="card" id="pubGivenCard" style="display:none;">
+      <h3>Kimga qaysi avtosalondan nima berilgani (4 avtosalon bir vaqtda)</h3>
+      <div class="filter-grid">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Ishchi bo'yicha filtr</label>
+          <select id="pubHistoryWorkerFilter" onchange="renderPublicGivenHistory()">
+            <option value="">Barcha ishchilar</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi</label>
+          <input type="date" id="pubHistoryFromDate" onchange="renderPublicGivenHistory()">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi</label>
+          <input type="date" id="pubHistoryToDate" onchange="renderPublicGivenHistory()">
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-ghost" onclick="resetPublicHistoryFilters()">Tozalash</button>
+        </div>
+      </div>
+
+      <!-- KOMPYUTER EKRANIDA 4 TA AVTOSALONNI BIR VAQTDA KO'RISH -->
+      <div class="four-brands-grid">
+        <div class="brand-col">
+          <div class="brand-col-head kia">
+            <span>KIA</span>
+            <span id="countColKIA">0</span>
+          </div>
+          <div id="colGivenKIA"></div>
+        </div>
+
+        <div class="brand-col">
+          <div class="brand-col-head haval">
+            <span>HAVAL</span>
+            <span id="countColHAVAL">0</span>
+          </div>
+          <div id="colGivenHAVAL"></div>
+        </div>
+
+        <div class="brand-col">
+          <div class="brand-col-head changan">
+            <span>CHANGAN</span>
+            <span id="countColCHANGAN">0</span>
+          </div>
+          <div id="colGivenCHANGAN"></div>
+        </div>
+
+        <div class="brand-col">
+          <div class="brand-col-head chery">
+            <span>CHERY</span>
+            <span id="countColCHERY">0</span>
+          </div>
+          <div id="colGivenCHERY"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 4 TA OMBOR OSTATKASI -->
@@ -331,31 +440,6 @@
         </div>
       </div>
       <div id="lowAndZeroList"></div>
-    </div>
-
-    <!-- KİMGA NİMA BERİLGANİ (HAMMAGA OCHIQ, LEKIN O'ZGARTIRIB BO'LMAYDI) -->
-    <div class="card" id="pubGivenCard" style="display:none;">
-      <h3>4 ta ombordan kimga, qachon va nima berilgani (faqat ko'rish)</h3>
-      <div class="filter-grid">
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Ishchi bo'yicha filtr</label>
-          <select id="pubHistoryWorkerFilter" onchange="renderPublicGivenHistory()">
-            <option value="">Barcha ishchilar</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi</label>
-          <input type="date" id="pubHistoryFromDate" onchange="renderPublicGivenHistory()">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi</label>
-          <input type="date" id="pubHistoryToDate" onchange="renderPublicGivenHistory()">
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-ghost" onclick="resetPublicHistoryFilters()">Tozalash</button>
-        </div>
-      </div>
-      <div id="publicGivenHistoryList"></div>
     </div>
 
   </section>
@@ -687,7 +771,7 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
   const LS_BONUS_WORKER = "ombor_selected_bonus_worker_v1";
-  const AUTO_SYNC_MS = 30000; // Har 30 soniyada avtomatik yangilash
+  const AUTO_SYNC_MS = 10000; // Har 10 soniyada avtomatik yangilanish
 
   const ADMIN_USER = "admin";
   const ADMIN_PASS = "KIAD90777";
@@ -718,6 +802,42 @@
 
   function formatShortTime(d) {
     return d.toTimeString().slice(0, 8);
+  }
+
+  /* NOMINI VA ARTIKULINI ALOHIDA NUSXALASH */
+  async function copySingleValue(text, btnEl, defaultLabel) {
+    const clean = String(text || "").trim();
+    if (!clean || clean === "-") return;
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(clean);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = clean;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+
+      if (btnEl) {
+        btnEl.classList.add("copied");
+        btnEl.textContent = "✓ Nusxalandi";
+        setTimeout(() => {
+          btnEl.classList.remove("copied");
+          btnEl.textContent = defaultLabel;
+        }, 1300);
+      }
+    } catch (e) {
+      alert("Nusxalab bo'lmadi: " + e.message);
+    }
+  }
+
+  /* SAYTGA KIRGANDAYOQ ALOHIDA KNOPKADAN KİMGA QAYSİ AVTOSALONDAN NİMA BERİLGANİNİ OCHISH */
+  function openGivenSectionDirect() {
+    switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
+    switchPublicTab("given");
   }
 
   /* 4 TA OMBOR UCHUN CHIZIQLI VA RANGLI EXCEL (.xls) YUKLAB OLISH */
@@ -953,7 +1073,7 @@
       }
 
       pill.className = "sync-pill ok";
-      pill.textContent = "Avto-yangilangan (" + formatShortTime(new Date()) + ")";
+      pill.textContent = "Avto (" + formatShortTime(new Date()) + ")";
     } catch (err) {
       pill.className = "sync-pill err";
       pill.textContent = "Sheets ulanish xatosi";
@@ -1092,11 +1212,35 @@
     renderPublicGivenHistory();
   }
 
+  function renderGivenCardHtml(h) {
+    const prodName = String(h.productName || "");
+    const artikul = String(h.artikul || "");
+    const qty = Number(h.qty || 0);
+
+    return `
+      <div class="history-frame">
+        <div class="hf-top">
+          <span class="hf-worker">Ishchi: ${escapeHtml(h.workerName || "Noma'lum")}</span>
+          <span class="hf-time mono">${escapeHtml(h.time || "-")}</span>
+        </div>
+        <div class="hf-prod">${escapeHtml(prodName)} — <span class="hf-qty">${qty} dona</span></div>
+        <div class="hf-meta">
+          <span>Artikul: <span class="mono">${escapeHtml(artikul || "-")}</span></span>
+          ${h.note ? `<span>Izoh: ${escapeHtml(h.note)}</span>` : ""}
+        </div>
+        <div class="hf-copy-row">
+          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(prodName)}', this, '📋 Nomini nusxa')">📋 Nomini nusxa</button>
+          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(artikul)}', this, '📋 Artikulni nusxa')">📋 Artikulni nusxa</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* 4 TA AVTOSALONNI KOMPYUTER EKRANIDA BIR VAQTDA YONMA-YON CHIQARISH */
   function renderPublicGivenHistory() {
     const wFilter = document.getElementById("pubHistoryWorkerFilter").value;
     const fDate = document.getElementById("pubHistoryFromDate").value;
     const tDate = document.getElementById("pubHistoryToDate").value;
-    const box = document.getElementById("publicGivenHistoryList");
 
     const filtered = (issueHistory || []).filter(h => {
       if (wFilter && String(h.workerName || "") !== wFilter) return false;
@@ -1106,24 +1250,27 @@
       return true;
     });
 
-    if (!filtered.length) {
-      box.innerHTML = `<div class="item-meta">Berilgan tovarlar tarixi topilmadi.</div>`;
-      return;
-    }
+    const brandMap = { KIA: [], HAVAL: [], CHANGAN: [], CHERY: [] };
+    filtered.forEach(h => {
+      const b = String(h.brand || "").trim().toUpperCase();
+      if (brandMap[b]) {
+        brandMap[b].push(h);
+      } else {
+        brandMap.KIA.push(h);
+      }
+    });
 
-    box.innerHTML = filtered.slice(0, 80).map((h, index) => `
-      <div class="history-frame">
-        <div class="hf-top">
-          <span class="hf-worker">#${filtered.length - index} • ${escapeHtml(h.workerName || "Noma'lum")}</span>
-          <span class="hf-time mono">🕒 ${escapeHtml(h.time || "-")}</span>
-        </div>
-        <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
-        <div class="hf-meta">
-          <span>Artikul: <span class="mono">${escapeHtml(h.artikul || "-")}</span></span>
-          <span>Izoh: ${escapeHtml(h.note || "-")}</span>
-        </div>
-      </div>
-    `).join("");
+    ["KIA", "HAVAL", "CHANGAN", "CHERY"].forEach(b => {
+      const list = brandMap[b];
+      const countEl = document.getElementById("countCol" + b);
+      const colEl = document.getElementById("colGiven" + b);
+      if (countEl) countEl.textContent = list.length + " ta";
+      if (colEl) {
+        colEl.innerHTML = list.length
+          ? list.map(renderGivenCardHtml).join("")
+          : `<div class="item-meta" style="padding:8px;">Berilgan tovar yo'q.</div>`;
+      }
+    });
   }
 
   function toggleDrawer(open) {
@@ -1793,6 +1940,10 @@
           <span>Artikul: <span class="mono">${escapeHtml(h.artikul || "-")}</span></span>
           <span>Shtrix-kod: <span class="mono">${escapeHtml(h.barcode || "-")}</span></span>
           <span>Izoh: ${escapeHtml(h.note || "-")}</span>
+        </div>
+        <div class="hf-copy-row">
+          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(h.productName || "")}', this, '📋 Nomini nusxa')">📋 Nomini nusxa</button>
+          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(h.artikul || "")}', this, '📋 Artikulni nusxa')">📋 Artikulni nusxa</button>
         </div>
       </div>
     `).join("");
