@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ombor Boshqaruvi — KIA, HAVAL, CHANGAN, CHERY</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h2 { margin: 0 0 12px; font-size: 20px; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 12px; background: #1e293b; padding: 5px 10px; border-radius: 20px; color: #94a3b8; }
+    .search-box { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input, select { padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 15px; outline: none; }
+    input:focus, select:focus { border-color: #38bdf8; }
+    #searchInput { flex: 1; min-width: 220px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid #334155; }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #0284c7; }
+    .stock { font-size: 16px; font-weight: 700; color: #4ade80; }
+    .stock.zero { color: #f87171; }
+    .title { font-size: 15px; font-weight: 600; margin: 6px 0; }
+    .meta { font-size: 13px; color: #94a3b8; margin-bottom: 10px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button { padding: 10px; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; color: #fff; }
+    .btn-in { background: #16a34a; }
+    .btn-out { background: #dc2626; }
+    .btn-ret { background: #d97706; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal-box { background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 400px; border: 1px solid #475569; }
+    .modal-box h3 { margin-top: 0; }
+    .modal-box input { width: 100%; margin-bottom: 10px; }
+    .modal-btns { display: flex; gap: 8px; }
+    .modal-btns button { flex: 1; }
+    .btn-cancel { background: #475569; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>📦 Ombor Nazorati <span class="badge" id="syncStatus">Yuklanmoqda...</span></h2>
+
+  <div class="search-box">
+    <select id="brandFilter" onchange="render()">
+      <option value="">Barcha brendlar</option>
+      <option value="KIA">KIA</option>
+      <option value="HAVAL">HAVAL</option>
+      <option value="CHANGAN">CHANGAN</option>
+      <option value="CHERY">CHERY</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="Shtrix-kod skanerlang yoki artikul / nom yozing..." oninput="render()" autofocus>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="mTitle">Amal</h3>
+    <p id="mProd" style="font-size:14px;color:#cbd5e1;"></p>
+    <input type="number" id="mQty" placeholder="Miqdor (dona)" min="1" value="1">
+    <input type="text" id="mBarcode" placeholder="Shtrix-kod (agar bo'sh bo'lsa skanerlang)">
+    <input type="text" id="mNote" placeholder="Izoh (kimga berildi / kimdan keldi)">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Bekor qilish</button>
+      <button id="mSubmit" class="btn-in" onclick="submitAction()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
+
+  let products = [];
+  let currentItem = null;
+  let currentAmal = '';
+
+  async function loadData() {
+    try {
+      const res = await fetch(API_URL + "?action=getProducts");
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Xatolik
