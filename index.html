@@ -14,7 +14,6 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --green: #16a34a;
-      --red: #dc2626;
       --amber: #d97706;
     }
 
@@ -101,7 +100,6 @@
     .btn-amber { background: var(--amber); }
     .btn-amber:hover { background: #b45309; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-del { background: rgba(220, 38, 38, 0.18); color: #fca5a5; border: 1px solid rgba(220, 38, 38, 0.4); padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 
     .worker-lock-banner {
       padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px;
@@ -113,7 +111,7 @@
 
     .worker-chip {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 12px; border-radius: 999px;
+      padding: 7px 14px; border-radius: 999px;
       background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
     }
 
@@ -159,7 +157,7 @@
     <button type="button" class="menu-btn" onclick="toggleDrawer(true)" title="Menyu">☰</button>
     <h1 class="page-title" id="headerTitle">Ishchiga Tovar Berish</h1>
   </div>
-  <span class="sync-pill" id="syncStatus">Yuklanmoqda...</span>
+  <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
 </header>
 
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
@@ -178,7 +176,7 @@
     ➕ Yangi tovar qo'shish
   </button>
   <button type="button" class="nav-btn" data-sec="sec-workers" onclick="switchSection('sec-workers', 'Ishchilar va Tarix')">
-    👷 Ishchilar va o'chmas tarix
+    👷 Ishchilar va Sheets tarixi
   </button>
 </aside>
 
@@ -218,7 +216,7 @@
   <!-- 2. OMBOR BAZASI -->
   <section class="section" id="sec-catalog">
     <div class="card">
-      <h3>Ombor bazasi</h3>
+      <h3>Ombor bazasi (Google Sheets)</h3>
       <div class="row" style="margin-bottom:12px;">
         <div class="grow">
           <input type="text" id="catalogSearchInput" placeholder="Shtrix-kod, artikul yoki nom bo'yicha qidiring..." oninput="renderCatalogList()" onkeydown="onCatalogSearchKey(event)">
@@ -234,7 +232,7 @@
   <!-- 3. YANGI TOVAR QO'SHISH -->
   <section class="section" id="sec-add">
     <div class="card">
-      <h3>Yangi kelgan tovarni qo'shish</h3>
+      <h3>Yangi kelgan tovarni qo'shish (Google Sheets'ga)</h3>
       <div class="grid-2">
         <div>
           <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Brend</label>
@@ -264,7 +262,7 @@
       </div>
       <div class="row" style="margin-top:14px;">
         <button type="button" class="btn btn-green" id="btnAddNewProd" onclick="addNewProduct()">
-          + Bazaga qo'shish
+          + Sheets bazaga qo'shish
         </button>
       </div>
     </div>
@@ -274,14 +272,14 @@
   <section class="section" id="sec-workers">
     <div class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">Saqlangan ishchilar ro'yxati</h3>
+        <h3 style="margin:0;">Ishchilar ro'yxati (Google Sheets)</h3>
         <button type="button" class="btn btn-green" onclick="openAddWorkerModal()">+ Ishchi qo'shish</button>
       </div>
       <div id="workersListChips" class="row"></div>
     </div>
 
     <div class="card">
-      <h3>Kimga nima berilgani tarixi (doimiy saqlanadi)</h3>
+      <h3>Kimga nima berilgani tarixi (Google Sheets — Berilgan_Tarix)</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -295,7 +293,7 @@
             </tr>
           </thead>
           <tbody id="historyBody">
-            <tr><td colspan="6" style="text-align:center;color:var(--muted);">Hozircha berilgan tovarlar tarixi yo'q.</td></tr>
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);">Yuklanmoqda...</td></tr>
           </tbody>
         </table>
       </div>
@@ -329,7 +327,7 @@
     <input type="text" id="assignBarcodeInput" placeholder="Shtrix-kod..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveBarcodeToProduct();}">
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeBarcodeModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-primary" onclick="saveBarcodeToProduct()">Shtrix-kodni saqlash</button>
+      <button type="button" class="btn btn-primary" id="saveBarcodeBtn" onclick="saveBarcodeToProduct()">Sheets'ga saqlash</button>
     </div>
   </div>
 </div>
@@ -344,7 +342,7 @@
     <input type="text" id="newWorkerRole" placeholder="Masalan: Mexanik / KIA bo'limi">
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeAddWorkerModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-green" onclick="saveNewWorker()">Saqlash</button>
+      <button type="button" class="btn btn-green" id="saveWorkerBtn" onclick="saveNewWorker()">Sheets'ga saqlash</button>
     </div>
   </div>
 </div>
@@ -352,122 +350,59 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
 
-  const LS_WORKERS = "ombor_workers_permanent_v2";
-  const LS_SELECTED_WORKER = "ombor_selected_worker_v2";
-  const LS_HISTORY = "ombor_issue_history_permanent_v2";
-  const LS_BARCODES = "ombor_custom_barcodes_v2";
-  const LS_LOCAL_PRODS = "ombor_local_added_products_v2";
-
   let products = [];
-  let workers = loadJson(LS_WORKERS, []);
-  let issueHistory = loadJson(LS_HISTORY, []);
-  let customBarcodes = loadJson(LS_BARCODES, {});
-  let localAddedProducts = loadJson(LS_LOCAL_PRODS, []);
-
-  let selectedWorkerId = localStorage.getItem(LS_SELECTED_WORKER) || "";
+  let workers = [];
+  let issueHistory = [];
+  let selectedWorkerId = "";
   let modalTargetProduct = null;
   let barcodeTargetProduct = null;
 
-  function loadJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
-
-  function saveJson(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (_) {}
-  }
-
-  function mergeWorkers(serverWorkers) {
-    const map = new Map();
-    (workers || []).forEach(w => {
-      if (w && w.name) map.set(String(w.id || w.name).toLowerCase(), w);
+  async function postToSheets(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
     });
-    (serverWorkers || []).forEach(w => {
-      if (w && w.name) {
-        const key = String(w.id || w.name).toLowerCase();
-        map.set(key, {
-          id: String(w.id || ("w_" + key)),
-          name: String(w.name).trim(),
-          role: String(w.role || "").trim()
-        });
-      }
-    });
-    return Array.from(map.values());
+    return await res.json();
   }
 
-  async function syncWorkersFromServer() {
-    try {
-      const res = await fetch(API_URL + "?action=getWorkers", { cache: "no-store" });
-      const json = await res.json();
-      if (json && json.ok && Array.isArray(json.workers)) {
-        workers = mergeWorkers(json.workers);
-        saveJson(LS_WORKERS, workers);
-      }
-    } catch (_) {}
-  }
-
-  function mergeBarcodesAndLocal(serverItems) {
-    const map = new Map();
-    (serverItems || []).forEach((p, i) => {
-      const key = String(p.id ?? p.artikul ?? ("srv_" + i));
-      const mergedBarcode = customBarcodes[key] || p.shtrix || "";
-      map.set(key, {
-        ...p,
-        _key: key,
-        shtrix: mergedBarcode,
-        ostatka: Number(p.ostatka || 0)
-      });
-    });
-
-    (localAddedProducts || []).forEach(lp => {
-      const key = String(lp._key || lp.id);
-      if (!map.has(key)) {
-        map.set(key, {
-          ...lp,
-          shtrix: customBarcodes[key] || lp.shtrix || "",
-          ostatka: Number(lp.ostatka || 0)
-        });
-      }
-    });
-
-    return Array.from(map.values());
-  }
-
-  async function loadAllData() {
+  async function loadAllFromSheets() {
     const pill = document.getElementById("syncStatus");
     pill.className = "sync-pill";
-    pill.textContent = "Yuklanmoqda...";
+    pill.textContent = "Sheets yuklanmoqda...";
+
+    try {
+      const [pRes, wRes, hRes] = await Promise.all([
+        fetch(API_URL + "?action=getProducts", { cache: "no-store" }),
+        fetch(API_URL + "?action=getWorkers", { cache: "no-store" }),
+        fetch(API_URL + "?action=getHistory", { cache: "no-store" })
+      ]);
+
+      const pJson = await pRes.json();
+      const wJson = await wRes.json();
+      const hJson = await hRes.json();
+
+      if (!pJson.ok) throw new Error(pJson.error || "Baza yuklanmadi");
+
+      products = (pJson.items || []).map((p, idx) => ({
+        ...p,
+        _key: String(p.row ?? p.id ?? idx),
+        ostatka: Number(p.ostatka || 0)
+      }));
+      workers = (wJson && wJson.ok && Array.isArray(wJson.workers)) ? wJson.workers : [];
+      issueHistory = (hJson && hJson.ok && Array.isArray(hJson.history)) ? hJson.history : [];
+
+      pill.className = "sync-pill ok";
+      pill.textContent = "Sheets ulangan (" + products.length + ")";
+    } catch (err) {
+      pill.className = "sync-pill err";
+      pill.textContent = "Sheets ulanish xatosi";
+      alert("Google Sheets bilan ulanishda xato: " + err.message);
+    }
 
     renderWorkersSelect();
     renderWorkersChips();
     renderHistory();
     onWorkerChange();
-
-    await syncWorkersFromServer();
-    renderWorkersSelect();
-    renderWorkersChips();
-    onWorkerChange();
-
-    try {
-      const res = await fetch(API_URL + "?action=getProducts", { cache: "no-store" });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Xatolik");
-
-      products = mergeBarcodesAndLocal(json.items || []);
-      pill.className = "sync-pill ok";
-      pill.textContent = "Baza ulangan (" + products.length + ")";
-    } catch (err) {
-      products = mergeBarcodesAndLocal([]);
-      pill.className = "sync-pill err";
-      pill.textContent = "Mahalliy rejim";
-    }
-
     renderIssueList();
     renderCatalogList();
   }
@@ -485,11 +420,8 @@
     toggleDrawer(false);
 
     if (sectionId === "sec-issue") {
-      renderWorkersSelect();
-      onWorkerChange();
       setTimeout(() => document.getElementById("issueSearchInput").focus(), 60);
     } else if (sectionId === "sec-catalog") {
-      renderCatalogList();
       setTimeout(() => document.getElementById("catalogSearchInput").focus(), 60);
     } else if (sectionId === "sec-workers") {
       renderWorkersChips();
@@ -516,68 +448,45 @@
       return;
     }
 
-    const exists = workers.find(w => w.name.toLowerCase() === name.toLowerCase());
-    if (exists) {
-      selectedWorkerId = exists.id;
-      localStorage.setItem(LS_SELECTED_WORKER, selectedWorkerId);
+    const btn = document.getElementById("saveWorkerBtn");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
+
+    try {
+      const json = await postToSheets({
+        action: "addWorker",
+        id: "w_" + Date.now(),
+        name,
+        role
+      });
+      if (!json.ok) throw new Error(json.error || "Ishchi saqlanmadi");
+
+      const savedWorker = json.worker || { id: "w_" + Date.now(), name, role };
+      if (!workers.some(w => w.id === savedWorker.id)) {
+        workers.push(savedWorker);
+      }
+      selectedWorkerId = savedWorker.id;
       renderWorkersSelect();
       renderWorkersChips();
       onWorkerChange();
       closeAddWorkerModal();
-      return;
+    } catch (err) {
+      alert("Sheets'ga ishchi yozishda xato: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sheets'ga saqlash";
     }
-
-    const newW = {
-      id: "w_" + Date.now(),
-      name,
-      role
-    };
-
-    workers.push(newW);
-    saveJson(LS_WORKERS, workers);
-    selectedWorkerId = newW.id;
-    localStorage.setItem(LS_SELECTED_WORKER, selectedWorkerId);
-
-    try {
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "addWorker",
-          id: newW.id,
-          name: newW.name,
-          role: newW.role
-        })
-      });
-    } catch (_) {}
-
-    renderWorkersSelect();
-    renderWorkersChips();
-    onWorkerChange();
-    closeAddWorkerModal();
-  }
-
-  function deleteWorker(id) {
-    workers = workers.filter(w => w.id !== id);
-    saveJson(LS_WORKERS, workers);
-    if (selectedWorkerId === id) {
-      selectedWorkerId = "";
-      localStorage.removeItem(LS_SELECTED_WORKER);
-    }
-    renderWorkersSelect();
-    renderWorkersChips();
-    onWorkerChange();
   }
 
   function renderWorkersSelect() {
     const sel = document.getElementById("issueWorkerSelect");
-    const targetId = selectedWorkerId || sel.value;
+    const current = selectedWorkerId || sel.value;
     sel.innerHTML = `<option value="">— Ishchini tanlang —</option>` + workers.map(w =>
       `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}${w.role ? " (" + escapeHtml(w.role) + ")" : ""}</option>`
     ).join("");
-
-    if (targetId && workers.some(w => w.id === targetId)) {
-      sel.value = targetId;
-      selectedWorkerId = targetId;
+    if (current && workers.some(w => w.id === current)) {
+      sel.value = current;
+      selectedWorkerId = current;
     } else {
       sel.value = "";
       selectedWorkerId = "";
@@ -587,25 +496,16 @@
   function renderWorkersChips() {
     const box = document.getElementById("workersListChips");
     if (!workers.length) {
-      box.innerHTML = `<span class="item-meta">Hali ishchi qo'shilmagan.</span>`;
+      box.innerHTML = `<span class="item-meta">Sheets'da hali ishchi yo'q.</span>`;
       return;
     }
-    box.innerHTML = workers.map(w => `
-      <span class="worker-chip">
-        <span><strong>${escapeHtml(w.name)}</strong>${w.role ? " • " + escapeHtml(w.role) : ""}</span>
-        <button type="button" class="btn-del" onclick="deleteWorker('${escapeAttr(w.id)}')" title="O'chirish">✕</button>
-      </span>
-    `).join("");
+    box.innerHTML = workers.map(w =>
+      `<span class="worker-chip"><strong>${escapeHtml(w.name)}</strong>${w.role ? " • " + escapeHtml(w.role) : ""}</span>`
+    ).join("");
   }
 
   function onWorkerChange() {
     selectedWorkerId = document.getElementById("issueWorkerSelect").value;
-    if (selectedWorkerId) {
-      localStorage.setItem(LS_SELECTED_WORKER, selectedWorkerId);
-    } else {
-      localStorage.removeItem(LS_SELECTED_WORKER);
-    }
-
     const block = document.getElementById("issueProductBlock");
     const banner = document.getElementById("workerStatusBanner");
     const worker = workers.find(w => w.id === selectedWorkerId);
@@ -739,58 +639,39 @@
     const worker = workers.find(w => w.id === selectedWorkerId);
     const btn = document.getElementById("issueConfirmBtn");
     btn.disabled = true;
-    btn.textContent = "Saqlanmoqda...";
-
-    const record = {
-      id: "h_" + Date.now(),
-      time: new Date().toLocaleString("uz-UZ"),
-      workerName: worker ? worker.name : "",
-      productName: modalTargetProduct.nomi || "",
-      brand: modalTargetProduct.brend || "",
-      barcode: modalTargetProduct.shtrix || "-",
-      qty,
-      note
-    };
-    issueHistory.unshift(record);
-    saveJson(LS_HISTORY, issueHistory);
-
-    modalTargetProduct.ostatka = avail - qty;
-    const lpIdx = localAddedProducts.findIndex(x => x._key === modalTargetProduct._key);
-    if (lpIdx >= 0) {
-      localAddedProducts[lpIdx].ostatka = modalTargetProduct.ostatka;
-      saveJson(LS_LOCAL_PRODS, localAddedProducts);
-    }
+    btn.textContent = "Sheets'ga yozilmoqda...";
 
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "processAction",
-          row: modalTargetProduct.row,
-          id: modalTargetProduct.id,
-          brend: modalTargetProduct.brend,
-          nomi: modalTargetProduct.nomi,
-          artikul: modalTargetProduct.artikul,
-          shtrix: modalTargetProduct.shtrix || "",
-          amal: "Chiqim",
-          miqdor: qty,
-          izoh: "Ishchi: " + (worker ? worker.name : "") + (note ? " | " + note : "")
-        })
+      const json = await postToSheets({
+        action: "issueToWorker",
+        row: modalTargetProduct.row,
+        id: modalTargetProduct.id,
+        workerId: worker ? worker.id : "",
+        workerName: worker ? worker.name : "",
+        brend: modalTargetProduct.brend || "",
+        nomi: modalTargetProduct.nomi || "",
+        artikul: modalTargetProduct.artikul || "",
+        shtrix: modalTargetProduct.shtrix || "",
+        miqdor: qty,
+        izoh: note
       });
-    } catch (_) {}
 
-    btn.disabled = false;
-    btn.textContent = "Berishni tasdiqlash";
-    closeIssueModal();
-    renderIssueList();
-    renderCatalogList();
-    renderHistory();
+      if (!json.ok) throw new Error(json.error || "Saqlashda xatolik");
+
+      closeIssueModal();
+      await loadAllFromSheets();
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Berishni tasdiqlash";
+    }
   }
 
   function renderHistory() {
     const tbody = document.getElementById("historyBody");
     if (!issueHistory.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Hozircha berilgan tovarlar tarixi yo'q.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sheets'da hali berilgan tovarlar tarixi yo'q.</td></tr>`;
       return;
     }
 
@@ -799,7 +680,7 @@
         <td class="mono">${escapeHtml(h.time)}</td>
         <td><strong>${escapeHtml(h.workerName)}</strong></td>
         <td>${escapeHtml(h.productName)} <span class="item-meta">(${escapeHtml(h.brand)})</span></td>
-        <td class="mono">${escapeHtml(h.barcode)}</td>
+        <td class="mono">${escapeHtml(h.barcode || "-")}</td>
         <td><strong>${Number(h.qty)} dona</strong></td>
         <td>${escapeHtml(h.note || "-")}</td>
       </tr>
@@ -877,31 +758,27 @@
       return;
     }
 
-    barcodeTargetProduct.shtrix = code;
-    customBarcodes[barcodeTargetProduct._key] = code;
-    saveJson(LS_BARCODES, customBarcodes);
-
-    const lpIdx = localAddedProducts.findIndex(x => x._key === barcodeTargetProduct._key);
-    if (lpIdx >= 0) {
-      localAddedProducts[lpIdx].shtrix = code;
-      saveJson(LS_LOCAL_PRODS, localAddedProducts);
-    }
+    const btn = document.getElementById("saveBarcodeBtn");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
 
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "updateBarcode",
-          row: barcodeTargetProduct.row,
-          id: barcodeTargetProduct.id,
-          shtrix: code
-        })
+      const json = await postToSheets({
+        action: "updateBarcode",
+        row: barcodeTargetProduct.row,
+        id: barcodeTargetProduct.id,
+        shtrix: code
       });
-    } catch (_) {}
+      if (!json.ok) throw new Error(json.error || "Shtrix-kod saqlanmadi");
 
-    closeBarcodeModal();
-    renderIssueList();
-    renderCatalogList();
+      closeBarcodeModal();
+      await loadAllFromSheets();
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sheets'ga saqlash";
+    }
   }
 
   async function addNewProduct() {
@@ -922,53 +799,32 @@
 
     const btn = document.getElementById("btnAddNewProd");
     btn.disabled = true;
-    btn.textContent = "Qo'shilmoqda...";
-
-    const newKey = "loc_" + Date.now();
-    const newItem = {
-      _key: newKey,
-      id: Date.now(),
-      brend,
-      nomi,
-      artikul,
-      shtrix,
-      ostatka: qty
-    };
-
-    if (shtrix) {
-      customBarcodes[newKey] = shtrix;
-      saveJson(LS_BARCODES, customBarcodes);
-    }
-
-    localAddedProducts.unshift(newItem);
-    saveJson(LS_LOCAL_PRODS, localAddedProducts);
-    products.unshift(newItem);
+    btn.textContent = "Sheets'ga qo'shilmoqda...";
 
     try {
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "addProduct",
-          brend,
-          nomi,
-          artikul,
-          shtrix,
-          miqdor: qty
-        })
+      const json = await postToSheets({
+        action: "addProduct",
+        brend,
+        nomi,
+        artikul,
+        shtrix,
+        miqdor: qty
       });
-    } catch (_) {}
+      if (!json.ok) throw new Error(json.error || "Tovar qo'shilmadi");
 
-    document.getElementById("newName").value = "";
-    document.getElementById("newArtikul").value = "";
-    document.getElementById("newBarcode").value = "";
-    document.getElementById("newQty").value = 1;
+      document.getElementById("newName").value = "";
+      document.getElementById("newArtikul").value = "";
+      document.getElementById("newBarcode").value = "";
+      document.getElementById("newQty").value = 1;
 
-    btn.disabled = false;
-    btn.textContent = "+ Bazaga qo'shish";
-
-    renderIssueList();
-    renderCatalogList();
-    alert("Yangi tovar qo'shildi!");
+      await loadAllFromSheets();
+      alert("Yangi tovar Google Sheets bazasiga qo'shildi!");
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "+ Sheets bazaga qo'shish";
+    }
   }
 
   function escapeHtml(str) {
@@ -983,7 +839,7 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
-  loadAllData();
+  loadAllFromSheets();
 </script>
 </body>
 </html>
