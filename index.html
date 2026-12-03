@@ -72,10 +72,137 @@
 
   let products = [];
   let currentItem = null;
-  let currentAmal = '';
+  let currentAmal = "";
 
   async function loadData() {
+    const badge = document.getElementById("syncStatus");
+    badge.textContent = "Yuklanmoqda...";
     try {
       const res = await fetch(API_URL + "?action=getProducts");
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "Xatolik
+      if (!json.ok) throw new Error(json.error || "Xatolik yuz berdi");
+      products = json.items || [];
+      badge.textContent = "Ulangan (" + products.length + ")";
+      render();
+    } catch (err) {
+      badge.textContent = "Ulanish xatosi";
+      document.getElementById("list").innerHTML =
+        '<div class="card"><div class="title">Ma\'lumot yuklanmadi</div><div class="meta">' + err.message + "</div></div>";
+    }
+  }
+
+  function render() {
+    const brand = document.getElementById("brandFilter").value.trim().toLowerCase();
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const listEl = document.getElementById("list");
+
+    const filtered = products.filter(p => {
+      const okBrand = !brand || String(p.brend || "").toLowerCase() === brand;
+      const hay = [p.id, p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase();
+      const okSearch = !q || hay.includes(q);
+      return okBrand && okSearch;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="card"><div class="meta">Mos mahsulot topilmadi.</div></div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(p => {
+      const qty = Number(p.ostatka || 0);
+      const stockClass = qty <= 0 ? "stock zero" : "stock";
+      const safeId = String(p.id || "");
+      return `
+        <div class="card">
+          <div class="row-top">
+            <span class="brand">${escapeHtml(p.brend || "BREND")}</span>
+            <span class="${stockClass}">${qty} dona</span>
+          </div>
+          <div class="title">${escapeHtml(p.nomi || "")}</div>
+          <div class="meta">Artikul: ${escapeHtml(p.artikul || "-")} | Shtrix: ${escapeHtml(p.shtrix || "-")} | ID: ${escapeHtml(safeId)}</div>
+          <div class="actions">
+            <button class="btn-in" onclick='openModal(${JSON.stringify(p)}, "Kirim")'>+ Kirim</button>
+            <button class="btn-out" onclick='openModal(${JSON.stringify(p)}, "Chiqim")'>- Chiqim</button>
+            <button class="btn-ret" onclick='openModal(${JSON.stringify(p)}, "Vazvrat")'>↩ Vazvrat</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openModal(item, amal) {
+    currentItem = item;
+    currentAmal = amal;
+    document.getElementById("mTitle").textContent = amal + " — " + (item.nomi || "");
+    document.getElementById("mProd").textContent = "Qoldiq: " + (item.ostatka ?? 0) + " dona | Artikul: " + (item.artikul || "-");
+    document.getElementById("mQty").value = 1;
+    document.getElementById("mBarcode").value = item.shtrix || "";
+    document.getElementById("mNote").value = "";
+
+    const btn = document.getElementById("mSubmit");
+    btn.className = amal === "Kirim" ? "btn-in" : amal === "Chiqim" ? "btn-out" : "btn-ret";
+    document.getElementById("modal").style.display = "flex";
+    document.getElementById("mQty").focus();
+  }
+
+  function closeModal() {
+    document.getElementById("modal").style.display = "none";
+    currentItem = null;
+    currentAmal = "";
+  }
+
+  async function submitAction() {
+    if (!currentItem || !currentAmal) return;
+    const qty = Number(document.getElementById("mQty").value);
+    const barcode = document.getElementById("mBarcode").value.trim();
+    const note = document.getElementById("mNote").value.trim();
+
+    if (!qty || qty <= 0) {
+      alert("Miqdorni to'g'ri kiriting.");
+      return;
+    }
+
+    const btn = document.getElementById("mSubmit");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "processAction",
+          row: currentItem.row,
+          id: currentItem.id,
+          brend: currentItem.brend,
+          nomi: currentItem.nomi,
+          artikul: currentItem.artikul,
+          shtrix: barcode || currentItem.shtrix || "",
+          amal: currentAmal,
+          miqdor: qty,
+          izoh: note
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "Saqlashda xatolik");
+      closeModal();
+      await loadData();
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Saqlash";
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  loadData();
+</script>
+</body>
+</html>
