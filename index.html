@@ -66,7 +66,7 @@
     .nav-btn:hover { background: var(--panel-2); }
     .nav-btn.active { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent); }
 
-    .main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .main { max-width: 980px; margin: 0 auto; padding: 16px; }
     .section { display: none; }
     .section.active { display: block; }
 
@@ -127,11 +127,36 @@
     .stock-tag.zero { color: #f87171; }
     .item-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
-    th { background: var(--bg); color: var(--muted); font-size: 12px; }
-    tr:last-child td { border-bottom: none; }
+    .filter-grid {
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: end;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 760px) {
+      .filter-grid { grid-template-columns: 1fr; }
+    }
+    .summary-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 12px; font-size: 13px;
+    }
+    .history-frame {
+      background: var(--bg);
+      border: 1px solid #334663;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    .hf-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .hf-worker { font-size: 14px; font-weight: 700; color: #38bdf8; }
+    .hf-time { font-size: 12px; color: #cbd5e1; background: var(--panel-2); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .hf-prod { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .hf-meta { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+    .hf-qty { font-size: 14px; font-weight: 800; color: #4ade80; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -268,35 +293,46 @@
     </div>
   </section>
 
-  <!-- 4. ISHCHILAR VA TARIX -->
+  <!-- 4. ISHCHILAR VA RAMKALI TARIX -->
   <section class="section" id="sec-workers">
     <div class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">Ishchilar ro'yxati (Google Sheets)</h3>
+        <h3 style="margin:0;">Ishchilar ro'yxati</h3>
         <button type="button" class="btn btn-green" onclick="openAddWorkerModal()">+ Ishchi qo'shish</button>
       </div>
       <div id="workersListChips" class="row"></div>
     </div>
 
     <div class="card">
-      <h3>Kimga nima berilgani tarixi (Google Sheets — Berilgan_Tarix)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Sana / Vaqt</th>
-              <th>Ishchi</th>
-              <th>Tovar</th>
-              <th>Shtrix-kod</th>
-              <th>Miqdor</th>
-              <th>Izoh</th>
-            </tr>
-          </thead>
-          <tbody id="historyBody">
-            <tr><td colspan="6" style="text-align:center;color:var(--muted);">Yuklanmoqda...</td></tr>
-          </tbody>
-        </table>
+      <h3>Kimga, qachon va nima berilgani tarixi (har bir olish alohida)</h3>
+
+      <div class="filter-grid">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Ishchini tanlang</label>
+          <select id="historyWorkerFilter" onchange="renderHistory()">
+            <option value="">Barcha ishchilar</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi (kalendar)</label>
+          <input type="date" id="historyFromDate" onchange="renderHistory()">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi (kalendar)</label>
+          <input type="date" id="historyToDate" onchange="renderHistory()">
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" onclick="setCurrentMonthRange()">Shu oy</button>
+          <button type="button" class="btn btn-ghost" onclick="resetHistoryFilters()">Tozalash</button>
+        </div>
       </div>
+
+      <div class="summary-bar" id="historySummary">
+        <span>Yozuvlar: <strong>0 ta</strong></span>
+        <span>Jami berilgan: <strong>0 dona</strong></span>
+      </div>
+
+      <div id="historyCardsContainer"></div>
     </div>
   </section>
 
@@ -400,6 +436,7 @@
     }
 
     renderWorkersSelect();
+    renderHistoryWorkerFilter();
     renderWorkersChips();
     renderHistory();
     onWorkerChange();
@@ -424,6 +461,7 @@
     } else if (sectionId === "sec-catalog") {
       setTimeout(() => document.getElementById("catalogSearchInput").focus(), 60);
     } else if (sectionId === "sec-workers") {
+      renderHistoryWorkerFilter();
       renderWorkersChips();
       renderHistory();
     }
@@ -467,6 +505,7 @@
       }
       selectedWorkerId = savedWorker.id;
       renderWorkersSelect();
+      renderHistoryWorkerFilter();
       renderWorkersChips();
       onWorkerChange();
       closeAddWorkerModal();
@@ -490,6 +529,17 @@
     } else {
       sel.value = "";
       selectedWorkerId = "";
+    }
+  }
+
+  function renderHistoryWorkerFilter() {
+    const sel = document.getElementById("historyWorkerFilter");
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">Barcha ishchilar</option>` + workers.map(w =>
+      `<option value="${escapeAttr(w.name)}">${escapeHtml(w.name)}</option>`
+    ).join("");
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;
     }
   }
 
@@ -668,22 +718,69 @@
     }
   }
 
+  function extractIsoDateFromRecord(h) {
+    if (h.dateIso && /^\d{4}-\d{2}-\d{2}$/.test(h.dateIso.trim())) {
+      return h.dateIso.trim();
+    }
+    const m = String(h.time || "").match(/(\d{2})\.(\d{2})\.(\d{4})/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    return "";
+  }
+
+  function setCurrentMonthRange() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+    document.getElementById("historyFromDate").value = `${y}-${m}-01`;
+    document.getElementById("historyToDate").value = `${y}-${m}-${String(lastDay).padStart(2, "0")}`;
+    renderHistory();
+  }
+
+  function resetHistoryFilters() {
+    document.getElementById("historyWorkerFilter").value = "";
+    document.getElementById("historyFromDate").value = "";
+    document.getElementById("historyToDate").value = "";
+    renderHistory();
+  }
+
   function renderHistory() {
-    const tbody = document.getElementById("historyBody");
-    if (!issueHistory.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sheets'da hali berilgan tovarlar tarixi yo'q.</td></tr>`;
+    const workerFilter = document.getElementById("historyWorkerFilter").value;
+    const fromDate = document.getElementById("historyFromDate").value;
+    const toDate = document.getElementById("historyToDate").value;
+    const container = document.getElementById("historyCardsContainer");
+
+    const filtered = (issueHistory || []).filter(h => {
+      if (workerFilter && String(h.workerName || "") !== workerFilter) return false;
+      const iso = extractIsoDateFromRecord(h);
+      if (fromDate && (!iso || iso < fromDate)) return false;
+      if (toDate && (!iso || iso > toDate)) return false;
+      return true;
+    });
+
+    const totalQty = filtered.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+    document.getElementById("historySummary").innerHTML =
+      `<span>Ko'rsatilgan olishlar: <strong>${filtered.length} ta</strong></span>` +
+      `<span>Jami berilgan: <strong>${totalQty} dona</strong></span>`;
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="item-meta" style="padding:14px;">Tanlangan filtr bo'yicha yozuv topilmadi.</div>`;
       return;
     }
 
-    tbody.innerHTML = issueHistory.map(h => `
-      <tr>
-        <td class="mono">${escapeHtml(h.time)}</td>
-        <td><strong>${escapeHtml(h.workerName)}</strong></td>
-        <td>${escapeHtml(h.productName)} <span class="item-meta">(${escapeHtml(h.brand)})</span></td>
-        <td class="mono">${escapeHtml(h.barcode || "-")}</td>
-        <td><strong>${Number(h.qty)} dona</strong></td>
-        <td>${escapeHtml(h.note || "-")}</td>
-      </tr>
+    container.innerHTML = filtered.map((h, index) => `
+      <div class="history-frame">
+        <div class="hf-top">
+          <span class="hf-worker">#${filtered.length - index} • ${escapeHtml(h.workerName || "Noma'lum")}</span>
+          <span class="hf-time mono">🕒 ${escapeHtml(h.time || "-")}</span>
+        </div>
+        <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
+        <div class="hf-meta">
+          <span>Artikul: <span class="mono">${escapeHtml(h.artikul || "-")}</span></span>
+          <span>Shtrix-kod: <span class="mono">${escapeHtml(h.barcode || "-")}</span></span>
+          <span>Izoh: ${escapeHtml(h.note || "-")}</span>
+        </div>
+      </div>
     `).join("");
   }
 
