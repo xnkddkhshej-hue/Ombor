@@ -131,9 +131,8 @@
       display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: end;
       margin-bottom: 12px;
     }
-    @media (max-width: 760px) {
-      .filter-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 760px) { .filter-grid { grid-template-columns: 1fr; } }
+
     .summary-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
@@ -148,6 +147,9 @@
       margin-bottom: 10px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     }
+    .history-frame.bonus-frame {
+      border-left-color: #f59e0b;
+    }
     .hf-top {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       margin-bottom: 6px;
@@ -159,7 +161,10 @@
     .hf-qty { font-size: 14px; font-weight: 800; color: #4ade80; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
 
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
@@ -194,6 +199,9 @@
   <button type="button" class="nav-btn active" data-sec="sec-issue" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')">
     🤝 Ishchiga tovar berish
   </button>
+  <button type="button" class="nav-btn" data-sec="sec-bonus" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (4 Avtosalon)')">
+    🎁 Bonus bo'limi
+  </button>
   <button type="button" class="nav-btn" data-sec="sec-catalog" onclick="switchSection('sec-catalog', 'Ombor Bazasi')">
     📦 Ombor bazasi & shtrix-kod
   </button>
@@ -217,7 +225,7 @@
             <option value="">— Ishchini tanlang —</option>
           </select>
         </div>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal()">+ Yangi ishchi</button>
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Yangi ishchi</button>
       </div>
       <div class="worker-lock-banner" id="workerStatusBanner">
         Ishchi tanlanmaguncha tovar berish bloklangan. Avval yuqoridan ishchini tanlang.
@@ -238,7 +246,77 @@
     </div>
   </section>
 
-  <!-- 2. OMBOR BAZASI -->
+  <!-- 2. BONUS BO'LIMI (4 AVTOSALON) -->
+  <section class="section" id="sec-bonus">
+    <div class="card">
+      <h3>1. Bonus beruvchi ishchini belgilang (bir marta tanlanadi)</h3>
+      <div class="row">
+        <div class="grow">
+          <select id="bonusWorkerSelect" onchange="onBonusWorkerChange()">
+            <option value="">— Bonus beruvchi ishchini tanlang —</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Bonus ishchi qo'shish</button>
+      </div>
+      <div class="worker-lock-banner" id="bonusWorkerBanner">
+        Bonus beruvchi ishchini tanlang. Belgilab qo'ysangiz, keyingi safar qayta yozish shart bo'lmaydi.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. Yangi bonus tovar qo'shish (tovar nomi va soni)</h3>
+      <div class="grid-3">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Avtosalon brendi</label>
+          <select id="bonusNewBrand">
+            <option value="KIA">KIA</option>
+            <option value="HAVAL">HAVAL</option>
+            <option value="CHANGAN">CHANGAN</option>
+            <option value="CHERY">CHERY</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Bonus tovar nomi</label>
+          <input type="text" id="bonusNewName" placeholder="Masalan: Avto gilamcha / Moy">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Soni (dona)</label>
+          <input type="number" id="bonusNewQty" min="1" value="1">
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn btn-green" id="btnAddBonusProd" onclick="addBonusProduct()">
+          + Bonus tovar qo'shish
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Mijozga bonus tovar berish</h3>
+      <div class="row" style="margin-bottom:12px;">
+        <div class="grow">
+          <select id="bonusBrandFilter" onchange="renderBonusProducts()">
+            <option value="">Barcha 4 avtosalon</option>
+            <option value="KIA">KIA</option>
+            <option value="HAVAL">HAVAL</option>
+            <option value="CHANGAN">CHANGAN</option>
+            <option value="CHERY">CHERY</option>
+          </select>
+        </div>
+        <div class="grow">
+          <input type="text" id="bonusSearchInput" placeholder="Bonus tovar nomini qidiring..." oninput="renderBonusProducts()">
+        </div>
+      </div>
+      <div id="bonusProductsList"></div>
+    </div>
+
+    <div class="card">
+      <h3>4. Bonus kimnga berilgani tarixi</h3>
+      <div id="bonusHistoryList"></div>
+    </div>
+  </section>
+
+  <!-- 3. OMBOR BAZASI -->
   <section class="section" id="sec-catalog">
     <div class="card">
       <h3>Ombor bazasi (Google Sheets)</h3>
@@ -254,7 +332,7 @@
     </div>
   </section>
 
-  <!-- 3. YANGI TOVAR QO'SHISH -->
+  <!-- 4. YANGI TOVAR QO'SHISH -->
   <section class="section" id="sec-add">
     <div class="card">
       <h3>Yangi kelgan tovarni qo'shish (Google Sheets'ga)</h3>
@@ -293,12 +371,12 @@
     </div>
   </section>
 
-  <!-- 4. ISHCHILAR VA RAMKALI TARIX -->
+  <!-- 5. ISHCHILAR VA RAMKALI TARIX -->
   <section class="section" id="sec-workers">
     <div class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
         <h3 style="margin:0;">Ishchilar ro'yxati</h3>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal()">+ Ishchi qo'shish</button>
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Ishchi qo'shish</button>
       </div>
       <div id="workersListChips" class="row"></div>
     </div>
@@ -354,6 +432,24 @@
   </div>
 </div>
 
+<!-- MODAL: MIJOZGA BONUS BERISH -->
+<div class="modal" id="bonusIssueModal">
+  <div class="modal-box">
+    <h3>Mijozga bonus berish</h3>
+    <div id="bonusModalInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
+    <label for="bonusClientInput">Qaysi mijozga berilyapti? (Ism yoki mashina/shartnoma)</label>
+    <input type="text" id="bonusClientInput" placeholder="Masalan: Akmaljon / Cobalt">
+    <label for="bonusQtyInput">Soni (dona)</label>
+    <input type="number" id="bonusQtyInput" min="1" value="1">
+    <label for="bonusNoteInput">Izoh (ixtiyoriy)</label>
+    <input type="text" id="bonusNoteInput" placeholder="Izoh...">
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeBonusModal()">Bekor qilish</button>
+      <button type="button" class="btn btn-amber" id="bonusConfirmBtn" onclick="confirmBonusIssue()">Bonusni berish</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: TOVARGA SHTRIX-KOD -->
 <div class="modal" id="barcodeModal">
   <div class="modal-box">
@@ -371,7 +467,7 @@
 <!-- MODAL: YANGI ISHCHI -->
 <div class="modal" id="workerModal">
   <div class="modal-box">
-    <h3>Yangi ishchi qo'shish</h3>
+    <h3 id="workerModalTitle">Yangi ishchi qo'shish</h3>
     <label for="newWorkerName">Ishchining ismi familiyasi</label>
     <input type="text" id="newWorkerName" placeholder="Masalan: Jasur Karimov" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewWorker();}">
     <label for="newWorkerRole">Lavozimi / bo'lim (ixtiyoriy)</label>
@@ -385,13 +481,21 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
+  const LS_BONUS_WORKER = "ombor_selected_bonus_worker_v1";
 
   let products = [];
   let workers = [];
   let issueHistory = [];
+  let bonusProducts = [];
+  let bonusWorkers = [];
+  let bonusHistory = [];
+
   let selectedWorkerId = "";
+  let selectedBonusWorkerId = localStorage.getItem(LS_BONUS_WORKER) || "";
+  let workerModalTarget = "main";
   let modalTargetProduct = null;
   let barcodeTargetProduct = null;
+  let bonusTargetItem = null;
 
   async function postToSheets(payload) {
     const res = await fetch(API_URL, {
@@ -407,15 +511,17 @@
     pill.textContent = "Sheets yuklanmoqda...";
 
     try {
-      const [pRes, wRes, hRes] = await Promise.all([
+      const [pRes, wRes, hRes, bRes] = await Promise.all([
         fetch(API_URL + "?action=getProducts", { cache: "no-store" }),
         fetch(API_URL + "?action=getWorkers", { cache: "no-store" }),
-        fetch(API_URL + "?action=getHistory", { cache: "no-store" })
+        fetch(API_URL + "?action=getHistory", { cache: "no-store" }),
+        fetch(API_URL + "?action=getBonusData", { cache: "no-store" }).catch(() => null)
       ]);
 
       const pJson = await pRes.json();
       const wJson = await wRes.json();
       const hJson = await hRes.json();
+      const bJson = bRes ? await bRes.json().catch(() => null) : null;
 
       if (!pJson.ok) throw new Error(pJson.error || "Baza yuklanmadi");
 
@@ -427,6 +533,12 @@
       workers = (wJson && wJson.ok && Array.isArray(wJson.workers)) ? wJson.workers : [];
       issueHistory = (hJson && hJson.ok && Array.isArray(hJson.history)) ? hJson.history : [];
 
+      if (bJson && bJson.ok) {
+        bonusProducts = Array.isArray(bJson.items) ? bJson.items : [];
+        bonusWorkers = Array.isArray(bJson.workers) ? bJson.workers : [];
+        bonusHistory = Array.isArray(bJson.history) ? bJson.history : [];
+      }
+
       pill.className = "sync-pill ok";
       pill.textContent = "Sheets ulangan (" + products.length + ")";
     } catch (err) {
@@ -436,12 +548,16 @@
     }
 
     renderWorkersSelect();
+    renderBonusWorkersSelect();
     renderHistoryWorkerFilter();
     renderWorkersChips();
     renderHistory();
     onWorkerChange();
+    onBonusWorkerChange();
     renderIssueList();
     renderCatalogList();
+    renderBonusProducts();
+    renderBonusHistory();
   }
 
   function toggleDrawer(open) {
@@ -458,6 +574,11 @@
 
     if (sectionId === "sec-issue") {
       setTimeout(() => document.getElementById("issueSearchInput").focus(), 60);
+    } else if (sectionId === "sec-bonus") {
+      renderBonusWorkersSelect();
+      onBonusWorkerChange();
+      renderBonusProducts();
+      renderBonusHistory();
     } else if (sectionId === "sec-catalog") {
       setTimeout(() => document.getElementById("catalogSearchInput").focus(), 60);
     } else if (sectionId === "sec-workers") {
@@ -467,7 +588,10 @@
     }
   }
 
-  function openAddWorkerModal() {
+  function openAddWorkerModal(target) {
+    workerModalTarget = target || "main";
+    document.getElementById("workerModalTitle").textContent =
+      workerModalTarget === "bonus" ? "Bonus ishchisini qo'shish" : "Yangi ishchi qo'shish";
     document.getElementById("newWorkerName").value = "";
     document.getElementById("newWorkerRole").value = "";
     document.getElementById("workerModal").classList.add("open");
@@ -491,23 +615,30 @@
     btn.textContent = "Saqlanmoqda...";
 
     try {
+      const actionName = workerModalTarget === "bonus" ? "addBonusWorker" : "addWorker";
       const json = await postToSheets({
-        action: "addWorker",
-        id: "w_" + Date.now(),
+        action: actionName,
+        id: (workerModalTarget === "bonus" ? "bw_" : "w_") + Date.now(),
         name,
         role
       });
       if (!json.ok) throw new Error(json.error || "Ishchi saqlanmadi");
 
-      const savedWorker = json.worker || { id: "w_" + Date.now(), name, role };
-      if (!workers.some(w => w.id === savedWorker.id)) {
-        workers.push(savedWorker);
+      const savedWorker = json.worker || { id: Date.now().toString(), name, role };
+      if (workerModalTarget === "bonus") {
+        if (!bonusWorkers.some(w => w.id === savedWorker.id)) bonusWorkers.push(savedWorker);
+        selectedBonusWorkerId = savedWorker.id;
+        localStorage.setItem(LS_BONUS_WORKER, selectedBonusWorkerId);
+        renderBonusWorkersSelect();
+        onBonusWorkerChange();
+      } else {
+        if (!workers.some(w => w.id === savedWorker.id)) workers.push(savedWorker);
+        selectedWorkerId = savedWorker.id;
+        renderWorkersSelect();
+        renderHistoryWorkerFilter();
+        renderWorkersChips();
+        onWorkerChange();
       }
-      selectedWorkerId = savedWorker.id;
-      renderWorkersSelect();
-      renderHistoryWorkerFilter();
-      renderWorkersChips();
-      onWorkerChange();
       closeAddWorkerModal();
     } catch (err) {
       alert("Sheets'ga ishchi yozishda xato: " + err.message);
@@ -529,6 +660,36 @@
     } else {
       sel.value = "";
       selectedWorkerId = "";
+    }
+  }
+
+  function renderBonusWorkersSelect() {
+    const sel = document.getElementById("bonusWorkerSelect");
+    const list = bonusWorkers.length ? bonusWorkers : workers;
+    const target = selectedBonusWorkerId || sel.value;
+    sel.innerHTML = `<option value="">— Bonus beruvchi ishchini tanlang —</option>` + list.map(w =>
+      `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}${w.role ? " (" + escapeHtml(w.role) + ")" : ""}</option>`
+    ).join("");
+    if (target && list.some(w => w.id === target)) {
+      sel.value = target;
+      selectedBonusWorkerId = target;
+    }
+  }
+
+  function onBonusWorkerChange() {
+    selectedBonusWorkerId = document.getElementById("bonusWorkerSelect").value;
+    if (selectedBonusWorkerId) {
+      localStorage.setItem(LS_BONUS_WORKER, selectedBonusWorkerId);
+    }
+    const list = bonusWorkers.length ? bonusWorkers : workers;
+    const worker = list.find(w => w.id === selectedBonusWorkerId);
+    const banner = document.getElementById("bonusWorkerBanner");
+    if (worker) {
+      banner.className = "worker-lock-banner ready";
+      banner.textContent = "Belgilangan bonus ishchi: " + worker.name + " (saqlab qo'yildi, keyingi safar qayta yozilmaydi).";
+    } else {
+      banner.className = "worker-lock-banner";
+      banner.textContent = "Bonus beruvchi ishchini tanlang. Belgilab qo'ysangiz, keyingi safar qayta yozish shart bo'lmaydi.";
     }
   }
 
@@ -571,6 +732,184 @@
       banner.className = "worker-lock-banner";
       banner.textContent = "Ishchi tanlanmaguncha tovar berish bloklangan. Avval yuqoridan ishchini tanlang.";
     }
+  }
+
+  async function addBonusProduct() {
+    const brend = document.getElementById("bonusNewBrand").value.trim();
+    const nomi = document.getElementById("bonusNewName").value.trim();
+    const soni = Number(document.getElementById("bonusNewQty").value);
+
+    if (!nomi) {
+      alert("Bonus tovar nomini kiriting.");
+      return;
+    }
+    if (!soni || soni <= 0) {
+      alert("Sonini 1 yoki undan katta kiriting.");
+      return;
+    }
+
+    const btn = document.getElementById("btnAddBonusProd");
+    btn.disabled = true;
+    btn.textContent = "Qo'shilmoqda...";
+
+    try {
+      const json = await postToSheets({
+        action: "addBonusProduct",
+        brend,
+        nomi,
+        soni
+      });
+      if (!json.ok) throw new Error(json.error || "Bonus tovar qo'shilmadi");
+
+      document.getElementById("bonusNewName").value = "";
+      document.getElementById("bonusNewQty").value = 1;
+      await loadAllFromSheets();
+      alert("Bonus tovar qo'shildi!");
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "+ Bonus tovar qo'shish";
+    }
+  }
+
+  function renderBonusProducts() {
+    const brand = document.getElementById("bonusBrandFilter").value.trim().toUpperCase();
+    const q = document.getElementById("bonusSearchInput").value.trim().toLowerCase();
+    const box = document.getElementById("bonusProductsList");
+
+    const filtered = bonusProducts.filter(p => {
+      const okB = !brand || String(p.brend || "").toUpperCase() === brand;
+      const okQ = !q || String(p.nomi || "").toLowerCase().includes(q) || String(p.brend || "").toLowerCase().includes(q);
+      return okB && okQ;
+    });
+
+    if (!filtered.length) {
+      box.innerHTML = `<div class="item-meta">Bonus tovarlar hali qo'shilmagan.</div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map((p, idx) => {
+      const qty = Number(p.soni || 0);
+      return `
+        <div class="item-box">
+          <div>
+            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
+            <div class="item-meta">Qoldiq soni: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-amber" ${qty <= 0 ? "disabled" : ""} onclick="openBonusIssueModal(${idx})">
+              Mijozga berish
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openBonusIssueModal(idx) {
+    const brand = document.getElementById("bonusBrandFilter").value.trim().toUpperCase();
+    const q = document.getElementById("bonusSearchInput").value.trim().toLowerCase();
+    const filtered = bonusProducts.filter(p => {
+      const okB = !brand || String(p.brend || "").toUpperCase() === brand;
+      const okQ = !q || String(p.nomi || "").toLowerCase().includes(q) || String(p.brend || "").toLowerCase().includes(q);
+      return okB && okQ;
+    });
+    const item = filtered[idx];
+    if (!item) return;
+
+    const list = bonusWorkers.length ? bonusWorkers : workers;
+    const worker = list.find(w => w.id === selectedBonusWorkerId);
+    if (!worker) {
+      alert("Avval yuqoridan bonus beruvchi ishchini belgilang!");
+      return;
+    }
+
+    bonusTargetItem = item;
+    document.getElementById("bonusModalInfo").innerHTML =
+      `<strong>Ishchi:</strong> ${escapeHtml(worker.name)}<br>` +
+      `<strong>Brend:</strong> ${escapeHtml(item.brend || "")} | <strong>Tovar:</strong> ${escapeHtml(item.nomi || "")}<br>` +
+      `<strong>Mavjud soni:</strong> ${Number(item.soni || 0)} dona`;
+
+    document.getElementById("bonusClientInput").value = "";
+    document.getElementById("bonusQtyInput").value = 1;
+    document.getElementById("bonusQtyInput").max = Math.max(1, Number(item.soni || 1));
+    document.getElementById("bonusNoteInput").value = "";
+    document.getElementById("bonusIssueModal").classList.add("open");
+    setTimeout(() => document.getElementById("bonusClientInput").focus(), 50);
+  }
+
+  function closeBonusModal() {
+    document.getElementById("bonusIssueModal").classList.remove("open");
+    bonusTargetItem = null;
+  }
+
+  async function confirmBonusIssue() {
+    if (!bonusTargetItem) return;
+    const list = bonusWorkers.length ? bonusWorkers : workers;
+    const worker = list.find(w => w.id === selectedBonusWorkerId);
+    if (!worker) {
+      alert("Bonus beruvchi ishchi tanlanmagan.");
+      return;
+    }
+
+    const clientName = document.getElementById("bonusClientInput").value.trim();
+    const soni = Number(document.getElementById("bonusQtyInput").value);
+    const izoh = document.getElementById("bonusNoteInput").value.trim();
+
+    if (!clientName) {
+      alert("Qaysi mijozga berilayotganini yozing.");
+      return;
+    }
+    if (!soni || soni <= 0) {
+      alert("Sonini 1 yoki undan katta kiriting.");
+      return;
+    }
+
+    const btn = document.getElementById("bonusConfirmBtn");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
+
+    try {
+      const json = await postToSheets({
+        action: "issueBonus",
+        row: bonusTargetItem.row,
+        workerName: worker.name,
+        clientName,
+        brend: bonusTargetItem.brend || "",
+        nomi: bonusTargetItem.nomi || "",
+        soni,
+        izoh
+      });
+      if (!json.ok) throw new Error(json.error || "Bonus berishda xatolik");
+
+      closeBonusModal();
+      await loadAllFromSheets();
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Bonusni berish";
+    }
+  }
+
+  function renderBonusHistory() {
+    const box = document.getElementById("bonusHistoryList");
+    if (!bonusHistory.length) {
+      box.innerHTML = `<div class="item-meta">Hali mijozlarga bonus berilmagan.</div>`;
+      return;
+    }
+
+    box.innerHTML = bonusHistory.map(h => `
+      <div class="history-frame bonus-frame">
+        <div class="hf-top">
+          <span class="hf-worker">Mijoz: ${escapeHtml(h.clientName || "-")} • Ishchi: ${escapeHtml(h.workerName || "-")}</span>
+          <span class="hf-time mono">🕒 ${escapeHtml(h.time || "-")}</span>
+        </div>
+        <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
+        <div class="hf-meta"><span>Izoh: ${escapeHtml(h.note || "-")}</span></div>
+      </div>
+    `).join("");
   }
 
   function focusBarcodeSearch(inputId) {
