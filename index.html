@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ombor — Ishchiga Tovar Berish</title>
+  <title>Ombor — 4 Avtosalon</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -15,6 +15,7 @@
       --accent: #38bdf8;
       --green: #16a34a;
       --amber: #d97706;
+      --red: #dc2626;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -26,7 +27,8 @@
       padding: 12px 16px; background: rgba(17, 24, 39, 0.96);
       border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
     }
-    .top-left { display: flex; align-items: center; gap: 12px; }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .menu-btn {
       width: 40px; height: 40px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--panel-2);
@@ -41,6 +43,10 @@
     }
     .sync-pill.ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
     .sync-pill.err { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+    .role-badge {
+      font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
 
     .drawer-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 50;
@@ -86,8 +92,8 @@
     input:focus, select:focus { border-color: var(--accent); }
 
     .btn {
-      border: none; border-radius: 10px; padding: 11px 14px;
-      font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer;
       white-space: nowrap;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -99,6 +105,8 @@
     .btn-green:hover { background: #15803d; }
     .btn-amber { background: var(--amber); }
     .btn-amber:hover { background: #b45309; }
+    .btn-red { background: var(--red); }
+    .btn-red:hover { background: #b91c1c; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
 
     .worker-lock-banner {
@@ -184,10 +192,15 @@
 
 <header class="topbar">
   <div class="top-left">
-    <button type="button" class="menu-btn" onclick="toggleDrawer(true)" title="Menyu">☰</button>
-    <h1 class="page-title" id="headerTitle">Ishchiga Tovar Berish</h1>
+    <button type="button" class="menu-btn" id="menuBtn" onclick="toggleDrawer(true)" title="Menyu" style="display:none;">☰</button>
+    <h1 class="page-title" id="headerTitle">4 Avtosalon — Tovar Qoldig'i</h1>
   </div>
-  <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
+  <div class="top-right">
+    <span class="role-badge" id="roleBadge">Oddiy ishchi</span>
+    <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
+    <button type="button" class="btn btn-primary" id="loginOpenBtn" onclick="openLoginModal()">Kirish</button>
+    <button type="button" class="btn btn-red" id="logoutBtn" onclick="logoutSession()" style="display:none;">Chiqish</button>
+  </div>
 </header>
 
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
@@ -196,27 +209,61 @@
     <strong>Bo'limlar</strong>
     <button type="button" class="btn btn-ghost" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
   </div>
-  <button type="button" class="nav-btn active" data-sec="sec-issue" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')">
-    🤝 Ishchiga tovar berish
+
+  <button type="button" class="nav-btn active" data-sec="sec-stock-view" onclick="switchSection('sec-stock-view', '4 Avtosalon — Tovar Qoldig\'i')">
+    📊 4 ta ombor ostatkasi
   </button>
-  <button type="button" class="nav-btn" data-sec="sec-bonus" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (4 Avtosalon)')">
+
+  <button type="button" class="nav-btn role-bonus-only" data-sec="sec-bonus" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (4 Avtosalon)')" style="display:none;">
     🎁 Bonus bo'limi
   </button>
-  <button type="button" class="nav-btn" data-sec="sec-catalog" onclick="switchSection('sec-catalog', 'Ombor Bazasi')">
+
+  <button type="button" class="nav-btn role-admin-only" data-sec="sec-issue" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')" style="display:none;">
+    🤝 Ishchiga tovar berish
+  </button>
+  <button type="button" class="nav-btn role-admin-only" data-sec="sec-catalog" onclick="switchSection('sec-catalog', 'Ombor Bazasi')" style="display:none;">
     📦 Ombor bazasi & shtrix-kod
   </button>
-  <button type="button" class="nav-btn" data-sec="sec-add" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')">
+  <button type="button" class="nav-btn role-admin-only" data-sec="sec-add" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')" style="display:none;">
     ➕ Yangi tovar qo'shish
   </button>
-  <button type="button" class="nav-btn" data-sec="sec-workers" onclick="switchSection('sec-workers', 'Ishchilar va Tarix')">
+  <button type="button" class="nav-btn role-admin-only" data-sec="sec-workers" onclick="switchSection('sec-workers', 'Ishchilar va Tarix')" style="display:none;">
     👷 Ishchilar va Sheets tarixi
+  </button>
+  <button type="button" class="nav-btn role-admin-only" data-sec="sec-admin" onclick="switchSection('sec-admin', 'Admin Panel')" style="display:none;">
+    🔐 Admin panel
   </button>
 </aside>
 
 <main class="main">
 
-  <!-- 1. ASOSIY OYNA -->
-  <section class="section active" id="sec-issue">
+  <!-- 0. ODDIY ISHCHI / HAMMA UCHUN: 4 TA OMBOR OSTATKASI VA QIDIRUV -->
+  <section class="section active" id="sec-stock-view">
+    <div class="card">
+      <h3>4 ta avtosalon ombori — qoldiq (ostatka) va qidiruv</h3>
+      <div class="row" style="margin-bottom:12px;">
+        <div style="min-width:170px;">
+          <select id="viewBrandFilter" onchange="renderStockOnlyList()">
+            <option value="">Barcha 4 avtosalon</option>
+            <option value="KIA">KIA</option>
+            <option value="HAVAL">HAVAL</option>
+            <option value="CHANGAN">CHANGAN</option>
+            <option value="CHERY">CHERY</option>
+          </select>
+        </div>
+        <div class="grow">
+          <input type="text" id="viewSearchInput" placeholder="Tovar nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderStockOnlyList()">
+        </div>
+        <button type="button" class="btn btn-scan" onclick="clearAndFocus('viewSearchInput', renderStockOnlyList)">
+          🔍 Tozalash / Qidirish
+        </button>
+      </div>
+      <div id="stockOnlyList"></div>
+    </div>
+  </section>
+
+  <!-- 1. ADMIN: ISHCHIGA TOVAR BERISH -->
+  <section class="section" id="sec-issue">
     <div class="card">
       <h3>1. Avval ishchini tanlang</h3>
       <div class="row">
@@ -246,9 +293,9 @@
     </div>
   </section>
 
-  <!-- 2. BONUS BO'LIMI (4 AVTOSALON) -->
+  <!-- 2. BONUS BO'LIMI (BONUS ISHCHI VA ADMIN UCHUN) -->
   <section class="section" id="sec-bonus">
-    <div class="card">
+    <div class="card role-admin-only">
       <h3>1. Bonus beruvchi ishchini belgilang (bir marta tanlanadi)</h3>
       <div class="row">
         <div class="grow">
@@ -263,7 +310,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card role-admin-only">
       <h3>2. Yangi bonus tovar qo'shish (tovar nomi va soni)</h3>
       <div class="grid-3">
         <div>
@@ -292,7 +339,7 @@
     </div>
 
     <div class="card">
-      <h3>3. Mijozga bonus tovar berish</h3>
+      <h3>Bonus tovarlar ro'yxati (4 avtosalon)</h3>
       <div class="row" style="margin-bottom:12px;">
         <div class="grow">
           <select id="bonusBrandFilter" onchange="renderBonusProducts()">
@@ -311,12 +358,12 @@
     </div>
 
     <div class="card">
-      <h3>4. Bonus kimnga berilgani tarixi</h3>
+      <h3>Bonus kimnga berilgani tarixi</h3>
       <div id="bonusHistoryList"></div>
     </div>
   </section>
 
-  <!-- 3. OMBOR BAZASI -->
+  <!-- 3. ADMIN: OMBOR BAZASI -->
   <section class="section" id="sec-catalog">
     <div class="card">
       <h3>Ombor bazasi (Google Sheets)</h3>
@@ -332,7 +379,7 @@
     </div>
   </section>
 
-  <!-- 4. YANGI TOVAR QO'SHISH -->
+  <!-- 4. ADMIN: YANGI TOVAR QO'SHISH -->
   <section class="section" id="sec-add">
     <div class="card">
       <h3>Yangi kelgan tovarni qo'shish (Google Sheets'ga)</h3>
@@ -371,7 +418,7 @@
     </div>
   </section>
 
-  <!-- 5. ISHCHILAR VA RAMKALI TARIX -->
+  <!-- 5. ADMIN: ISHCHILAR VA TARIX -->
   <section class="section" id="sec-workers">
     <div class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
@@ -382,7 +429,7 @@
     </div>
 
     <div class="card">
-      <h3>Kimga, qachon va nima berilgani tarixi (har bir olish alohida)</h3>
+      <h3>Kimga, qachon va nima berilgani tarixi</h3>
 
       <div class="filter-grid">
         <div>
@@ -392,11 +439,11 @@
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi (kalendar)</label>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi</label>
           <input type="date" id="historyFromDate" onchange="renderHistory()">
         </div>
         <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi (kalendar)</label>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi</label>
           <input type="date" id="historyToDate" onchange="renderHistory()">
         </div>
         <div class="row">
@@ -414,7 +461,67 @@
     </div>
   </section>
 
+  <!-- 6. ADMIN PANEL -->
+  <section class="section" id="sec-admin">
+    <div class="card">
+      <h3>🔐 Admin boshqaruv paneli</h3>
+      <div class="worker-lock-banner ready">
+        Siz <strong>admin</strong> sifatida kirdingiz. Hamma narsani ko'rish, yozish va o'zgartirish huquqi faol.
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Asosiy ishchi qo'shish</button>
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Bonus ishchi qo'shish</button>
+        <button type="button" class="btn btn-primary" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')">+ Yangi tovar qo'shish</button>
+        <button type="button" class="btn btn-amber" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (4 Avtosalon)')">🎁 Bonus bo'limi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Tovar qoldig'ini o'zgartirish (Baza)</h3>
+      <div style="margin-bottom:12px;">
+        <input type="text" id="adminSearchInput" placeholder="Tovar nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderAdminStockList()">
+      </div>
+      <div id="adminStockList"></div>
+    </div>
+  </section>
+
 </main>
+
+<!-- MODAL: KIRISH (ADMIN YOKI BONUS ISHCHI) -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h3>🔐 Tizimga kirish</h3>
+    <div class="item-meta" style="margin-bottom:8px;">
+      • Admin: login <strong>admin</strong>, parol <strong>KIAD90777</strong><br>
+      • Bonus bo'limi ishchisi: login <strong>ishchi</strong>, parol <strong>12345</strong>
+    </div>
+    <label for="loginInput">Login</label>
+    <input type="text" id="loginInput" placeholder="admin yoki ishchi" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
+    <label for="passInput">Parol</label>
+    <input type="password" id="passInput" placeholder="Parolni kiriting" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
+    <div id="loginErrorMsg" style="color:#f87171;font-size:12.5px;margin-top:8px;"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeLoginModal()">Bekor qilish</button>
+      <button type="button" class="btn btn-primary" onclick="submitRoleLogin()">Kirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADMIN QOLDIQ TAHRIRLASH -->
+<div class="modal" id="adminEditStockModal">
+  <div class="modal-box">
+    <h3>Qoldiqni o'zgartirish</h3>
+    <div id="adminEditStockInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
+    <label for="adminNewStockInput">Yangi aniq qoldiq (dona)</label>
+    <input type="number" id="adminNewStockInput" min="0" value="0">
+    <label for="adminStockNoteInput">Sabab / izoh</label>
+    <input type="text" id="adminStockNoteInput" placeholder="Masalan: Reviziya / kirim">
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeAdminEditStockModal()">Bekor qilish</button>
+      <button type="button" class="btn btn-green" id="adminSaveStockBtn" onclick="saveAdminStockDirect()">Saqlash</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL: ISHCHIGA TOVAR BERISH -->
 <div class="modal" id="issueModal">
@@ -483,6 +590,14 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
   const LS_BONUS_WORKER = "ombor_selected_bonus_worker_v1";
 
+  const ADMIN_USER = "admin";
+  const ADMIN_PASS = "KIAD90777";
+  const BONUS_WORKER_USER = "ishchi";
+  const BONUS_WORKER_PASS = "12345";
+
+  // Rollar: "guest" (oddiy ishchi - faqat 4 ombor ostatkasi), "bonus_worker" (bonus + ostatka), "admin" (hamma narsa)
+  let currentRole = "guest";
+
   let products = [];
   let workers = [];
   let issueHistory = [];
@@ -496,6 +611,84 @@
   let modalTargetProduct = null;
   let barcodeTargetProduct = null;
   let bonusTargetItem = null;
+  let adminStockTarget = null;
+
+  function applyRolePermissions() {
+    const isAdmin = currentRole === "admin";
+    const isBonusWorker = currentRole === "bonus_worker";
+
+    document.getElementById("menuBtn").style.display = (isAdmin || isBonusWorker) ? "flex" : "none";
+    document.getElementById("loginOpenBtn").style.display = currentRole === "guest" ? "inline-block" : "none";
+    document.getElementById("logoutBtn").style.display = currentRole !== "guest" ? "inline-block" : "none";
+
+    const badge = document.getElementById("roleBadge");
+    if (isAdmin) {
+      badge.textContent = "Admin";
+    } else if (isBonusWorker) {
+      badge.textContent = "Bonus ishchi";
+    } else {
+      badge.textContent = "Oddiy ishchi (faqat ostatka)";
+    }
+
+    document.querySelectorAll(".role-bonus-only").forEach(el => {
+      el.style.display = (isAdmin || isBonusWorker) ? "" : "none";
+    });
+    document.querySelectorAll(".role-admin-only").forEach(el => {
+      el.style.display = isAdmin ? "" : "none";
+    });
+
+    if (currentRole === "guest") {
+      switchSection("sec-stock-view", "4 Avtosalon — Tovar Qoldig'i");
+    } else if (isBonusWorker) {
+      switchSection("sec-bonus", "Bonus Bo'limi (4 Avtosalon)");
+    } else {
+      switchSection("sec-stock-view", "4 Avtosalon — Tovar Qoldig'i");
+    }
+
+    renderStockOnlyList();
+    renderBonusProducts();
+    renderBonusHistory();
+    if (isAdmin) renderAdminStockList();
+  }
+
+  function openLoginModal() {
+    document.getElementById("loginInput").value = "";
+    document.getElementById("passInput").value = "";
+    document.getElementById("loginErrorMsg").textContent = "";
+    document.getElementById("loginModal").classList.add("open");
+    setTimeout(() => document.getElementById("loginInput").focus(), 50);
+  }
+
+  function closeLoginModal() {
+    document.getElementById("loginModal").classList.remove("open");
+  }
+
+  function submitRoleLogin() {
+    const u = document.getElementById("loginInput").value.trim();
+    const p = document.getElementById("passInput").value;
+
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      currentRole = "admin";
+      closeLoginModal();
+      applyRolePermissions();
+      return;
+    }
+
+    if (u === BONUS_WORKER_USER && p === BONUS_WORKER_PASS) {
+      currentRole = "bonus_worker";
+      closeLoginModal();
+      applyRolePermissions();
+      return;
+    }
+
+    document.getElementById("loginErrorMsg").textContent = "Login yoki parol noto'g'ri!";
+  }
+
+  function logoutSession() {
+    currentRole = "guest";
+    toggleDrawer(false);
+    applyRolePermissions();
+  }
 
   async function postToSheets(payload) {
     const res = await fetch(API_URL, {
@@ -547,6 +740,7 @@
       alert("Google Sheets bilan ulanishda xato: " + err.message);
     }
 
+    renderStockOnlyList();
     renderWorkersSelect();
     renderBonusWorkersSelect();
     renderHistoryWorkerFilter();
@@ -558,21 +752,77 @@
     renderCatalogList();
     renderBonusProducts();
     renderBonusHistory();
+    if (currentRole === "admin") renderAdminStockList();
+  }
+
+  function clearAndFocus(inputId, renderFn) {
+    const inp = document.getElementById(inputId);
+    inp.value = "";
+    inp.focus();
+    if (typeof renderFn === "function") renderFn();
+  }
+
+  function renderStockOnlyList() {
+    const brand = (document.getElementById("viewBrandFilter").value || "").trim().toUpperCase();
+    const q = (document.getElementById("viewSearchInput").value || "").trim().toLowerCase();
+    const box = document.getElementById("stockOnlyList");
+
+    const list = products.filter(p => {
+      const okBrand = !brand || String(p.brend || "").trim().toUpperCase() === brand;
+      const okQuery = !q || [p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase().includes(q);
+      return okBrand && okQuery;
+    });
+
+    const shown = list.slice(0, 50);
+    if (!shown.length) {
+      box.innerHTML = `<div class="item-meta">Tovar topilmadi.</div>`;
+      return;
+    }
+
+    box.innerHTML = shown.map(p => {
+      const qty = Number(p.ostatka || 0);
+      return `
+        <div class="item-box">
+          <div>
+            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
+            <div class="item-meta">
+              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
+              Shtrix-kod: <span class="mono">${escapeHtml(p.shtrix || "-")}</span>
+            </div>
+          </div>
+          <div>
+            <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function toggleDrawer(open) {
+    if (currentRole === "guest") return;
     document.getElementById("drawer").classList.toggle("open", open);
     document.getElementById("drawerBackdrop").classList.toggle("open", open);
   }
 
   function switchSection(sectionId, title) {
+    if (currentRole === "guest" && sectionId !== "sec-stock-view") {
+      sectionId = "sec-stock-view";
+      title = "4 Avtosalon — Tovar Qoldig'i";
+    }
+    if (currentRole === "bonus_worker" && sectionId !== "sec-stock-view" && sectionId !== "sec-bonus") {
+      sectionId = "sec-bonus";
+      title = "Bonus Bo'limi (4 Avtosalon)";
+    }
+
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.getElementById(sectionId).classList.add("active");
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === sectionId));
     document.getElementById("headerTitle").textContent = title;
     toggleDrawer(false);
 
-    if (sectionId === "sec-issue") {
+    if (sectionId === "sec-stock-view") {
+      renderStockOnlyList();
+    } else if (sectionId === "sec-issue") {
       setTimeout(() => document.getElementById("issueSearchInput").focus(), 60);
     } else if (sectionId === "sec-bonus") {
       renderBonusWorkersSelect();
@@ -585,10 +835,101 @@
       renderHistoryWorkerFilter();
       renderWorkersChips();
       renderHistory();
+    } else if (sectionId === "sec-admin") {
+      renderAdminStockList();
+    }
+  }
+
+  function renderAdminStockList() {
+    if (currentRole !== "admin") return;
+    const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+    const list = !q
+      ? products.slice(0, 25)
+      : products.filter(p => [p.id, p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase().includes(q));
+
+    const box = document.getElementById("adminStockList");
+    if (!list.length) {
+      box.innerHTML = `<div class="item-meta">Tovar topilmadi.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(p => {
+      const qty = Number(p.ostatka || 0);
+      return `
+        <div class="item-box">
+          <div>
+            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
+            <div class="item-meta">
+              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
+              Hozirgi qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-amber" onclick="openAdminEditStockByKey('${escapeAttr(p._key)}')">
+              Qoldiqni o'zgartirish
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openAdminEditStockByKey(key) {
+    if (currentRole !== "admin") return;
+    const item = products.find(p => p._key === key);
+    if (!item) return;
+    adminStockTarget = item;
+    document.getElementById("adminEditStockInfo").innerHTML =
+      `<strong>${escapeHtml(item.nomi || "")}</strong><br>` +
+      `Hozirgi qoldiq: <strong>${Number(item.ostatka || 0)} dona</strong>`;
+    document.getElementById("adminNewStockInput").value = Number(item.ostatka || 0);
+    document.getElementById("adminStockNoteInput").value = "";
+    document.getElementById("adminEditStockModal").classList.add("open");
+    setTimeout(() => document.getElementById("adminNewStockInput").focus(), 50);
+  }
+
+  function closeAdminEditStockModal() {
+    document.getElementById("adminEditStockModal").classList.remove("open");
+    adminStockTarget = null;
+  }
+
+  async function saveAdminStockDirect() {
+    if (currentRole !== "admin" || !adminStockTarget) return;
+    const newQty = Number(document.getElementById("adminNewStockInput").value);
+    const izoh = document.getElementById("adminStockNoteInput").value.trim();
+    if (isNaN(newQty) || newQty < 0) {
+      alert("Qoldiq 0 yoki undan katta bo'lishi kerak.");
+      return;
+    }
+
+    const btn = document.getElementById("adminSaveStockBtn");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
+
+    try {
+      const json = await postToSheets({
+        action: "setStockDirect",
+        row: adminStockTarget.row,
+        id: adminStockTarget.id,
+        brend: adminStockTarget.brend || "",
+        nomi: adminStockTarget.nomi || "",
+        artikul: adminStockTarget.artikul || "",
+        newQty,
+        izoh
+      });
+      if (!json.ok) throw new Error(json.error || "Saqlanmadi");
+      closeAdminEditStockModal();
+      await loadAllFromSheets();
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Saqlash";
     }
   }
 
   function openAddWorkerModal(target) {
+    if (currentRole !== "admin") return;
     workerModalTarget = target || "main";
     document.getElementById("workerModalTitle").textContent =
       workerModalTarget === "bonus" ? "Bonus ishchisini qo'shish" : "Yangi ishchi qo'shish";
@@ -603,6 +944,7 @@
   }
 
   async function saveNewWorker() {
+    if (currentRole !== "admin") return;
     const name = document.getElementById("newWorkerName").value.trim();
     const role = document.getElementById("newWorkerRole").value.trim();
     if (!name) {
@@ -735,6 +1077,7 @@
   }
 
   async function addBonusProduct() {
+    if (currentRole !== "admin") return;
     const brend = document.getElementById("bonusNewBrand").value.trim();
     const nomi = document.getElementById("bonusNewName").value.trim();
     const soni = Number(document.getElementById("bonusNewQty").value);
@@ -773,16 +1116,20 @@
     }
   }
 
-  function renderBonusProducts() {
+  function getFilteredBonusItems() {
     const brand = document.getElementById("bonusBrandFilter").value.trim().toUpperCase();
     const q = document.getElementById("bonusSearchInput").value.trim().toLowerCase();
-    const box = document.getElementById("bonusProductsList");
-
-    const filtered = bonusProducts.filter(p => {
+    return bonusProducts.filter(p => {
       const okB = !brand || String(p.brend || "").toUpperCase() === brand;
       const okQ = !q || String(p.nomi || "").toLowerCase().includes(q) || String(p.brend || "").toLowerCase().includes(q);
       return okB && okQ;
     });
+  }
+
+  function renderBonusProducts() {
+    const canGiveBonus = currentRole === "admin";
+    const filtered = getFilteredBonusItems();
+    const box = document.getElementById("bonusProductsList");
 
     if (!filtered.length) {
       box.innerHTML = `<div class="item-meta">Bonus tovarlar hali qo'shilmagan.</div>`;
@@ -797,24 +1144,21 @@
             <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
             <div class="item-meta">Qoldiq soni: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
           </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-amber" ${qty <= 0 ? "disabled" : ""} onclick="openBonusIssueModal(${idx})">
-              Mijozga berish
-            </button>
-          </div>
+          ${canGiveBonus ? `
+            <div class="item-actions">
+              <button type="button" class="btn btn-amber" ${qty <= 0 ? "disabled" : ""} onclick="openBonusIssueModal(${idx})">
+                Mijozga berish
+              </button>
+            </div>
+          ` : ""}
         </div>
       `;
     }).join("");
   }
 
   function openBonusIssueModal(idx) {
-    const brand = document.getElementById("bonusBrandFilter").value.trim().toUpperCase();
-    const q = document.getElementById("bonusSearchInput").value.trim().toLowerCase();
-    const filtered = bonusProducts.filter(p => {
-      const okB = !brand || String(p.brend || "").toUpperCase() === brand;
-      const okQ = !q || String(p.nomi || "").toLowerCase().includes(q) || String(p.brend || "").toLowerCase().includes(q);
-      return okB && okQ;
-    });
+    if (currentRole !== "admin") return;
+    const filtered = getFilteredBonusItems();
     const item = filtered[idx];
     if (!item) return;
 
@@ -845,7 +1189,7 @@
   }
 
   async function confirmBonusIssue() {
-    if (!bonusTargetItem) return;
+    if (currentRole !== "admin" || !bonusTargetItem) return;
     const list = bonusWorkers.length ? bonusWorkers : workers;
     const worker = list.find(w => w.id === selectedBonusWorkerId);
     if (!worker) {
@@ -979,6 +1323,7 @@
   }
 
   function openIssueModalByKey(key) {
+    if (currentRole !== "admin") return;
     if (!selectedWorkerId) {
       alert("Avval ishchini tanlang.");
       return;
@@ -1011,7 +1356,7 @@
   }
 
   async function confirmIssue() {
-    if (!modalTargetProduct || !selectedWorkerId) return;
+    if (currentRole !== "admin" || !modalTargetProduct || !selectedWorkerId) return;
     const qty = Number(document.getElementById("issueQty").value);
     const note = document.getElementById("issueNote").value.trim();
     const avail = Number(modalTargetProduct.ostatka || 0);
@@ -1166,6 +1511,7 @@
   }
 
   function openBarcodeModalByKey(key) {
+    if (currentRole !== "admin") return;
     const item = products.find(p => p._key === key);
     if (!item) return;
     barcodeTargetProduct = item;
@@ -1187,7 +1533,7 @@
   }
 
   async function saveBarcodeToProduct() {
-    if (!barcodeTargetProduct) return;
+    if (currentRole !== "admin" || !barcodeTargetProduct) return;
     const code = document.getElementById("assignBarcodeInput").value.trim();
     if (!code) {
       alert("Shtrix-kodni kiriting yoki skanerlang.");
@@ -1218,6 +1564,7 @@
   }
 
   async function addNewProduct() {
+    if (currentRole !== "admin") return;
     const brend = document.getElementById("newBrand").value.trim();
     const qty = Number(document.getElementById("newQty").value);
     const nomi = document.getElementById("newName").value.trim();
@@ -1275,6 +1622,7 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
+  applyRolePermissions();
   loadAllFromSheets();
 </script>
 </body>
