@@ -266,7 +266,7 @@
         <button type="button" class="btn btn-scan" onclick="downloadBrandExcel('CHERY')">📊 CHERY Excel</button>
       </div>
       <div class="item-meta" style="margin-top:8px;">
-        Har bir Excel faylda qator va ustun chiziqlari, ranglar, <strong>Tovar nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qoldiq (dona)</strong> aniq ko'rsatiladi.
+        Har bir Excel faylda qator va ustun chiziqlari, ranglar, <strong>Tovar nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qoldiq (dona)</strong> aniq ko'rsatiladi. Ma'lumotlar har 30 soniyada avtomatik yangilanib turadi.
       </div>
     </div>
 
@@ -687,6 +687,7 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
   const LS_BONUS_WORKER = "ombor_selected_bonus_worker_v1";
+  const AUTO_SYNC_MS = 30000; // Har 30 soniyada avtomatik yangilash
 
   const ADMIN_USER = "admin";
   const ADMIN_PASS = "KIAD90777";
@@ -694,6 +695,7 @@
   const BONUS_WORKER_PASS = "12345";
 
   let currentRole = "guest";
+  let isSyncing = false;
 
   let products = [];
   let workers = [];
@@ -709,6 +711,14 @@
   let barcodeTargetProduct = null;
   let bonusTargetItem = null;
   let adminStockTarget = null;
+
+  function hasOpenModal() {
+    return Array.from(document.querySelectorAll(".modal")).some(m => m.classList.contains("open"));
+  }
+
+  function formatShortTime(d) {
+    return d.toTimeString().slice(0, 8);
+  }
 
   /* 4 TA OMBOR UCHUN CHIZIQLI VA RANGLI EXCEL (.xls) YUKLAB OLISH */
   function downloadBrandExcel(brandName) {
@@ -903,10 +913,15 @@
     return await res.json();
   }
 
-  async function loadAllFromSheets() {
+  async function loadAllFromSheets(isBackground = false) {
+    if (isSyncing) return;
+    isSyncing = true;
+
     const pill = document.getElementById("syncStatus");
-    pill.className = "sync-pill";
-    pill.textContent = "Sheets yuklanmoqda...";
+    if (!isBackground) {
+      pill.className = "sync-pill";
+      pill.textContent = "Sheets yuklanmoqda...";
+    }
 
     try {
       const [pRes, wRes, hRes, bRes] = await Promise.all([
@@ -938,11 +953,15 @@
       }
 
       pill.className = "sync-pill ok";
-      pill.textContent = "Sheets ulangan (" + products.length + ")";
+      pill.textContent = "Avto-yangilangan (" + formatShortTime(new Date()) + ")";
     } catch (err) {
       pill.className = "sync-pill err";
       pill.textContent = "Sheets ulanish xatosi";
-      alert("Google Sheets bilan ulanishda xato: " + err.message);
+      if (!isBackground) {
+        alert("Google Sheets bilan ulanishda xato: " + err.message);
+      }
+    } finally {
+      isSyncing = false;
     }
 
     renderStockOnlyList();
@@ -1230,7 +1249,7 @@
       });
       if (!json.ok) throw new Error(json.error || "Saqlanmadi");
       closeAdminEditStockModal();
-      await loadAllFromSheets();
+      await loadAllFromSheets(false);
     } catch (err) {
       alert("Xatolik: " + err.message);
     } finally {
@@ -1417,7 +1436,7 @@
 
       document.getElementById("bonusNewName").value = "";
       document.getElementById("bonusNewQty").value = 1;
-      await loadAllFromSheets();
+      await loadAllFromSheets(false);
       alert("Bonus tovar qo'shildi!");
     } catch (err) {
       alert("Xatolik: " + err.message);
@@ -1539,7 +1558,7 @@
       if (!json.ok) throw new Error(json.error || "Bonus berishda xatolik");
 
       closeBonusModal();
-      await loadAllFromSheets();
+      await loadAllFromSheets(false);
     } catch (err) {
       alert("Xatolik: " + err.message);
     } finally {
@@ -1704,7 +1723,7 @@
       if (!json.ok) throw new Error(json.error || "Saqlashda xatolik");
 
       closeIssueModal();
-      await loadAllFromSheets();
+      await loadAllFromSheets(false);
     } catch (err) {
       alert("Xatolik: " + err.message);
     } finally {
@@ -1865,7 +1884,7 @@
       if (!json.ok) throw new Error(json.error || "Shtrix-kod saqlanmadi");
 
       closeBarcodeModal();
-      await loadAllFromSheets();
+      await loadAllFromSheets(false);
     } catch (err) {
       alert("Xatolik: " + err.message);
     } finally {
@@ -1911,7 +1930,7 @@
       document.getElementById("newBarcode").value = "";
       document.getElementById("newQty").value = 1;
 
-      await loadAllFromSheets();
+      await loadAllFromSheets(false);
       alert("Yangi tovar Google Sheets bazasiga qo'shildi!");
     } catch (err) {
       alert("Xatolik: " + err.message);
@@ -1934,7 +1953,13 @@
   }
 
   applyRolePermissions();
-  loadAllFromSheets();
+  loadAllFromSheets(false);
+
+  setInterval(() => {
+    if (!document.hidden && !hasOpenModal()) {
+      loadAllFromSheets(true);
+    }
+  }, AUTO_SYNC_MS);
 </script>
 </body>
 </html>
