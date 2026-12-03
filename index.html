@@ -21,7 +21,6 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    /* Top Bar */
     .topbar {
       position: sticky; top: 0; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -44,7 +43,6 @@
     .sync-pill.ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
     .sync-pill.err { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
 
-    /* Drawer Menu */
     .drawer-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 50;
     }
@@ -69,7 +67,6 @@
     .nav-btn:hover { background: var(--panel-2); }
     .nav-btn.active { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent); }
 
-    /* Layout */
     .main { max-width: 960px; margin: 0 auto; padding: 16px; }
     .section { display: none; }
     .section.active { display: block; }
@@ -80,7 +77,6 @@
     }
     .card h2, .card h3 { margin: 0 0 12px; font-size: 16px; }
 
-    /* Form & Buttons */
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .grow { flex: 1; min-width: 200px; }
     input, select {
@@ -105,6 +101,7 @@
     .btn-amber { background: var(--amber); }
     .btn-amber:hover { background: #b45309; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-del { background: rgba(220, 38, 38, 0.18); color: #fca5a5; border: 1px solid rgba(220, 38, 38, 0.4); padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 
     .worker-lock-banner {
       padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px;
@@ -114,7 +111,12 @@
       background: rgba(22, 163, 74, 0.14); border-color: rgba(74, 222, 128, 0.35); color: #86efac;
     }
 
-    /* Product Items */
+    .worker-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
+    }
+
     .item-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px 14px; margin-bottom: 10px;
@@ -127,20 +129,15 @@
     .stock-tag.zero { color: #f87171; }
     .item-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    /* History Table */
     .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
     th { background: var(--bg); color: var(--muted); font-size: 12px; }
     tr:last-child td { border-bottom: none; }
 
-    /* Grid for Add Product */
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Modal */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       align-items: center; justify-content: center; padding: 14px; z-index: 90;
@@ -187,7 +184,7 @@
 
 <main class="main">
 
-  <!-- 1. ASOSIY OYNA: ISHCHIGA TOVAR BERISH -->
+  <!-- 1. ASOSIY OYNA -->
   <section class="section active" id="sec-issue">
     <div class="card">
       <h3>1. Avval ishchini tanlang</h3>
@@ -218,7 +215,7 @@
     </div>
   </section>
 
-  <!-- 2. OMBOR BAZASI VA TOVARGA SHTRIX-KOD QO'SHISH -->
+  <!-- 2. OMBOR BAZASI -->
   <section class="section" id="sec-catalog">
     <div class="card">
       <h3>Ombor bazasi</h3>
@@ -234,7 +231,7 @@
     </div>
   </section>
 
-  <!-- 3. YANGI KELGAN TOVARLARNI TO'SIQSIZ QO'SHISH -->
+  <!-- 3. YANGI TOVAR QO'SHISH -->
   <section class="section" id="sec-add">
     <div class="card">
       <h3>Yangi kelgan tovarni qo'shish</h3>
@@ -273,18 +270,18 @@
     </div>
   </section>
 
-  <!-- 4. ISHCHILAR VA HECH QACHON O'CHMAYDIGAN TARIX -->
+  <!-- 4. ISHCHILAR VA TARIX -->
   <section class="section" id="sec-workers">
     <div class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">Ishchilar ro'yxati</h3>
+        <h3 style="margin:0;">Saqlangan ishchilar ro'yxati</h3>
         <button type="button" class="btn btn-green" onclick="openAddWorkerModal()">+ Ishchi qo'shish</button>
       </div>
       <div id="workersListChips" class="row"></div>
     </div>
 
     <div class="card">
-      <h3>Kimnga nima berilgani tarixi (doimiy saqlanadi)</h3>
+      <h3>Kimga nima berilgani tarixi (doimiy saqlanadi)</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -323,7 +320,7 @@
   </div>
 </div>
 
-<!-- MODAL: TOVARNING O'ZIGA SHTRIX-KOD QO'SHISH -->
+<!-- MODAL: TOVARGA SHTRIX-KOD -->
 <div class="modal" id="barcodeModal">
   <div class="modal-box">
     <h3>Tovarga shtrix-kod biriktirish</h3>
@@ -337,7 +334,7 @@
   </div>
 </div>
 
-<!-- MODAL: YANGI ISHCHI QO'SHISH -->
+<!-- MODAL: YANGI ISHCHI -->
 <div class="modal" id="workerModal">
   <div class="modal-box">
     <h3>Yangi ishchi qo'shish</h3>
@@ -347,7 +344,7 @@
     <input type="text" id="newWorkerRole" placeholder="Masalan: Mexanik / KIA bo'limi">
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeAddWorkerModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-green" onclick="saveNewWorker()">Qo'shish</button>
+      <button type="button" class="btn btn-green" onclick="saveNewWorker()">Saqlash</button>
     </div>
   </div>
 </div>
@@ -355,11 +352,11 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
 
-  // Doimiy (o'chmaydigan) localStorage kalitlari
-  const LS_WORKERS = "ombor_workers_permanent_v1";
-  const LS_HISTORY = "ombor_issue_history_permanent_v1";
-  const LS_BARCODES = "ombor_custom_barcodes_v1";
-  const LS_LOCAL_PRODS = "ombor_local_added_products_v1";
+  const LS_WORKERS = "ombor_workers_permanent_v2";
+  const LS_SELECTED_WORKER = "ombor_selected_worker_v2";
+  const LS_HISTORY = "ombor_issue_history_permanent_v2";
+  const LS_BARCODES = "ombor_custom_barcodes_v2";
+  const LS_LOCAL_PRODS = "ombor_local_added_products_v2";
 
   let products = [];
   let workers = loadJson(LS_WORKERS, []);
@@ -367,7 +364,7 @@
   let customBarcodes = loadJson(LS_BARCODES, {});
   let localAddedProducts = loadJson(LS_LOCAL_PRODS, []);
 
-  let selectedWorkerId = "";
+  let selectedWorkerId = localStorage.getItem(LS_SELECTED_WORKER) || "";
   let modalTargetProduct = null;
   let barcodeTargetProduct = null;
 
@@ -381,7 +378,38 @@
   }
 
   function saveJson(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function mergeWorkers(serverWorkers) {
+    const map = new Map();
+    (workers || []).forEach(w => {
+      if (w && w.name) map.set(String(w.id || w.name).toLowerCase(), w);
+    });
+    (serverWorkers || []).forEach(w => {
+      if (w && w.name) {
+        const key = String(w.id || w.name).toLowerCase();
+        map.set(key, {
+          id: String(w.id || ("w_" + key)),
+          name: String(w.name).trim(),
+          role: String(w.role || "").trim()
+        });
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  async function syncWorkersFromServer() {
+    try {
+      const res = await fetch(API_URL + "?action=getWorkers", { cache: "no-store" });
+      const json = await res.json();
+      if (json && json.ok && Array.isArray(json.workers)) {
+        workers = mergeWorkers(json.workers);
+        saveJson(LS_WORKERS, workers);
+      }
+    } catch (_) {}
   }
 
   function mergeBarcodesAndLocal(serverItems) {
@@ -411,10 +439,20 @@
     return Array.from(map.values());
   }
 
-  async function loadProducts() {
+  async function loadAllData() {
     const pill = document.getElementById("syncStatus");
     pill.className = "sync-pill";
     pill.textContent = "Yuklanmoqda...";
+
+    renderWorkersSelect();
+    renderWorkersChips();
+    renderHistory();
+    onWorkerChange();
+
+    await syncWorkersFromServer();
+    renderWorkersSelect();
+    renderWorkersChips();
+    onWorkerChange();
 
     try {
       const res = await fetch(API_URL + "?action=getProducts", { cache: "no-store" });
@@ -430,14 +468,10 @@
       pill.textContent = "Mahalliy rejim";
     }
 
-    renderWorkersSelect();
-    renderWorkersChips();
     renderIssueList();
     renderCatalogList();
-    renderHistory();
   }
 
-  /* Drawer & Navigation */
   function toggleDrawer(open) {
     document.getElementById("drawer").classList.toggle("open", open);
     document.getElementById("drawerBackdrop").classList.toggle("open", open);
@@ -451,16 +485,18 @@
     toggleDrawer(false);
 
     if (sectionId === "sec-issue") {
+      renderWorkersSelect();
+      onWorkerChange();
       setTimeout(() => document.getElementById("issueSearchInput").focus(), 60);
     } else if (sectionId === "sec-catalog") {
+      renderCatalogList();
       setTimeout(() => document.getElementById("catalogSearchInput").focus(), 60);
     } else if (sectionId === "sec-workers") {
-      renderHistory();
       renderWorkersChips();
+      renderHistory();
     }
   }
 
-  /* Workers */
   function openAddWorkerModal() {
     document.getElementById("newWorkerName").value = "";
     document.getElementById("newWorkerRole").value = "";
@@ -472,21 +508,47 @@
     document.getElementById("workerModal").classList.remove("open");
   }
 
-  function saveNewWorker() {
+  async function saveNewWorker() {
     const name = document.getElementById("newWorkerName").value.trim();
     const role = document.getElementById("newWorkerRole").value.trim();
     if (!name) {
       alert("Ishchining ismini kiriting.");
       return;
     }
+
+    const exists = workers.find(w => w.name.toLowerCase() === name.toLowerCase());
+    if (exists) {
+      selectedWorkerId = exists.id;
+      localStorage.setItem(LS_SELECTED_WORKER, selectedWorkerId);
+      renderWorkersSelect();
+      renderWorkersChips();
+      onWorkerChange();
+      closeAddWorkerModal();
+      return;
+    }
+
     const newW = {
       id: "w_" + Date.now(),
       name,
       role
     };
+
     workers.push(newW);
     saveJson(LS_WORKERS, workers);
     selectedWorkerId = newW.id;
+    localStorage.setItem(LS_SELECTED_WORKER, selectedWorkerId);
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "addWorker",
+          id: newW.id,
+          name: newW.name,
+          role: newW.role
+        })
+      });
+    } catch (_) {}
 
     renderWorkersSelect();
     renderWorkersChips();
@@ -494,16 +556,30 @@
     closeAddWorkerModal();
   }
 
+  function deleteWorker(id) {
+    workers = workers.filter(w => w.id !== id);
+    saveJson(LS_WORKERS, workers);
+    if (selectedWorkerId === id) {
+      selectedWorkerId = "";
+      localStorage.removeItem(LS_SELECTED_WORKER);
+    }
+    renderWorkersSelect();
+    renderWorkersChips();
+    onWorkerChange();
+  }
+
   function renderWorkersSelect() {
     const sel = document.getElementById("issueWorkerSelect");
-    const currentVal = selectedWorkerId || sel.value;
+    const targetId = selectedWorkerId || sel.value;
     sel.innerHTML = `<option value="">— Ishchini tanlang —</option>` + workers.map(w =>
       `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}${w.role ? " (" + escapeHtml(w.role) + ")" : ""}</option>`
     ).join("");
-    if (currentVal && workers.some(w => w.id === currentVal)) {
-      sel.value = currentVal;
-      selectedWorkerId = currentVal;
+
+    if (targetId && workers.some(w => w.id === targetId)) {
+      sel.value = targetId;
+      selectedWorkerId = targetId;
     } else {
+      sel.value = "";
       selectedWorkerId = "";
     }
   }
@@ -514,13 +590,22 @@
       box.innerHTML = `<span class="item-meta">Hali ishchi qo'shilmagan.</span>`;
       return;
     }
-    box.innerHTML = workers.map(w =>
-      `<span class="sync-pill ok">${escapeHtml(w.name)}${w.role ? " • " + escapeHtml(w.role) : ""}</span>`
-    ).join("");
+    box.innerHTML = workers.map(w => `
+      <span class="worker-chip">
+        <span><strong>${escapeHtml(w.name)}</strong>${w.role ? " • " + escapeHtml(w.role) : ""}</span>
+        <button type="button" class="btn-del" onclick="deleteWorker('${escapeAttr(w.id)}')" title="O'chirish">✕</button>
+      </span>
+    `).join("");
   }
 
   function onWorkerChange() {
     selectedWorkerId = document.getElementById("issueWorkerSelect").value;
+    if (selectedWorkerId) {
+      localStorage.setItem(LS_SELECTED_WORKER, selectedWorkerId);
+    } else {
+      localStorage.removeItem(LS_SELECTED_WORKER);
+    }
+
     const block = document.getElementById("issueProductBlock");
     const banner = document.getElementById("workerStatusBanner");
     const worker = workers.find(w => w.id === selectedWorkerId);
@@ -530,7 +615,6 @@
       block.style.pointerEvents = "auto";
       banner.className = "worker-lock-banner ready";
       banner.textContent = "Tanlangan ishchi: " + worker.name + (worker.role ? " (" + worker.role + ")" : "") + " — endi shtrix-kod yoki nom bilan tovar berishingiz mumkin.";
-      setTimeout(() => document.getElementById("issueSearchInput").focus(), 50);
     } else {
       block.style.opacity = "0.55";
       block.style.pointerEvents = "none";
@@ -539,7 +623,6 @@
     }
   }
 
-  /* Barcode Search Helper */
   function focusBarcodeSearch(inputId) {
     const inp = document.getElementById(inputId);
     inp.value = "";
@@ -567,7 +650,7 @@
       return;
     }
 
-    box.innerHTML = list.map((p, idx) => {
+    box.innerHTML = list.map(p => {
       const qty = Number(p.ostatka || 0);
       return `
         <div class="item-box">
@@ -606,7 +689,6 @@
     }
   }
 
-  /* Issue Modal & Permanent History */
   function openIssueModalByKey(key) {
     if (!selectedWorkerId) {
       alert("Avval ishchini tanlang.");
@@ -659,7 +741,6 @@
     btn.disabled = true;
     btn.textContent = "Saqlanmoqda...";
 
-    // 1. O'chmaydigan tarixga darhol yozish
     const record = {
       id: "h_" + Date.now(),
       time: new Date().toLocaleString("uz-UZ"),
@@ -673,7 +754,6 @@
     issueHistory.unshift(record);
     saveJson(LS_HISTORY, issueHistory);
 
-    // 2. Mahalliy qoldiqni kamaytirish
     modalTargetProduct.ostatka = avail - qty;
     const lpIdx = localAddedProducts.findIndex(x => x._key === modalTargetProduct._key);
     if (lpIdx >= 0) {
@@ -681,7 +761,6 @@
       saveJson(LS_LOCAL_PRODS, localAddedProducts);
     }
 
-    // 3. Serverga Chiqim sifatida yuborishga urinish
     try {
       await fetch(API_URL, {
         method: "POST",
@@ -698,9 +777,7 @@
           izoh: "Ishchi: " + (worker ? worker.name : "") + (note ? " | " + note : "")
         })
       });
-    } catch (_) {
-      // Tarix localStorage'da baribir saqlangan
-    }
+    } catch (_) {}
 
     btn.disabled = false;
     btn.textContent = "Berishni tasdiqlash";
@@ -729,7 +806,6 @@
     `).join("");
   }
 
-  /* Catalog & Barcode Assignment */
   function renderCatalogList() {
     const q = document.getElementById("catalogSearchInput").value;
     const list = filterProductsByQuery(q);
@@ -821,16 +897,13 @@
           shtrix: code
         })
       });
-    } catch (_) {
-      // Mahalliy bazada saqlangan
-    }
+    } catch (_) {}
 
     closeBarcodeModal();
     renderIssueList();
     renderCatalogList();
   }
 
-  /* Add New Product Without Friction */
   async function addNewProduct() {
     const brend = document.getElementById("newBrand").value.trim();
     const qty = Number(document.getElementById("newQty").value);
@@ -883,9 +956,7 @@
           miqdor: qty
         })
       });
-    } catch (_) {
-      // Mahalliy ro'yxatda darhol mavjud
-    }
+    } catch (_) {}
 
     document.getElementById("newName").value = "";
     document.getElementById("newArtikul").value = "";
@@ -912,7 +983,7 @@
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
-  loadProducts();
+  loadAllData();
 </script>
 </body>
 </html>
