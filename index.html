@@ -136,7 +136,6 @@
     @media (max-width: 760px) { .excel-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 440px) { .excel-grid { grid-template-columns: 1fr; } }
 
-    /* KOMPYUTER EKRANIDA 4 TA AVTOSALONNI BIR VAQTDA YONMA-YON KO'RISH */
     .four-brands-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -260,9 +259,12 @@
     <button type="button" class="btn btn-amber" onclick="openGivenSectionDirect()">
       📋 Kimga qaysi avtosalondan nima berilgani
     </button>
+    <button type="button" class="btn btn-scan" onclick="openPublicBonusViewDirect()">
+      🎁 Bonuslar ro'yxati
+    </button>
   </div>
   <div class="top-right">
-    <span class="role-badge" id="roleBadge">Oddiy ko'rinish (o'zgartirib bo'lmaydi)</span>
+    <span class="role-badge" id="roleBadge">Oddiy ko'rinish (faqat ko'rish)</span>
     <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
     <button type="button" class="btn btn-primary" id="loginOpenBtn" onclick="openLoginModal()">Kirish</button>
     <button type="button" class="btn btn-red" id="logoutBtn" onclick="logoutSession()" style="display:none;">Chiqish</button>
@@ -280,7 +282,7 @@
     📊 4 ta ombor, kam qolganlar & tarix
   </button>
 
-  <button type="button" class="nav-btn role-bonus-only" data-sec="sec-bonus" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (4 Avtosalon)')" style="display:none;">
+  <button type="button" class="nav-btn role-bonus-only" data-sec="sec-bonus" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (ROP)')" style="display:none;">
     🎁 Bonus bo'limi
   </button>
 
@@ -296,17 +298,16 @@
   <button type="button" class="nav-btn role-admin-only" data-sec="sec-workers" onclick="switchSection('sec-workers', 'Ishchilar va Tarix')" style="display:none;">
     👷 Ishchilar va admin tarix
   </button>
-  <button type="button" class="nav-btn role-admin-only" data-sec="sec-admin" onclick="switchSection('sec-admin', 'Admin Panel')" style="display:none;">
-    🔐 Admin panel
+  <button type="button" class="nav-btn role-admin-only" data-sec="sec-admin" onclick="switchSection('sec-admin', 'Admin Panel — Qoldiq Boshqaruvi')" style="display:none;">
+    🔐 Admin panel (Qoldiq +/-)
   </button>
 </aside>
 
 <main class="main">
 
-  <!-- 0. HAMMAGA OCHIQ (LEKIN O'ZGARTIRIB BO'LMAYDIGAN) BO'LIM -->
+  <!-- ODDIY ISHCHI / OCHIQ KO'RINISH (FAQAT KO'RISH VA NUSXALASH) -->
   <section class="section active" id="sec-public-hub">
 
-    <!-- 4 TA OMBOR UCHUN ALOHIDA EXCEL JADVAL YUKLAB OLISH -->
     <div class="card">
       <h3>📥 4 ta ombor ostatkasini chiziqli va rangli Excel jadval qilib yuklab olish</h3>
       <div class="excel-grid">
@@ -320,7 +321,6 @@
       </div>
     </div>
 
-    <!-- ASOSIY KNOPKALAR -->
     <div class="tabs-bar">
       <button type="button" class="subtab-btn highlight-given" id="tabGiven" onclick="switchPublicTab('given')">
         📋 Kimga qaysi avtosalondan nima berilgani
@@ -331,9 +331,12 @@
       <button type="button" class="subtab-btn" id="tabAlerts" onclick="switchPublicTab('alerts')">
         ⚠️ Kam qolgan va tugagan tovarlar
       </button>
+      <button type="button" class="subtab-btn" id="tabPublicBonus" onclick="switchPublicTab('bonus')">
+        🎁 Bonuslar (faqat ko'rish)
+      </button>
     </div>
 
-    <!-- KİMGA QAYSİ AVTOSALONDAN NİMA BERİLGANİ (4 USTUN BIR VAQTDA + NOMI VA ARTIKULINI ALOHIDA NUSXALASH) -->
+    <!-- KİMGA QAYSİ AVTOSALONDAN NİMA BERİLGANİ (4 USTUN BIR VAQTDA) -->
     <div class="card" id="pubGivenCard" style="display:none;">
       <h3>Kimga qaysi avtosalondan nima berilgani (4 avtosalon bir vaqtda)</h3>
       <div class="filter-grid">
@@ -356,7 +359,6 @@
         </div>
       </div>
 
-      <!-- KOMPYUTER EKRANIDA 4 TA AVTOSALONNI BIR VAQTDA KO'RISH -->
       <div class="four-brands-grid">
         <div class="brand-col">
           <div class="brand-col-head kia">
@@ -442,6 +444,14 @@
       <div id="lowAndZeroList"></div>
     </div>
 
+    <!-- ODDIY ISHCHI UCHUN BONUSLARNI KO'RISH (FAQAT KO'RISH) -->
+    <div class="card" id="pubBonusCard" style="display:none;">
+      <h3>Bonus tovarlar qoldig'i (faqat ko'rish)</h3>
+      <div id="publicBonusStockView"></div>
+      <h3 style="margin-top:16px;">Mijozlarga berilgan bonuslar tarixi (faqat ko'rish)</h3>
+      <div id="publicBonusHistoryView"></div>
+    </div>
+
   </section>
 
   <!-- 1. ADMIN: ISHCHIGA TOVAR BERISH -->
@@ -475,25 +485,25 @@
     </div>
   </section>
 
-  <!-- 2. BONUS BO'LIMI -->
+  <!-- 2. ROP BONUS BO'LIMI -->
   <section class="section" id="sec-bonus">
-    <div class="card role-admin-only">
-      <h3>1. Bonus beruvchi ishchini belgilang (bir marta tanlanadi)</h3>
+    <div class="card">
+      <h3>1. Bonus oluvchi sotuvchi / ishchini tanlang</h3>
       <div class="row">
         <div class="grow">
           <select id="bonusWorkerSelect" onchange="onBonusWorkerChange()">
-            <option value="">— Bonus beruvchi ishchini tanlang —</option>
+            <option value="">— Sotuvchi / ishchini tanlang —</option>
           </select>
         </div>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Bonus ishchi qo'shish</button>
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Sotuvchi / ishchi qo'shish</button>
       </div>
       <div class="worker-lock-banner" id="bonusWorkerBanner">
-        Bonus beruvchi ishchini tanlang. Belgilab qo'ysangiz, keyingi safar qayta yozish shart bo'lmaydi.
+        Qaysi sotuvchi/ishchiga bonus berilishini tanlang. Sotuvchilarga alohida profil shart emas — mijozni ROP yozadi.
       </div>
     </div>
 
-    <div class="card role-admin-only">
-      <h3>2. Yangi bonus tovar qo'shish (tovar nomi va soni)</h3>
+    <div class="card">
+      <h3>2. Yangi bonus tovar qo'shish</h3>
       <div class="grid-3">
         <div>
           <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Avtosalon brendi</label>
@@ -509,7 +519,7 @@
           <input type="text" id="bonusNewName" placeholder="Masalan: Avto gilamcha / Moy">
         </div>
         <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Soni (dona)</label>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlang'ich soni (dona)</label>
           <input type="number" id="bonusNewQty" min="1" value="1">
         </div>
       </div>
@@ -521,7 +531,7 @@
     </div>
 
     <div class="card">
-      <h3>Bonus tovarlar ro'yxati (4 avtosalon)</h3>
+      <h3>3. Bonuslar qoldig'i (+ / - o'zgartirish) va mijozga berish</h3>
       <div class="row" style="margin-bottom:12px;">
         <div class="grow">
           <select id="bonusBrandFilter" onchange="renderBonusProducts()">
@@ -540,7 +550,7 @@
     </div>
 
     <div class="card">
-      <h3>Bonus kimnga berilgani tarixi</h3>
+      <h3>4. Sotuvchilar qaysi mijozga bonus bergani (ROP yozadi)</h3>
       <div id="bonusHistoryList"></div>
     </div>
   </section>
@@ -643,23 +653,22 @@
     </div>
   </section>
 
-  <!-- 6. ADMIN PANEL -->
+  <!-- 6. ADMIN PANEL: OMBOR QOLDIQNI KO'PAYTIRISH VA KAMAYTIRISH -->
   <section class="section" id="sec-admin">
     <div class="card">
-      <h3>🔐 Admin boshqaruv paneli</h3>
+      <h3>🔐 Admin boshqaruv paneli — Sklad qoldig'ini ko'paytirish / kamaytirish</h3>
       <div class="worker-lock-banner ready">
-        Siz <strong>admin</strong> sifatida kirdingiz. Hamma narsani ko'rish, yozish va o'zgartirish huquqi faol.
+        Ombordagi mavjud tovar sonini ko'paytirish va kamaytirishni faqat <strong>admin</strong> bajaradi.
       </div>
       <div class="row" style="margin-top:12px;">
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Asosiy ishchi qo'shish</button>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Bonus ishchi qo'shish</button>
+        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Ishchi qo'shish</button>
         <button type="button" class="btn btn-primary" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')">+ Yangi tovar qo'shish</button>
-        <button type="button" class="btn btn-amber" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (4 Avtosalon)')">🎁 Bonus bo'limi</button>
+        <button type="button" class="btn btn-amber" onclick="switchSection('sec-bonus', 'Bonus Bo\'limi (ROP)')">🎁 Bonus bo'limi</button>
       </div>
     </div>
 
     <div class="card">
-      <h3>Tovar qoldig'ini o'zgartirish (Baza)</h3>
+      <h3>Sklad tovarlari qoldig'i (tezkor +1 / -1 yoki aniq qiymat)</h3>
       <div style="margin-bottom:12px;">
         <input type="text" id="adminSearchInput" placeholder="Tovar nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderAdminStockList()">
       </div>
@@ -669,18 +678,14 @@
 
 </main>
 
-<!-- MODAL: KIRISH -->
+<!-- MODAL: KIRISH (LOGIN/PAROL KO'RINMAYDI) -->
 <div class="modal" id="loginModal">
   <div class="modal-box">
     <h3>🔐 Tizimga kirish</h3>
-    <div class="item-meta" style="margin-bottom:8px;">
-      • Admin: login <strong>admin</strong>, parol <strong>KIAD90777</strong><br>
-      • Bonus ishchi: login <strong>ishchi</strong>, parol <strong>12345</strong>
-    </div>
     <label for="loginInput">Login</label>
-    <input type="text" id="loginInput" placeholder="admin yoki ishchi" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
+    <input type="text" id="loginInput" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
     <label for="passInput">Parol</label>
-    <input type="password" id="passInput" placeholder="Parolni kiriting" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
+    <input type="password" id="passInput" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
     <div id="loginErrorMsg" style="color:#f87171;font-size:12.5px;margin-top:8px;"></div>
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeLoginModal()">Bekor qilish</button>
@@ -689,18 +694,32 @@
   </div>
 </div>
 
-<!-- MODAL: ADMIN QOLDIQ TAHRIRLASH -->
+<!-- MODAL: ADMIN SKLAD QOLDIQ TAHRIRLASH -->
 <div class="modal" id="adminEditStockModal">
   <div class="modal-box">
-    <h3>Qoldiqni o'zgartirish</h3>
+    <h3>Sklad qoldig'ini o'zgartirish</h3>
     <div id="adminEditStockInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
     <label for="adminNewStockInput">Yangi aniq qoldiq (dona)</label>
     <input type="number" id="adminNewStockInput" min="0" value="0">
-    <label for="adminStockNoteInput">Sabab / izoh</label>
-    <input type="text" id="adminStockNoteInput" placeholder="Masalan: Reviziya / kirim">
+    <label for="adminStockNoteInput">Sabab / izoh (ixtiyoriy)</label>
+    <input type="text" id="adminStockNoteInput" placeholder="Masalan: Kirim / kamaytirish">
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeAdminEditStockModal()">Bekor qilish</button>
       <button type="button" class="btn btn-green" id="adminSaveStockBtn" onclick="saveAdminStockDirect()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ROP BONUS QOLDIQ TAHRIRLASH -->
+<div class="modal" id="ropEditBonusModal">
+  <div class="modal-box">
+    <h3>Bonus qoldig'ini o'zgartirish</h3>
+    <div id="ropEditBonusInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
+    <label for="ropNewBonusQtyInput">Yangi bonus soni (dona)</label>
+    <input type="number" id="ropNewBonusQtyInput" min="0" value="0">
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="closeRopBonusStockModal()">Bekor qilish</button>
+      <button type="button" class="btn btn-green" id="ropSaveBonusStockBtn" onclick="saveRopBonusStockDirect()">Saqlash</button>
     </div>
   </div>
 </div>
@@ -721,20 +740,20 @@
   </div>
 </div>
 
-<!-- MODAL: MIJOZGA BONUS BERISH -->
+<!-- MODAL: ROP — SOTUVCHI QAYSI MIJOZGA BONUS BERGANINI YOZISH -->
 <div class="modal" id="bonusIssueModal">
   <div class="modal-box">
-    <h3>Mijozga bonus berish</h3>
+    <h3>Bonus berish va mijozni yozish</h3>
     <div id="bonusModalInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
-    <label for="bonusClientInput">Qaysi mijozga berilyapti? (Ism yoki mashina/shartnoma)</label>
-    <input type="text" id="bonusClientInput" placeholder="Masalan: Akmaljon / Cobalt">
-    <label for="bonusQtyInput">Soni (dona)</label>
+    <label for="bonusClientInput">Qaysi mijozga berildi? (Mijoz ismi / mashina / shartnoma)</label>
+    <input type="text" id="bonusClientInput" placeholder="Masalan: Sardor / Cobalt">
+    <label for="bonusQtyInput">Bonus soni (dona)</label>
     <input type="number" id="bonusQtyInput" min="1" value="1">
     <label for="bonusNoteInput">Izoh (ixtiyoriy)</label>
     <input type="text" id="bonusNoteInput" placeholder="Izoh...">
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeBonusModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-amber" id="bonusConfirmBtn" onclick="confirmBonusIssue()">Bonusni berish</button>
+      <button type="button" class="btn btn-amber" id="bonusConfirmBtn" onclick="confirmBonusIssue()">Saqlash</button>
     </div>
   </div>
 </div>
@@ -753,14 +772,14 @@
   </div>
 </div>
 
-<!-- MODAL: YANGI ISHCHI -->
+<!-- MODAL: YANGI ISHCHI / SOTUVCHI -->
 <div class="modal" id="workerModal">
   <div class="modal-box">
     <h3 id="workerModalTitle">Yangi ishchi qo'shish</h3>
-    <label for="newWorkerName">Ishchining ismi familiyasi</label>
+    <label for="newWorkerName">Ismi familiyasi</label>
     <input type="text" id="newWorkerName" placeholder="Masalan: Jasur Karimov" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewWorker();}">
-    <label for="newWorkerRole">Lavozimi / bo'lim (ixtiyoriy)</label>
-    <input type="text" id="newWorkerRole" placeholder="Masalan: Mexanik / KIA bo'limi">
+    <label for="newWorkerRole">Bo'lim / lavozim (ixtiyoriy)</label>
+    <input type="text" id="newWorkerRole" placeholder="Masalan: Sotuvchi / KIA">
     <div class="modal-footer">
       <button type="button" class="btn btn-ghost" onclick="closeAddWorkerModal()">Bekor qilish</button>
       <button type="button" class="btn btn-green" id="saveWorkerBtn" onclick="saveNewWorker()">Sheets'ga saqlash</button>
@@ -771,13 +790,14 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
   const LS_BONUS_WORKER = "ombor_selected_bonus_worker_v1";
-  const AUTO_SYNC_MS = 10000; // Har 10 soniyada avtomatik yangilanish
+  const AUTO_SYNC_MS = 10000;
 
   const ADMIN_USER = "admin";
   const ADMIN_PASS = "KIAD90777";
-  const BONUS_WORKER_USER = "ishchi";
-  const BONUS_WORKER_PASS = "12345";
+  const ROP_USER = "rop";
+  const ROP_PASS = "7792229";
 
+  // Rollar: "guest" (oddiy ishchi - faqat ko'rish), "rop" (faqat bonuslar), "admin" (hamma narsa)
   let currentRole = "guest";
   let isSyncing = false;
 
@@ -795,6 +815,7 @@
   let barcodeTargetProduct = null;
   let bonusTargetItem = null;
   let adminStockTarget = null;
+  let ropBonusStockTarget = null;
 
   function hasOpenModal() {
     return Array.from(document.querySelectorAll(".modal")).some(m => m.classList.contains("open"));
@@ -804,7 +825,6 @@
     return d.toTimeString().slice(0, 8);
   }
 
-  /* NOMINI VA ARTIKULINI ALOHIDA NUSXALASH */
   async function copySingleValue(text, btnEl, defaultLabel) {
     const clean = String(text || "").trim();
     if (!clean || clean === "-") return;
@@ -834,13 +854,16 @@
     }
   }
 
-  /* SAYTGA KIRGANDAYOQ ALOHIDA KNOPKADAN KİMGA QAYSİ AVTOSALONDAN NİMA BERİLGANİNİ OCHISH */
   function openGivenSectionDirect() {
     switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
     switchPublicTab("given");
   }
 
-  /* 4 TA OMBOR UCHUN CHIZIQLI VA RANGLI EXCEL (.xls) YUKLAB OLISH */
+  function openPublicBonusViewDirect() {
+    switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
+    switchPublicTab("bonus");
+  }
+
   function downloadBrandExcel(brandName) {
     const cleanBrand = String(brandName || "").toUpperCase();
     const list = products.filter(p => String(p.brend || "").trim().toUpperCase() === cleanBrand);
@@ -888,9 +911,7 @@
       <html xmlns:o="urn:schemas-microsoft-com:office:office"
             xmlns:x="urn:schemas-microsoft-com:office:excel"
             xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta charset="UTF-8">
-      </head>
+      <head><meta charset="UTF-8"></head>
       <body>
         <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;width:100%;">
           <tr>
@@ -907,11 +928,7 @@
             <th style="border:1px solid #334155;padding:8px;">Qoldiq (dona)</th>
             <th style="border:1px solid #334155;padding:8px;">Holat</th>
           </tr>
-          ${rowsHtml || `
-            <tr>
-              <td colspan="7" style="border:1px solid #334155;padding:10px;text-align:center;">Bu omborda tovar topilmadi</td>
-            </tr>
-          `}
+          ${rowsHtml || `<tr><td colspan="7" style="border:1px solid #334155;padding:10px;text-align:center;">Bu omborda tovar topilmadi</td></tr>`}
           <tr style="background:#e2e8f0;font-weight:bold;">
             <td colspan="5" style="border:1px solid #334155;padding:8px;text-align:right;">Jami qoldiq (${escapeHtml(cleanBrand)}):</td>
             <td style="border:1px solid #334155;padding:8px;text-align:right;">${totalQty}</td>
@@ -938,42 +955,45 @@
     document.getElementById("tabStock").classList.toggle("active", tabName === "stock");
     document.getElementById("tabAlerts").classList.toggle("active", tabName === "alerts");
     document.getElementById("tabGiven").classList.toggle("active", tabName === "given");
+    document.getElementById("tabPublicBonus").classList.toggle("active", tabName === "bonus");
 
     document.getElementById("pubStockCard").style.display = tabName === "stock" ? "" : "none";
     document.getElementById("pubAlertsCard").style.display = tabName === "alerts" ? "" : "none";
     document.getElementById("pubGivenCard").style.display = tabName === "given" ? "" : "none";
+    document.getElementById("pubBonusCard").style.display = tabName === "bonus" ? "" : "none";
 
     if (tabName === "stock") renderStockOnlyList();
     if (tabName === "alerts") renderLowAndZeroList();
     if (tabName === "given") renderPublicGivenHistory();
+    if (tabName === "bonus") renderPublicBonusViews();
   }
 
   function applyRolePermissions() {
     const isAdmin = currentRole === "admin";
-    const isBonusWorker = currentRole === "bonus_worker";
+    const isRop = currentRole === "rop";
 
-    document.getElementById("menuBtn").style.display = (isAdmin || isBonusWorker) ? "flex" : "none";
+    document.getElementById("menuBtn").style.display = (isAdmin || isRop) ? "flex" : "none";
     document.getElementById("loginOpenBtn").style.display = currentRole === "guest" ? "inline-block" : "none";
     document.getElementById("logoutBtn").style.display = currentRole !== "guest" ? "inline-block" : "none";
 
     const badge = document.getElementById("roleBadge");
     if (isAdmin) {
-      badge.textContent = "Admin (to'liq huquq)";
-    } else if (isBonusWorker) {
-      badge.textContent = "Bonus ishchi";
+      badge.textContent = "Admin";
+    } else if (isRop) {
+      badge.textContent = "ROP (Bonuslar)";
     } else {
-      badge.textContent = "Oddiy ko'rinish (o'zgartirib bo'lmaydi)";
+      badge.textContent = "Oddiy ishchi (faqat ko'rish)";
     }
 
     document.querySelectorAll(".role-bonus-only").forEach(el => {
-      el.style.display = (isAdmin || isBonusWorker) ? "" : "none";
+      el.style.display = (isAdmin || isRop) ? "" : "none";
     });
     document.querySelectorAll(".role-admin-only").forEach(el => {
       el.style.display = isAdmin ? "" : "none";
     });
 
-    if (isBonusWorker) {
-      switchSection("sec-bonus", "Bonus Bo'limi (4 Avtosalon)");
+    if (isRop) {
+      switchSection("sec-bonus", "Bonus Bo'limi (ROP)");
     } else {
       switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
     }
@@ -981,6 +1001,7 @@
     renderStockOnlyList();
     renderLowAndZeroList();
     renderPublicGivenHistory();
+    renderPublicBonusViews();
     renderBonusProducts();
     renderBonusHistory();
     if (isAdmin) renderAdminStockList();
@@ -1009,14 +1030,14 @@
       return;
     }
 
-    if (u === BONUS_WORKER_USER && p === BONUS_WORKER_PASS) {
-      currentRole = "bonus_worker";
+    if (u === ROP_USER && p === ROP_PASS) {
+      currentRole = "rop";
       closeLoginModal();
       applyRolePermissions();
       return;
     }
 
-    document.getElementById("loginErrorMsg").textContent = "Login yoki parol noto'g'ri!";
+    document.getElementById("loginErrorMsg").textContent = "Login yoki parol noto'g'ri.";
   }
 
   function logoutSession() {
@@ -1088,6 +1109,7 @@
     renderLowAndZeroList();
     renderPublicWorkerFilter();
     renderPublicGivenHistory();
+    renderPublicBonusViews();
     renderWorkersSelect();
     renderBonusWorkersSelect();
     renderHistoryWorkerFilter();
@@ -1191,6 +1213,42 @@
     }).join("");
   }
 
+  function renderPublicBonusViews() {
+    const stockBox = document.getElementById("publicBonusStockView");
+    const histBox = document.getElementById("publicBonusHistoryView");
+
+    if (!bonusProducts.length) {
+      stockBox.innerHTML = `<div class="item-meta">Bonus tovarlar hali kiritilmagan.</div>`;
+    } else {
+      stockBox.innerHTML = bonusProducts.map(p => {
+        const qty = Number(p.soni || 0);
+        return `
+          <div class="item-box">
+            <div>
+              <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
+            </div>
+            <div><span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (!bonusHistory.length) {
+      histBox.innerHTML = `<div class="item-meta">Berilgan bonuslar tarixi bo'sh.</div>`;
+    } else {
+      histBox.innerHTML = bonusHistory.map(h => `
+        <div class="history-frame bonus-frame">
+          <div class="hf-top">
+            <span class="hf-worker">Mijoz: ${escapeHtml(h.clientName || "-")} • Sotuvchi: ${escapeHtml(h.workerName || "-")}</span>
+            <span class="hf-time mono">${escapeHtml(h.time || "-")}</span>
+          </div>
+          <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
+          ${h.note ? `<div class="hf-meta"><span>Izoh: ${escapeHtml(h.note)}</span></div>` : ""}
+        </div>
+      `).join("");
+    }
+  }
+
   function renderPublicWorkerFilter() {
     const sel = document.getElementById("pubHistoryWorkerFilter");
     const prev = sel.value;
@@ -1236,7 +1294,6 @@
     `;
   }
 
-  /* 4 TA AVTOSALONNI KOMPYUTER EKRANIDA BIR VAQTDA YONMA-YON CHIQARISH */
   function renderPublicGivenHistory() {
     const wFilter = document.getElementById("pubHistoryWorkerFilter").value;
     const fDate = document.getElementById("pubHistoryFromDate").value;
@@ -1284,9 +1341,9 @@
       sectionId = "sec-public-hub";
       title = "4 Avtosalon — Ombor & Tarix";
     }
-    if (currentRole === "bonus_worker" && sectionId !== "sec-public-hub" && sectionId !== "sec-bonus") {
+    if (currentRole === "rop" && sectionId !== "sec-public-hub" && sectionId !== "sec-bonus") {
       sectionId = "sec-bonus";
-      title = "Bonus Bo'limi (4 Avtosalon)";
+      title = "Bonus Bo'limi (ROP)";
     }
 
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -1299,6 +1356,7 @@
       renderStockOnlyList();
       renderLowAndZeroList();
       renderPublicGivenHistory();
+      renderPublicBonusViews();
     } else if (sectionId === "sec-issue") {
       setTimeout(() => document.getElementById("issueSearchInput").focus(), 60);
     } else if (sectionId === "sec-bonus") {
@@ -1317,11 +1375,12 @@
     }
   }
 
+  /* ADMIN: SKLAD QOLDIQNI KO'PAYTIRISH / KAMAYTIRISH */
   function renderAdminStockList() {
     if (currentRole !== "admin") return;
     const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
     const list = !q
-      ? products.slice(0, 25)
+      ? products.slice(0, 30)
       : products.filter(p => [p.id, p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase().includes(q));
 
     const box = document.getElementById("adminStockList");
@@ -1338,17 +1397,43 @@
             <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
             <div class="item-meta">
               Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
-              Hozirgi qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
+              Qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
             </div>
           </div>
           <div class="item-actions">
-            <button type="button" class="btn btn-amber" onclick="openAdminEditStockByKey('${escapeAttr(p._key)}')">
-              Qoldiqni o'zgartirish
+            <button type="button" class="btn btn-sm btn-green" onclick="adjustAdminStockDelta('${escapeAttr(p._key)}', 1)">+1</button>
+            <button type="button" class="btn btn-sm btn-red" ${qty <= 0 ? "disabled" : ""} onclick="adjustAdminStockDelta('${escapeAttr(p._key)}', -1)">-1</button>
+            <button type="button" class="btn btn-sm btn-amber" onclick="openAdminEditStockByKey('${escapeAttr(p._key)}')">
+              Aniq son
             </button>
           </div>
         </div>
       `;
     }).join("");
+  }
+
+  async function adjustAdminStockDelta(key, delta) {
+    if (currentRole !== "admin") return;
+    const item = products.find(p => p._key === key);
+    if (!item) return;
+    const nextQty = Math.max(0, Number(item.ostatka || 0) + Number(delta || 0));
+
+    try {
+      const json = await postToSheets({
+        action: "setStockDirect",
+        row: item.row,
+        id: item.id,
+        brend: item.brend || "",
+        nomi: item.nomi || "",
+        artikul: item.artikul || "",
+        newQty: nextQty,
+        izoh: delta > 0 ? "Admin +1" : "Admin -1"
+      });
+      if (!json.ok) throw new Error(json.error || "O'zgartirilmadi");
+      await loadAllFromSheets(true);
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    }
   }
 
   function openAdminEditStockByKey(key) {
@@ -1406,10 +1491,10 @@
   }
 
   function openAddWorkerModal(target) {
-    if (currentRole !== "admin") return;
+    if (currentRole !== "admin" && currentRole !== "rop") return;
     workerModalTarget = target || "main";
     document.getElementById("workerModalTitle").textContent =
-      workerModalTarget === "bonus" ? "Bonus ishchisini qo'shish" : "Yangi ishchi qo'shish";
+      workerModalTarget === "bonus" ? "Bonus oluvchi sotuvchi / ishchi qo'shish" : "Yangi ishchi qo'shish";
     document.getElementById("newWorkerName").value = "";
     document.getElementById("newWorkerRole").value = "";
     document.getElementById("workerModal").classList.add("open");
@@ -1421,11 +1506,11 @@
   }
 
   async function saveNewWorker() {
-    if (currentRole !== "admin") return;
+    if (currentRole !== "admin" && currentRole !== "rop") return;
     const name = document.getElementById("newWorkerName").value.trim();
     const role = document.getElementById("newWorkerRole").value.trim();
     if (!name) {
-      alert("Ishchining ismini kiriting.");
+      alert("Ismini kiriting.");
       return;
     }
 
@@ -1441,7 +1526,7 @@
         name,
         role
       });
-      if (!json.ok) throw new Error(json.error || "Ishchi saqlanmadi");
+      if (!json.ok) throw new Error(json.error || "Saqlanmadi");
 
       const savedWorker = json.worker || { id: Date.now().toString(), name, role };
       if (workerModalTarget === "bonus") {
@@ -1460,7 +1545,7 @@
       }
       closeAddWorkerModal();
     } catch (err) {
-      alert("Sheets'ga ishchi yozishda xato: " + err.message);
+      alert("Xatolik: " + err.message);
     } finally {
       btn.disabled = false;
       btn.textContent = "Sheets'ga saqlash";
@@ -1486,7 +1571,7 @@
     const sel = document.getElementById("bonusWorkerSelect");
     const list = bonusWorkers.length ? bonusWorkers : workers;
     const target = selectedBonusWorkerId || sel.value;
-    sel.innerHTML = `<option value="">— Bonus beruvchi ishchini tanlang —</option>` + list.map(w =>
+    sel.innerHTML = `<option value="">— Sotuvchi / ishchini tanlang —</option>` + list.map(w =>
       `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}${w.role ? " (" + escapeHtml(w.role) + ")" : ""}</option>`
     ).join("");
     if (target && list.some(w => w.id === target)) {
@@ -1505,10 +1590,10 @@
     const banner = document.getElementById("bonusWorkerBanner");
     if (worker) {
       banner.className = "worker-lock-banner ready";
-      banner.textContent = "Belgilangan bonus ishchi: " + worker.name + " (saqlab qo'yildi).";
+      banner.textContent = "Tanlangan sotuvchi / ishchi: " + worker.name;
     } else {
       banner.className = "worker-lock-banner";
-      banner.textContent = "Bonus beruvchi ishchini tanlang.";
+      banner.textContent = "Qaysi sotuvchi/ishchiga bonus berilishini tanlang.";
     }
   }
 
@@ -1553,8 +1638,9 @@
     }
   }
 
+  /* ROP: YANGI BONUS TOVAR QO'SHISH, QOLDIQNI KO'PAYTIRISH / KAMAYTIRISH VA MIJOZGA BERISH */
   async function addBonusProduct() {
-    if (currentRole !== "admin") return;
+    if (currentRole !== "admin" && currentRole !== "rop") return;
     const brend = document.getElementById("bonusNewBrand").value.trim();
     const nomi = document.getElementById("bonusNewName").value.trim();
     const soni = Number(document.getElementById("bonusNewQty").value);
@@ -1584,7 +1670,6 @@
       document.getElementById("bonusNewName").value = "";
       document.getElementById("bonusNewQty").value = 1;
       await loadAllFromSheets(false);
-      alert("Bonus tovar qo'shildi!");
     } catch (err) {
       alert("Xatolik: " + err.message);
     } finally {
@@ -1604,7 +1689,7 @@
   }
 
   function renderBonusProducts() {
-    const canGiveBonus = currentRole === "admin";
+    const canManageBonus = (currentRole === "admin" || currentRole === "rop");
     const filtered = getFilteredBonusItems();
     const box = document.getElementById("bonusProductsList");
 
@@ -1619,12 +1704,15 @@
         <div class="item-box">
           <div>
             <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">Qoldiq soni: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
+            <div class="item-meta">Bonus qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
           </div>
-          ${canGiveBonus ? `
+          ${canManageBonus ? `
             <div class="item-actions">
-              <button type="button" class="btn btn-amber" ${qty <= 0 ? "disabled" : ""} onclick="openBonusIssueModal(${idx})">
-                Mijozga berish
+              <button type="button" class="btn btn-sm btn-green" onclick="adjustBonusStockDelta(${idx}, 1)">+1</button>
+              <button type="button" class="btn btn-sm btn-red" ${qty <= 0 ? "disabled" : ""} onclick="adjustBonusStockDelta(${idx}, -1)">-1</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="openRopBonusStockModal(${idx})">Qoldiq</button>
+              <button type="button" class="btn btn-sm btn-amber" ${qty <= 0 ? "disabled" : ""} onclick="openBonusIssueModal(${idx})">
+                Bonus berish
               </button>
             </div>
           ` : ""}
@@ -1633,8 +1721,94 @@
     }).join("");
   }
 
+  async function adjustBonusStockDelta(idx, delta) {
+    if (currentRole !== "admin" && currentRole !== "rop") return;
+    const filtered = getFilteredBonusItems();
+    const item = filtered[idx];
+    if (!item) return;
+    const nextQty = Math.max(0, Number(item.soni || 0) + Number(delta || 0));
+
+    try {
+      const json = await postToSheets({
+        action: "setBonusStockDirect",
+        row: item.row,
+        brend: item.brend || "",
+        nomi: item.nomi || "",
+        newQty: nextQty
+      });
+      if (json && json.ok) {
+        await loadAllFromSheets(true);
+      } else {
+        item.soni = nextQty;
+        renderBonusProducts();
+        renderPublicBonusViews();
+      }
+    } catch (e) {
+      item.soni = nextQty;
+      renderBonusProducts();
+      renderPublicBonusViews();
+    }
+  }
+
+  function openRopBonusStockModal(idx) {
+    const filtered = getFilteredBonusItems();
+    const item = filtered[idx];
+    if (!item) return;
+    ropBonusStockTarget = item;
+    document.getElementById("ropEditBonusInfo").innerHTML =
+      `<strong>[${escapeHtml(item.brend || "")}] ${escapeHtml(item.nomi || "")}</strong><br>` +
+      `Hozirgi bonus qoldiq: <strong>${Number(item.soni || 0)} dona</strong>`;
+    document.getElementById("ropNewBonusQtyInput").value = Number(item.soni || 0);
+    document.getElementById("ropEditBonusModal").classList.add("open");
+    setTimeout(() => document.getElementById("ropNewBonusQtyInput").focus(), 50);
+  }
+
+  function closeRopBonusStockModal() {
+    document.getElementById("ropEditBonusModal").classList.remove("open");
+    ropBonusStockTarget = null;
+  }
+
+  async function saveRopBonusStockDirect() {
+    if (!ropBonusStockTarget) return;
+    const val = Number(document.getElementById("ropNewBonusQtyInput").value);
+    if (isNaN(val) || val < 0) {
+      alert("Sonini 0 yoki undan katta kiriting.");
+      return;
+    }
+
+    const btn = document.getElementById("ropSaveBonusStockBtn");
+    btn.disabled = true;
+    btn.textContent = "Saqlanmoqda...";
+
+    try {
+      const json = await postToSheets({
+        action: "setBonusStockDirect",
+        row: ropBonusStockTarget.row,
+        brend: ropBonusStockTarget.brend || "",
+        nomi: ropBonusStockTarget.nomi || "",
+        newQty: val
+      });
+      if (json && json.ok) {
+        await loadAllFromSheets(false);
+      } else {
+        ropBonusStockTarget.soni = val;
+        renderBonusProducts();
+        renderPublicBonusViews();
+      }
+      closeRopBonusStockModal();
+    } catch (e) {
+      ropBonusStockTarget.soni = val;
+      renderBonusProducts();
+      renderPublicBonusViews();
+      closeRopBonusStockModal();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Saqlash";
+    }
+  }
+
   function openBonusIssueModal(idx) {
-    if (currentRole !== "admin") return;
+    if (currentRole !== "admin" && currentRole !== "rop") return;
     const filtered = getFilteredBonusItems();
     const item = filtered[idx];
     if (!item) return;
@@ -1642,14 +1816,14 @@
     const list = bonusWorkers.length ? bonusWorkers : workers;
     const worker = list.find(w => w.id === selectedBonusWorkerId);
     if (!worker) {
-      alert("Avval yuqoridan bonus beruvchi ishchini belgilang!");
+      alert("Avval qaysi sotuvchi / ishchiga bonus berilishini tanlang.");
       return;
     }
 
     bonusTargetItem = item;
     document.getElementById("bonusModalInfo").innerHTML =
-      `<strong>Ishchi:</strong> ${escapeHtml(worker.name)}<br>` +
-      `<strong>Brend:</strong> ${escapeHtml(item.brend || "")} | <strong>Tovar:</strong> ${escapeHtml(item.nomi || "")}<br>` +
+      `<strong>Sotuvchi / ishchi:</strong> ${escapeHtml(worker.name)}<br>` +
+      `<strong>Brend:</strong> ${escapeHtml(item.brend || "")} | <strong>Bonus:</strong> ${escapeHtml(item.nomi || "")}<br>` +
       `<strong>Mavjud soni:</strong> ${Number(item.soni || 0)} dona`;
 
     document.getElementById("bonusClientInput").value = "";
@@ -1666,11 +1840,11 @@
   }
 
   async function confirmBonusIssue() {
-    if (currentRole !== "admin" || !bonusTargetItem) return;
+    if ((currentRole !== "admin" && currentRole !== "rop") || !bonusTargetItem) return;
     const list = bonusWorkers.length ? bonusWorkers : workers;
     const worker = list.find(w => w.id === selectedBonusWorkerId);
     if (!worker) {
-      alert("Bonus beruvchi ishchi tanlanmagan.");
+      alert("Sotuvchi / ishchi tanlanmagan.");
       return;
     }
 
@@ -1679,7 +1853,7 @@
     const izoh = document.getElementById("bonusNoteInput").value.trim();
 
     if (!clientName) {
-      alert("Qaysi mijozga berilayotganini yozing.");
+      alert("Qaysi mijozga berilganini yozing.");
       return;
     }
     if (!soni || soni <= 0) {
@@ -1710,7 +1884,7 @@
       alert("Xatolik: " + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Bonusni berish";
+      btn.textContent = "Saqlash";
     }
   }
 
@@ -1724,7 +1898,7 @@
     box.innerHTML = bonusHistory.map(h => `
       <div class="history-frame bonus-frame">
         <div class="hf-top">
-          <span class="hf-worker">Mijoz: ${escapeHtml(h.clientName || "-")} • Ishchi: ${escapeHtml(h.workerName || "-")}</span>
+          <span class="hf-worker">Mijoz: ${escapeHtml(h.clientName || "-")} • Sotuvchi: ${escapeHtml(h.workerName || "-")}</span>
           <span class="hf-time mono">🕒 ${escapeHtml(h.time || "-")}</span>
         </div>
         <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
@@ -1789,7 +1963,7 @@
     if (e.key === "Enter") {
       e.preventDefault();
       if (!selectedWorkerId) {
-        alert("Avval ishchini tanlang!");
+        alert("Avval ishchini tanlang.");
         return;
       }
       const list = filterProductsByQuery(document.getElementById("issueSearchInput").value);
@@ -2082,7 +2256,7 @@
       document.getElementById("newQty").value = 1;
 
       await loadAllFromSheets(false);
-      alert("Yangi tovar Google Sheets bazasiga qo'shildi!");
+      alert("Yangi tovar Google Sheets bazasiga qo'shildi.");
     } catch (err) {
       alert("Xatolik: " + err.message);
     } finally {
