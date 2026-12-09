@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ombor & ROP Bonus — 4 Avtosalon</title>
+  <title>AvtoZapchast Store — Ombor & ROP Bonus</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -37,7 +37,7 @@
       display: flex; align-items: center; justify-content: center;
     }
     .menu-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .page-title { font-size: 17px; font-weight: 700; color: var(--accent); margin: 0; }
+    .page-title { font-size: 17px; font-weight: 800; color: var(--accent); margin: 0; }
     .sync-pill {
       font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
       background: var(--panel-2); color: #cbd5e1; border: 1px solid var(--border);
@@ -48,6 +48,68 @@
       font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
     }
+
+    /* TEPADAGI OSTATKA YUKLAB OLISH DROPDOWN */
+    .excel-dd-wrap { position: relative; display: inline-block; }
+    .excel-dd-menu {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 235px;
+      background: var(--panel); border: 1px solid #3b4d6b; border-radius: 12px;
+      padding: 6px; z-index: 45; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    }
+    .excel-dd-menu.open { display: block; }
+    .excel-dd-item {
+      width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px;
+      border: none; background: transparent; color: var(--text); font-size: 13px;
+      font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .excel-dd-item:hover { background: var(--panel-2); color: var(--accent); }
+
+    /* SAVATCHA (KORZINA) TUGMASI VA YON PANELI */
+    .cart-trigger-btn {
+      position: relative; display: inline-flex; align-items: center; gap: 7px;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
+      border: none; border-radius: 10px; padding: 10px 14px;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .cart-trigger-btn:hover { filter: brightness(1.08); }
+    .cart-count-pill {
+      background: #facc15; color: #0f172a; font-weight: 900; font-size: 12px;
+      padding: 2px 7px; border-radius: 999px; min-width: 22px; text-align: center;
+    }
+
+    .cart-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 75;
+    }
+    .cart-backdrop.open { display: block; }
+    .cart-drawer {
+      position: fixed; top: 0; right: -410px; width: 100%; max-width: 400px; height: 100%;
+      background: var(--panel); border-left: 1px solid var(--border);
+      z-index: 80; display: flex; flex-direction: column; transition: right 0.22s ease;
+    }
+    .cart-drawer.open { right: 0; }
+    .cart-head {
+      padding: 15px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cart-body {
+      flex: 1; overflow-y: auto; padding: 14px 16px;
+    }
+    .cart-foot {
+      padding: 14px 16px; border-top: 1px solid var(--border); background: var(--panel-2);
+    }
+    .cart-item-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px 12px; margin-bottom: 10px;
+    }
+    .cart-qty-ctrl {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px 6px;
+    }
+    .cart-qty-btn {
+      width: 24px; height: 24px; border: none; border-radius: 6px;
+      background: var(--panel); color: var(--text); font-weight: 800; cursor: pointer;
+    }
+    .cart-qty-btn:hover { background: var(--accent); color: #0b1120; }
 
     .drawer-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 50;
@@ -77,6 +139,14 @@
     .section { display: none; }
     .section.active { display: block; }
 
+    /* ADMIN GLAVNIY EKRAN TEZKOR PANELI */
+    .admin-quick-hero {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(2, 132, 199, 0.14));
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; margin-bottom: 14px;
@@ -98,7 +168,7 @@
       white-space: nowrap;
     }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: #0284c7; }
     .btn-primary:hover { background: #0369a1; }
     .btn-scan { background: var(--panel-2); border: 1px solid var(--accent); color: var(--accent); }
@@ -131,30 +201,96 @@
       background: rgba(234, 179, 8, 0.2); border-color: #facc15; color: #fef08a;
     }
 
+    /* INTERNET-MAGAZIN KATEGORIYA PILLARI & KARTOCHKALAR */
+    .store-cat-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .cat-pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cat-pill.active {
+      background: var(--accent); color: #082f49; border-color: var(--accent);
+    }
+
+    .store-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    @media (max-width: 1200px) { .store-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 860px) { .store-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .store-grid { grid-template-columns: 1fr; } }
+
+    .product-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .product-card:hover { transform: translateY(-2px); border-color: #475569; }
+    .product-card.out-of-stock { opacity: 0.72; }
+
+    .pc-visual {
+      height: 82px; border-radius: 10px;
+      background: linear-gradient(135deg, #172554, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .pc-brand-badge {
+      font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 7px;
+      letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .pc-brand-badge.KIA { background: #1d4ed8; color: #eff6ff; }
+    .pc-brand-badge.HAVAL { background: #0f766e; color: #f0fdfa; }
+    .pc-brand-badge.CHANGAN { background: #b45309; color: #fffbeb; }
+    .pc-brand-badge.CHERY { background: #7e22ce; color: #faf5ff; }
+
+    .pc-icon { font-size: 26px; opacity: 0.85; }
+    .pc-stock-pill {
+      font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 8px;
+      background: rgba(22, 163, 74, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .pc-stock-pill.low {
+      background: rgba(217, 119, 6, 0.2); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);
+    }
+    .pc-stock-pill.zero {
+      background: rgba(220, 38, 38, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .pc-title { font-size: 14.5px; font-weight: 800; line-height: 1.35; margin-bottom: 8px; color: var(--text); }
+    .pc-specs { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    .pc-spec-row { display: flex; justify-content: space-between; gap: 6px; }
+
+    .pc-copy-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .pc-copy-bar .btn { flex: 1; text-align: center; }
+
+    .pc-buy-btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .pc-buy-btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .pc-buy-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+
+    .pc-in-cart-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 10px; padding: 6px 10px;
+    }
+
     /* TEPADA BONUS OSTATKA KO'RINISHI */
     .top-bonus-summary {
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(17, 24, 39, 0.96));
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
     }
     .top-bonus-head {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .top-bonus-chips {
-      display: flex; gap: 8px; flex-wrap: wrap;
-    }
+    .top-bonus-chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .bonus-stat-chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px;
     }
     .bonus-stat-chip strong { color: #4ade80; font-size: 14px; }
     .bonus-stat-chip.low strong { color: #fbbf24; }
@@ -248,8 +384,7 @@
     .hf-copy-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
@@ -270,16 +405,45 @@
 <header class="topbar">
   <div class="top-left">
     <button type="button" class="menu-btn" id="menuBtn" onclick="toggleDrawer(true)" title="Menyu" style="display:none;">☰</button>
-    <h1 class="page-title" id="headerTitle">4 Avtosalon — Ombor & Tarix</h1>
+    <h1 class="page-title" id="headerTitle">AvtoZapchast Store</h1>
+
+    <!-- TEPADA OSTATKA YUKLAB OLISH TUGMASI -->
+    <div class="excel-dd-wrap" id="excelDropdownWrap">
+      <button type="button" class="btn btn-green" onclick="toggleExcelDropdown(event)">
+        📥 Ostatka yuklab olish ▾
+      </button>
+      <div class="excel-dd-menu" id="excelDropdownMenu">
+        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('KIA'); closeExcelDropdown();">
+          <span>📊 KIA ombori Excel</span><span>.xls</span>
+        </button>
+        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('HAVAL'); closeExcelDropdown();">
+          <span>📊 HAVAL ombori Excel</span><span>.xls</span>
+        </button>
+        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('CHANGAN'); closeExcelDropdown();">
+          <span>📊 CHANGAN ombori Excel</span><span>.xls</span>
+        </button>
+        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('CHERY'); closeExcelDropdown();">
+          <span>📊 CHERY ombori Excel</span><span>.xls</span>
+        </button>
+      </div>
+    </div>
+
     <button type="button" class="btn btn-amber" onclick="openGivenSectionDirect()">
-      📋 Kimga qaysi avtosalondan nima berilgani
+      📋 Berilganlar tarixi
     </button>
-    <button type="button" class="btn btn-scan" onclick="openPublicBonusViewDirect()">
-      🎁 Bonuslar ro'yxati
+
+    <!-- ADMIN GLAVNIY EKRANIDA TEZKOR ISHCHIGA TOVAR BERISH TUGMASI -->
+    <button type="button" class="btn btn-green role-admin-only" style="display:none;" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')">
+      🤝 Ishchiga tovar berish
     </button>
   </div>
+
   <div class="top-right">
-    <span class="role-badge" id="roleBadge">Oddiy ishchi (faqat ko'rish)</span>
+    <button type="button" class="cart-trigger-btn" onclick="toggleCartDrawer(true)">
+      <span>🛒 Savat</span>
+      <span class="cart-count-pill" id="topCartBadge">0</span>
+    </button>
+    <span class="role-badge" id="roleBadge">Katalog rejimi</span>
     <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
     <button type="button" class="btn btn-primary" id="loginOpenBtn" onclick="openLoginModal()">Kirish</button>
     <button type="button" class="btn btn-red" id="logoutBtn" onclick="logoutSession()" style="display:none;">Chiqish</button>
@@ -293,12 +457,12 @@
     <button type="button" class="btn btn-ghost" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
   </div>
 
-  <button type="button" class="nav-btn active" data-sec="sec-public-hub" onclick="switchSection('sec-public-hub', '4 Avtosalon — Ombor & Tarix')">
-    📊 4 ta ombor, kam qolganlar & tarix
+  <button type="button" class="nav-btn active" data-sec="sec-public-hub" onclick="switchSection('sec-public-hub', 'AvtoZapchast Store')">
+    🏪 Katalog & 4 ta ombor
   </button>
 
   <!-- ROP BO'LIMLARI -->
-  <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-stock" onclick="switchSection('sec-rop-stock', 'ROP — Bonus Qoldiq, Kirim / Chiqim / Vozvrat')" style="display:none;">
+  <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-stock" onclick="switchSection('sec-rop-stock', 'ROP — Bonus Qoldiq')" style="display:none;">
     📦 Bonus qoldiq (Kirim/Chiqim/Vozvrat)
   </button>
   <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-give" onclick="switchSection('sec-rop-give', 'ROP — Sotuvchiga Bonus Berish')" style="display:none;">
@@ -329,39 +493,126 @@
   </button>
 </aside>
 
-<main class="main">
+<!-- SAVATCHA (KORZINA) YON PANELI — TO'LOVSIZ BUYURTMA / CHIQARISH -->
+<div class="cart-backdrop" id="cartBackdrop" onclick="toggleCartDrawer(false)"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <strong style="font-size:16px;color:var(--accent);">🛒 Buyurtma savati (To'lovsiz)</strong>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="toggleCartDrawer(false)">✕</button>
+  </div>
+  <div class="cart-body" id="cartItemsContainer"></div>
+  <div class="cart-foot">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px; font-size:14px;">
+      <span>Jami tanlangan mahsulot:</span>
+      <strong style="color:#4ade80;" id="cartTotalCount">0 dona</strong>
+    </div>
 
-  <!-- ODDIY ISHCHI / OCHIQ KO'RINISH (FAQAT KO'RISH VA NUSXALASH) -->
-  <section class="section active" id="sec-public-hub">
+    <div id="cartAdminCheckoutBox" style="display:none;">
+      <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Kimga beriladi (Ishchini tanlang):</label>
+      <select id="cartWorkerSelect" style="margin-bottom:8px;">
+        <option value="">— Ishchini tanlang —</option>
+      </select>
+      <input type="text" id="cartOrderNote" placeholder="Izoh (ixtiyoriy, masalan: 2-boks)..." style="margin-bottom:10px;">
+      <button type="button" class="btn btn-green" style="width:100%;padding:12px;" id="cartCheckoutBtn" onclick="checkoutCartAsAdmin()">
+        ✅ Buyurtmani tasdiqlash (Skladdan chiqarish)
+      </button>
+    </div>
 
-    <div class="card">
-      <h3>📥 4 ta ombor ostatkasini chiziqli va rangli Excel jadval qilib yuklab olish</h3>
-      <div class="excel-grid">
-        <button type="button" class="btn btn-green" onclick="downloadBrandExcel('KIA')">📊 KIA Excel</button>
-        <button type="button" class="btn btn-primary" onclick="downloadBrandExcel('HAVAL')">📊 HAVAL Excel</button>
-        <button type="button" class="btn btn-amber" onclick="downloadBrandExcel('CHANGAN')">📊 CHANGAN Excel</button>
-        <button type="button" class="btn btn-scan" onclick="downloadBrandExcel('CHERY')">📊 CHERY Excel</button>
+    <div id="cartGuestNoticeBox">
+      <div class="worker-lock-banner" style="margin-top:0;margin-bottom:8px;">
+        Savatdagi buyurtmani ombordan chiqarish uchun <strong>Admin</strong> sifatida kiring yoki ro'yxatni nusxalang.
       </div>
-      <div class="item-meta" style="margin-top:8px;">
-        Har bir Excel faylda qator va ustun chiziqlari, ranglar, <strong>Tovar nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qoldiq (dona)</strong> aniq ko'rsatiladi. Ma'lumotlar har 10 soniyada avtomatik yangilanib turadi.
+      <div class="row">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="toggleCartDrawer(false); openLoginModal();">🔐 Admin kirish</button>
+        <button type="button" class="btn btn-copy" style="flex:1;" onclick="copyCartSummaryText(this)">📋 Savatni nusxa</button>
       </div>
     </div>
 
+    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="clearCart()">🗑 Savatni tozalash</button>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- ASOSIY EKRAN (INTERNET-MAGAZIN KATALOGI + ADMIN TEZKOR PANEL) -->
+  <section class="section active" id="sec-public-hub">
+
+    <!-- ADMIN GLAVNIY EKRANIDA TEZKOR ISHCHIGA TOVAR BERISH VA BOSHQARUV PANELI -->
+    <div class="admin-quick-hero role-admin-only" style="display:none;">
+      <div>
+        <strong style="font-size:15px;color:#4ade80;">⚡ Admin tezkor boshqaruv paneli</strong>
+        <div class="item-meta" style="margin-top:3px;">Vaqtni tejash uchun to'g'ridan-to'g'ri asosiy ekrandan ishchiga tovar bering yoki savat orqali chiqaring.</div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-green" style="padding:11px 16px;font-size:14px;" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')">
+          🤝 Ishchiga tovar berish
+        </button>
+        <button type="button" class="btn btn-primary" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')">
+          ➕ Yangi tovar
+        </button>
+        <button type="button" class="btn btn-amber" onclick="switchSection('sec-admin', 'Admin Panel — Sklad +/-')">
+          🔐 Sklad +/-
+        </button>
+      </div>
+    </div>
+
+    <!-- HAR BIR OMBOR OSTATKASINI ALOHIDA EXCEL YUKLAB OLISH -->
+    <div class="card">
+      <h3>📥 Har bir ombor ostatkasini alohida Excel jadval qilib yuklab olish</h3>
+      <div class="excel-grid">
+        <button type="button" class="btn btn-green" onclick="downloadBrandExcel('KIA')">📊 KIA ostatka Excel</button>
+        <button type="button" class="btn btn-primary" onclick="downloadBrandExcel('HAVAL')">📊 HAVAL ostatka Excel</button>
+        <button type="button" class="btn btn-amber" onclick="downloadBrandExcel('CHANGAN')">📊 CHANGAN ostatka Excel</button>
+        <button type="button" class="btn btn-purple" onclick="downloadBrandExcel('CHERY')">📊 CHERY ostatka Excel</button>
+      </div>
+      <div class="item-meta" style="margin-top:8px;">
+        Har bir ombor alohida fayl bo‘lib yuklanadi va bir-biriga aralashmaydi. Jadvalda barcha qator/ustun chiziqlari, <strong>№</strong>, <strong>Ombor</strong>, <strong>Mahsulot nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qolgan soni (dona)</strong> yoziladi.
+      </div>
+    </div>
+
+    <!-- BO'LIM TABLARI -->
     <div class="tabs-bar">
+      <button type="button" class="subtab-btn active" id="tabStock" onclick="switchPublicTab('stock')">
+        🏪 Zapchastlar do'koni (Katalog)
+      </button>
       <button type="button" class="subtab-btn highlight-given" id="tabGiven" onclick="switchPublicTab('given')">
         📋 Kimga qaysi avtosalondan nima berilgani
-      </button>
-      <button type="button" class="subtab-btn active" id="tabStock" onclick="switchPublicTab('stock')">
-        📦 4 ta ombor ostatkasi
       </button>
       <button type="button" class="subtab-btn" id="tabAlerts" onclick="switchPublicTab('alerts')">
         ⚠️ Kam qolgan va tugagan tovarlar
       </button>
       <button type="button" class="subtab-btn" id="tabPublicBonus" onclick="switchPublicTab('bonus')">
-        🎁 Bonuslar (faqat ko'rish)
+        🎁 Bonuslar ro'yxati
       </button>
     </div>
 
+    <!-- 1. INTERNET-MAGAZIN KATALOGI -->
+    <div class="card" id="pubStockCard">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h3 style="margin:0;">🛒 Avto ehtiyot qismlar katalogi (Savatga qo'shib buyurtma berish)</h3>
+        <span class="item-meta" id="catalogCountLabel">0 ta mahsulot</span>
+      </div>
+
+      <!-- KATEGORIYA PILLARI -->
+      <div class="store-cat-bar" id="storeBrandPills">
+        <button type="button" class="cat-pill active" data-brand="" onclick="selectStoreBrand('')">Barchasi (4 ombor)</button>
+        <button type="button" class="cat-pill" data-brand="KIA" onclick="selectStoreBrand('KIA')">KIA</button>
+        <button type="button" class="cat-pill" data-brand="HAVAL" onclick="selectStoreBrand('HAVAL')">HAVAL</button>
+        <button type="button" class="cat-pill" data-brand="CHANGAN" onclick="selectStoreBrand('CHANGAN')">CHANGAN</button>
+        <button type="button" class="cat-pill" data-brand="CHERY" onclick="selectStoreBrand('CHERY')">CHERY</button>
+      </div>
+
+      <div class="row" style="margin-bottom:14px;">
+        <div class="grow">
+          <input type="text" id="viewSearchInput" placeholder="🔍 Mahsulot nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderStockOnlyList()">
+        </div>
+        <button type="button" class="btn btn-scan" onclick="clearAndFocus('viewSearchInput', renderStockOnlyList)">Tozalash</button>
+      </div>
+
+      <div class="store-grid" id="stockOnlyList"></div>
+    </div>
+
+    <!-- 2. BERILGANLAR TARIXI -->
     <div class="card" id="pubGivenCard" style="display:none;">
       <h3>Kimga qaysi avtosalondan nima berilgani (4 avtosalon bir vaqtda)</h3>
       <div class="filter-grid">
@@ -404,26 +655,7 @@
       </div>
     </div>
 
-    <div class="card" id="pubStockCard">
-      <h3>4 ta avtosalon ombori — qoldiq (ostatka) va qidiruv</h3>
-      <div class="row" style="margin-bottom:12px;">
-        <div style="min-width:170px;">
-          <select id="viewBrandFilter" onchange="renderStockOnlyList()">
-            <option value="">Barcha 4 avtosalon</option>
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-        <div class="grow">
-          <input type="text" id="viewSearchInput" placeholder="Tovar nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderStockOnlyList()">
-        </div>
-        <button type="button" class="btn btn-scan" onclick="clearAndFocus('viewSearchInput', renderStockOnlyList)">🔍 Tozalash</button>
-      </div>
-      <div id="stockOnlyList"></div>
-    </div>
-
+    <!-- 3. KAM QOLGANLAR -->
     <div class="card" id="pubAlertsCard" style="display:none;">
       <h3>Kam qolgan (1–3 dona) va tugagan (0 dona) tovarlar</h3>
       <div class="row" style="margin-bottom:12px;">
@@ -450,6 +682,7 @@
       <div id="lowAndZeroList"></div>
     </div>
 
+    <!-- 4. BONUSLAR -->
     <div class="card" id="pubBonusCard" style="display:none;">
       <h3>Bonus tovarlar qoldig'i (faqat ko'rish)</h3>
       <div id="publicBonusStockView"></div>
@@ -459,7 +692,7 @@
 
   </section>
 
-  <!-- ROP 1: BONUS QOLDIQ, YANGI BONUS QO'SHISH, KIRIM / CHIQIM / VOZVRAT -->
+  <!-- ROP 1: BONUS QOLDIQ -->
   <section class="section" id="sec-rop-stock">
     <div class="top-bonus-summary">
       <div class="top-bonus-head">
@@ -477,7 +710,7 @@
       <h3>Yangi bonus tovar qo'shish (<span id="ropBrandLabel1"></span>)</h3>
       <div class="grid-2">
         <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Bonus tovar nomi (masalan: polik sonet, paroq sonet, polik k5)</label>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Bonus tovar nomi</label>
           <input type="text" id="bonusNewName" placeholder="Masalan: polik sonet">
         </div>
         <div>
@@ -505,7 +738,7 @@
       <div class="top-bonus-head">
         <strong style="color:var(--accent);font-size:14px;">Nimadan qancha qolgani:</strong>
         <div class="row">
-          <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-stock', 'ROP — Bonus Qoldiq, Kirim / Chiqim / Vozvrat')">📦 Bonus qoldiq</button>
+          <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-stock', 'ROP — Bonus Qoldiq')">📦 Bonus qoldiq</button>
           <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-history', 'ROP — Berilgan Bonuslar Tarixi')">📜 Tarix</button>
         </div>
       </div>
@@ -513,7 +746,7 @@
     </div>
 
     <div class="card">
-      <h3>1. Sotuvchini tanlang (yoki yangi sotuvchi yozing)</h3>
+      <h3>1. Sotuvchini tanlang</h3>
       <div class="row">
         <div class="grow">
           <select id="bonusWorkerSelect" onchange="onBonusWorkerChange()">
@@ -533,15 +766,15 @@
     </div>
   </section>
 
-  <!-- ROP 3: TARIX (HAR BIR SOTUVCHI YOKI UMUMIY + KUN / OY / YIL) -->
+  <!-- ROP 3: TARIX -->
   <section class="section" id="sec-rop-history">
     <div class="card">
-      <h3>Berilgan bonuslar tarixi (Kun / Oy / Yil va sotuvchi bo'yicha)</h3>
+      <h3>Berilgan bonuslar tarixi</h3>
       <div class="filter-grid-4">
         <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Sotuvchi bo'yicha</label>
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Sotuvchi</label>
           <select id="ropHistSellerFilter" onchange="renderRopHistorySection()">
-            <option value="">Barcha sotuvchilar (umumiy)</option>
+            <option value="">Barcha sotuvchilar</option>
           </select>
         </div>
         <div>
@@ -591,7 +824,7 @@
   <section class="section" id="sec-rop-sellers">
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="margin:0;">O'zingiz yozib saqlagan sotuvchilar</h3>
+        <h3 style="margin:0;">Saqlangan sotuvchilar</h3>
         <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Sotuvchi yozib saqlash</button>
       </div>
       <div id="ropSellersChips" class="row"></div>
@@ -601,7 +834,10 @@
   <!-- ADMIN 1: ISHCHIGA TOVAR BERISH -->
   <section class="section" id="sec-issue">
     <div class="card">
-      <h3>1. Avval ishchini tanlang</h3>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;">1. Avval ishchini tanlang</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="switchSection('sec-public-hub', 'AvtoZapchast Store')">← Bosh sahifaga</button>
+      </div>
       <div class="row">
         <div class="grow">
           <select id="issueWorkerSelect" onchange="onWorkerChange()">
@@ -807,7 +1043,7 @@
   </div>
 </div>
 
-<!-- MODAL: ROP — SOTUVCHIGA BONUS BERISH VA MIJOZNI YOZISH -->
+<!-- MODAL: ROP — SOTUVCHIGA BONUS BERISH -->
 <div class="modal" id="bonusIssueModal">
   <div class="modal-box">
     <h3>🎁 Sotuvchiga bonus berish</h3>
@@ -815,7 +1051,7 @@
     <label for="bonusQtyInput">Bonus soni (dona)</label>
     <input type="number" id="bonusQtyInput" min="1" value="1">
     <label for="bonusClientInput">Sotuvchi kimga berdi? (Mijoz ismi / mashina — ixtiyoriy)</label>
-    <input type="text" id="bonusClientInput" placeholder="Masalan: Sardor / Cobalt (yoki bo'sh qoldiring)">
+    <input type="text" id="bonusClientInput" placeholder="Masalan: Sardor / Cobalt">
     <label for="bonusNoteInput">Izoh (ixtiyoriy)</label>
     <input type="text" id="bonusNoteInput" placeholder="Izoh...">
     <div class="modal-footer">
@@ -868,8 +1104,7 @@
     cheryrop:   { pass: "4567755", brand: "CHERY",   label: "CHERY ROP" }
   };
 
-  // currentRole: "guest" | "rop" | "admin"
-  let currentRole = "guest";
+  let currentRole = "guest"; // "guest" | "rop" | "admin"
   let ropBrand = "";
   let ropLabel = "";
   let isSyncing = false;
@@ -881,6 +1116,10 @@
   let bonusWorkers = [];
   let bonusHistory = [];
 
+  // INTERNET-MAGAZIN KATALOG VA SAVAT (KORZINA) HOLATI
+  let selectedStoreBrand = "";
+  let storeCart = {}; // { [product._key]: qty }
+
   let selectedWorkerId = "";
   let selectedBonusWorkerId = "";
   let workerModalTarget = "main";
@@ -889,7 +1128,7 @@
   let bonusTargetItem = null;
   let adminStockTarget = null;
   let ropMoveTarget = null;
-  let ropMoveType = ""; // "kirim" | "chiqim" | "vozvrat" | "edit"
+  let ropMoveType = "";
 
   function hasOpenModal() {
     return Array.from(document.querySelectorAll(".modal")).some(m => m.classList.contains("open"));
@@ -897,6 +1136,188 @@
 
   function formatShortTime(d) {
     return d.toTimeString().slice(0, 8);
+  }
+
+  /* TEPADAGI OSTATKA YUKLAB OLISH DROPDOWN */
+  function toggleExcelDropdown(e) {
+    if (e) e.stopPropagation();
+    document.getElementById("excelDropdownMenu").classList.toggle("open");
+  }
+  function closeExcelDropdown() {
+    document.getElementById("excelDropdownMenu").classList.remove("open");
+  }
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("excelDropdownWrap");
+    if (wrap && !wrap.contains(e.target)) closeExcelDropdown();
+  });
+
+  /* INTERNET-MAGAZIN SAVAT (KORZINA) FUNKSIYALARI */
+  function toggleCartDrawer(open) {
+    document.getElementById("cartDrawer").classList.toggle("open", open);
+    document.getElementById("cartBackdrop").classList.toggle("open", open);
+    if (open) renderCartDrawer();
+  }
+
+  function addToCart(key) {
+    const item = products.find(p => p._key === key);
+    if (!item) return;
+    const avail = Number(item.ostatka || 0);
+    if (avail <= 0) return;
+
+    const current = Number(storeCart[key] || 0);
+    if (current < avail) {
+      storeCart[key] = current + 1;
+    } else {
+      alert("Omborda jami " + avail + " dona bor.");
+    }
+    updateCartUI();
+  }
+
+  function changeCartQty(key, delta) {
+    const item = products.find(p => p._key === key);
+    if (!item) {
+      delete storeCart[key];
+      updateCartUI();
+      return;
+    }
+    const avail = Number(item.ostatka || 0);
+    const next = Number(storeCart[key] || 0) + delta;
+    if (next <= 0) {
+      delete storeCart[key];
+    } else if (next > avail) {
+      storeCart[key] = avail;
+      alert("Omborda maksimal " + avail + " dona mavjud.");
+    } else {
+      storeCart[key] = next;
+    }
+    updateCartUI();
+  }
+
+  function clearCart() {
+    storeCart = {};
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    let totalUnits = 0;
+    Object.keys(storeCart).forEach(k => {
+      const p = products.find(x => x._key === k);
+      if (!p || Number(p.ostatka || 0) <= 0) {
+        delete storeCart[k];
+      } else {
+        if (storeCart[k] > Number(p.ostatka)) storeCart[k] = Number(p.ostatka);
+        totalUnits += Number(storeCart[k] || 0);
+      }
+    });
+
+    document.getElementById("topCartBadge").textContent = String(totalUnits);
+    document.getElementById("cartTotalCount").textContent = totalUnits + " dona";
+
+    renderStockOnlyList();
+    renderCartDrawer();
+  }
+
+  function renderCartDrawer() {
+    const container = document.getElementById("cartItemsContainer");
+    const keys = Object.keys(storeCart);
+
+    document.getElementById("cartAdminCheckoutBox").style.display = currentRole === "admin" ? "block" : "none";
+    document.getElementById("cartGuestNoticeBox").style.display = currentRole === "admin" ? "none" : "block";
+
+    if (!keys.length) {
+      container.innerHTML = `<div class="item-meta" style="text-align:center;padding:30px 10px;">Savat bo'sh. Katalogdan kerakli zapchastni "Savatga qo'shish" tugmasi bilan tanlang.</div>`;
+      return;
+    }
+
+    container.innerHTML = keys.map(k => {
+      const p = products.find(x => x._key === k);
+      if (!p) return "";
+      const qty = Number(storeCart[k] || 0);
+      return `
+        <div class="cart-item-card">
+          <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+            <div>
+              <span class="pc-brand-badge ${escapeAttr(p.brend || "")}" style="font-size:10px;padding:2px 7px;">${escapeHtml(p.brend || "")}</span>
+              <div style="font-weight:700;font-size:13.5px;margin-top:4px;">${escapeHtml(p.nomi || "")}</div>
+              <div class="item-meta">Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="changeCartQty('${escapeAttr(k)}', -9999)">✕</button>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <span class="item-meta">Omborda: ${Number(p.ostatka || 0)} dona</span>
+            <div class="cart-qty-ctrl">
+              <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(k)}', -1)">−</button>
+              <strong style="min-width:22px;text-align:center;">${qty}</strong>
+              <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(k)}', 1)">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function copyCartSummaryText(btnEl) {
+    const keys = Object.keys(storeCart);
+    if (!keys.length) { alert("Savat bo'sh."); return; }
+    const lines = keys.map((k, idx) => {
+      const p = products.find(x => x._key === k);
+      if (!p) return "";
+      return `${idx + 1}. [${p.brend}] ${p.nomi} (Artikul: ${p.artikul || "-"}) — ${storeCart[k]} dona`;
+    }).filter(Boolean);
+    await copySingleValue(lines.join("\n"), btnEl, "📋 Savatni nusxa");
+  }
+
+  async function checkoutCartAsAdmin() {
+    if (currentRole !== "admin") return;
+    const keys = Object.keys(storeCart);
+    if (!keys.length) { alert("Savat bo'sh."); return; }
+
+    const wId = document.getElementById("cartWorkerSelect").value;
+    const worker = workers.find(w => w.id === wId);
+    if (!worker) {
+      alert("Avval ishchini tanlang!");
+      return;
+    }
+
+    const note = document.getElementById("cartOrderNote").value.trim();
+    const btn = document.getElementById("cartCheckoutBtn");
+    btn.disabled = true;
+    btn.textContent = "Sheets'ga yozilmoqda...";
+
+    try {
+      for (const k of keys) {
+        const item = products.find(p => p._key === k);
+        const qty = Number(storeCart[k] || 0);
+        if (!item || qty <= 0) continue;
+
+        const json = await postToSheets({
+          action: "issueToWorker",
+          row: item.row,
+          id: item.id,
+          workerId: worker.id,
+          workerName: worker.name,
+          brend: item.brend || "",
+          nomi: item.nomi || "",
+          artikul: item.artikul || "",
+          shtrix: item.shtrix || "",
+          miqdor: qty,
+          izoh: note
+        });
+        if (!json.ok) throw new Error(json.error || item.nomi + " saqlanmadi");
+      }
+
+      storeCart = {};
+      document.getElementById("cartOrderNote").value = "";
+      updateCartUI();
+      toggleCartDrawer(false);
+      await loadAllFromSheets(false);
+      alert("✅ Savatdagi barcha tovarlar " + worker.name + " nomiga rasmiylashtirildi!");
+    } catch (err) {
+      alert("Xatolik: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✅ Buyurtmani tasdiqlash (Skladdan chiqarish)";
+    }
   }
 
   function getRopSellersStorageKey() {
@@ -969,17 +1390,13 @@
   }
 
   function openGivenSectionDirect() {
-    switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
+    switchSection("sec-public-hub", "AvtoZapchast Store");
     switchPublicTab("given");
   }
 
-  function openPublicBonusViewDirect() {
-    switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
-    switchPublicTab("bonus");
-  }
-
+  /* HAR BIR SKLATNI ALOHIDA EXCEL QILIB YUKLAB OLISH (ARALASHMAYDI + TO'LIQ CHIZIQLI) */
   function downloadBrandExcel(brandName) {
-    const cleanBrand = String(brandName || "").toUpperCase();
+    const cleanBrand = String(brandName || "").trim().toUpperCase();
     const list = products.filter(p => String(p.brend || "").trim().toUpperCase() === cleanBrand);
 
     const brandColors = {
@@ -989,6 +1406,7 @@
       CHERY: "#7e22ce"
     };
     const headerBg = brandColors[cleanBrand] || "#1e3a8a";
+    const dateStr = new Date().toLocaleDateString("uz-UZ");
 
     const rowsHtml = list.map((p, idx) => {
       const qty = Number(p.ostatka || 0);
@@ -1008,13 +1426,13 @@
 
       return `
         <tr style="background:${rowBg};">
-          <td style="border:1px solid #334155;padding:7px;text-align:center;">${idx + 1}</td>
-          <td style="border:1px solid #334155;padding:7px;font-weight:bold;">${escapeHtml(p.brend || cleanBrand)}</td>
-          <td style="border:1px solid #334155;padding:7px;">${escapeHtml(p.nomi || "")}</td>
-          <td style="border:1px solid #334155;padding:7px;">${escapeHtml(p.artikul || "-")}</td>
-          <td style="border:1px solid #334155;padding:7px;">${escapeHtml(p.shtrix || "-")}</td>
-          <td style="border:1px solid #334155;padding:7px;text-align:right;font-weight:bold;color:${qtyColor};">${qty}</td>
-          <td style="border:1px solid #334155;padding:7px;font-weight:bold;color:${qtyColor};">${statusText}</td>
+          <td style="border:1px solid #1e293b;padding:7px;text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #1e293b;padding:7px;font-weight:bold;text-align:center;">${escapeHtml(cleanBrand)}</td>
+          <td style="border:1px solid #1e293b;padding:7px;">${escapeHtml(p.nomi || "")}</td>
+          <td style="border:1px solid #1e293b;padding:7px;mso-number-format:'\\@';">${escapeHtml(p.artikul || "-")}</td>
+          <td style="border:1px solid #1e293b;padding:7px;mso-number-format:'\\@';">${escapeHtml(p.shtrix || "-")}</td>
+          <td style="border:1px solid #1e293b;padding:7px;text-align:right;font-weight:bold;color:${qtyColor};">${qty}</td>
+          <td style="border:1px solid #1e293b;padding:7px;font-weight:bold;color:${qtyColor};">${statusText}</td>
         </tr>
       `;
     }).join("");
@@ -1025,28 +1443,34 @@
       <html xmlns:o="urn:schemas-microsoft-com:office:office"
             xmlns:x="urn:schemas-microsoft-com:office:excel"
             xmlns="http://www.w3.org/TR/REC-html40">
-      <head><meta charset="UTF-8"></head>
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 12px; }
+          th, td { border: 1px solid #1e293b; }
+        </style>
+      </head>
       <body>
-        <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;width:100%;">
+        <table>
           <tr>
-            <td colspan="7" style="border:1px solid #1e293b;background:${headerBg};color:#ffffff;font-size:15px;font-weight:bold;padding:10px;text-align:center;">
-              ${escapeHtml(cleanBrand)} OMBOR QOLDIQ (OSTATKA) JADVALI
+            <td colspan="7" style="border:1px solid #1e293b;background:${headerBg};color:#ffffff;font-size:15px;font-weight:bold;padding:11px;text-align:center;">
+              ${escapeHtml(cleanBrand)} OMBORI — QOLGAN OSTATKA JADVALI (${escapeHtml(dateStr)})
             </td>
           </tr>
-          <tr style="background:#0f172a;color:#ffffff;">
-            <th style="border:1px solid #334155;padding:8px;">№</th>
-            <th style="border:1px solid #334155;padding:8px;">Brend</th>
-            <th style="border:1px solid #334155;padding:8px;">Tovar nomi</th>
-            <th style="border:1px solid #334155;padding:8px;">Artikul</th>
-            <th style="border:1px solid #334155;padding:8px;">Shtrix-kod</th>
-            <th style="border:1px solid #334155;padding:8px;">Qoldiq (dona)</th>
-            <th style="border:1px solid #334155;padding:8px;">Holat</th>
+          <tr style="background:#0f172a;color:#ffffff;font-weight:bold;text-align:center;">
+            <th style="border:1px solid #1e293b;padding:9px;width:45px;">№ (Tartib raqami)</th>
+            <th style="border:1px solid #1e293b;padding:9px;width:110px;">Ombor (Brend nomi)</th>
+            <th style="border:1px solid #1e293b;padding:9px;width:320px;">Mahsulot nomi</th>
+            <th style="border:1px solid #1e293b;padding:9px;width:150px;">Artikul kodi</th>
+            <th style="border:1px solid #1e293b;padding:9px;width:150px;">Shtrix-kod</th>
+            <th style="border:1px solid #1e293b;padding:9px;width:130px;">Qolgan soni (dona)</th>
+            <th style="border:1px solid #1e293b;padding:9px;width:150px;">Ombor holati</th>
           </tr>
-          ${rowsHtml || `<tr><td colspan="7" style="border:1px solid #334155;padding:10px;text-align:center;">Bu omborda tovar topilmadi</td></tr>`}
+          ${rowsHtml || `<tr><td colspan="7" style="border:1px solid #1e293b;padding:10px;text-align:center;">${escapeHtml(cleanBrand)} omborida tovar topilmadi</td></tr>`}
           <tr style="background:#e2e8f0;font-weight:bold;">
-            <td colspan="5" style="border:1px solid #334155;padding:8px;text-align:right;">Jami qoldiq (${escapeHtml(cleanBrand)}):</td>
-            <td style="border:1px solid #334155;padding:8px;text-align:right;">${totalQty}</td>
-            <td style="border:1px solid #334155;padding:8px;">${list.length} xil tovar</td>
+            <td colspan="5" style="border:1px solid #1e293b;padding:9px;text-align:right;">JAMI QOLGAN SONI (${escapeHtml(cleanBrand)} OMBORI):</td>
+            <td style="border:1px solid #1e293b;padding:9px;text-align:right;">${totalQty}</td>
+            <td style="border:1px solid #1e293b;padding:9px;">${list.length} xil mahsulot</td>
           </tr>
         </table>
       </body>
@@ -1058,7 +1482,7 @@
     const a = document.createElement("a");
     const dateStamp = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `${cleanBrand}_Ombor_Ostatka_${dateStamp}.xls`;
+    a.download = `${cleanBrand}_Ostatka_${dateStamp}.xls`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1097,7 +1521,7 @@
       badge.textContent = ropLabel;
       document.getElementById("ropBrandLabel1").textContent = ropBrand;
     } else {
-      badge.textContent = "Oddiy ishchi (faqat ko'rish)";
+      badge.textContent = "Katalog rejimi";
     }
 
     document.querySelectorAll(".role-rop-only").forEach(el => {
@@ -1109,9 +1533,9 @@
 
     if (isRop) {
       selectedBonusWorkerId = "";
-      switchSection("sec-rop-stock", ropLabel + " — Bonus Qoldiq, Kirim / Chiqim / Vozvrat");
+      switchSection("sec-rop-stock", ropLabel + " — Bonus Qoldiq");
     } else {
-      switchSection("sec-public-hub", "4 Avtosalon — Ombor & Tarix");
+      switchSection("sec-public-hub", "AvtoZapchast Store");
     }
 
     renderAllViews();
@@ -1227,7 +1651,7 @@
   }
 
   function renderAllViews() {
-    renderStockOnlyList();
+    updateCartUI();
     renderLowAndZeroList();
     renderPublicWorkerFilter();
     renderPublicGivenHistory();
@@ -1253,8 +1677,17 @@
     if (typeof renderFn === "function") renderFn();
   }
 
+  function selectStoreBrand(brand) {
+    selectedStoreBrand = brand;
+    document.querySelectorAll("#storeBrandPills .cat-pill").forEach(btn => {
+      btn.classList.toggle("active", (btn.dataset.brand || "") === brand);
+    });
+    renderStockOnlyList();
+  }
+
+  /* INTERNET-MAGAZIN KARTOCHKA KO'RINISHI */
   function renderStockOnlyList() {
-    const brand = (document.getElementById("viewBrandFilter").value || "").trim().toUpperCase();
+    const brand = selectedStoreBrand;
     const q = (document.getElementById("viewSearchInput").value || "").trim().toLowerCase();
     const box = document.getElementById("stockOnlyList");
 
@@ -1264,25 +1697,65 @@
       return okBrand && okQuery;
     });
 
-    const shown = list.slice(0, 60);
+    document.getElementById("catalogCountLabel").textContent = list.length + " ta mahsulot";
+
+    const shown = list.slice(0, 80);
     if (!shown.length) {
-      box.innerHTML = `<div class="item-meta">Tovar topilmadi.</div>`;
+      box.innerHTML = `<div class="item-meta">Mahsulot topilmadi.</div>`;
       return;
     }
 
     box.innerHTML = shown.map(p => {
       const qty = Number(p.ostatka || 0);
-      const cls = qty <= 0 ? "zero" : (qty <= 3 ? "low" : "");
+      const inCartQty = Number(storeCart[p._key] || 0);
+      const bClean = String(p.brend || "").trim().toUpperCase();
+      const stockCls = qty <= 0 ? "zero" : (qty <= 3 ? "low" : "");
+      const stockText = qty <= 0 ? "Tugagan (0)" : `${qty} dona bor`;
+
+      const actionHtml = inCartQty > 0
+        ? `
+          <div class="pc-in-cart-bar">
+            <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(p._key)}', -1)">−</button>
+            <span style="font-size:13px;font-weight:800;color:#86efac;">Savatda: ${inCartQty} dona</span>
+            <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(p._key)}', 1)">+</button>
+          </div>
+        `
+        : `
+          <button type="button" class="pc-buy-btn" ${qty <= 0 ? "disabled" : ""} onclick="addToCart('${escapeAttr(p._key)}')">
+            ${qty <= 0 ? "⛔ Omborda yo'q" : "🛒 Savatga qo'shish"}
+          </button>
+        `;
+
       return `
-        <div class="item-box">
+        <div class="product-card ${qty <= 0 ? "out-of-stock" : ""}">
           <div>
-            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">
-              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
-              Shtrix-kod: <span class="mono">${escapeHtml(p.shtrix || "-")}</span>
+            <div class="pc-visual">
+              <span class="pc-brand-badge ${escapeAttr(bClean)}">${escapeHtml(bClean || "OMBOR")}</span>
+              <span class="pc-icon">⚙️</span>
+              <span class="pc-stock-pill ${stockCls}">${stockText}</span>
+            </div>
+
+            <div class="pc-title">${escapeHtml(p.nomi || "")}</div>
+
+            <div class="pc-specs">
+              <div class="pc-spec-row">
+                <span>Artikul:</span>
+                <strong class="mono">${escapeHtml(p.artikul || "-")}</strong>
+              </div>
+              <div class="pc-spec-row">
+                <span>Shtrix-kod:</span>
+                <span class="mono">${escapeHtml(p.shtrix || "-")}</span>
+              </div>
             </div>
           </div>
-          <div><span class="stock-tag ${cls}">${qty} dona</span></div>
+
+          <div>
+            <div class="pc-copy-bar">
+              <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(p.nomi || "")}', this, '📋 Nomi')">📋 Nomi</button>
+              <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(p.artikul || "")}', this, '📋 Artikul')">📋 Artikul</button>
+            </div>
+            ${actionHtml}
+          </div>
         </div>
       `;
     }).join("");
@@ -1455,11 +1928,11 @@
 
     if (currentRole === "guest" && sectionId !== "sec-public-hub") {
       sectionId = "sec-public-hub";
-      title = "4 Avtosalon — Ombor & Tarix";
+      title = "AvtoZapchast Store";
     }
     if (currentRole === "rop" && !ropSecs.includes(sectionId) && sectionId !== "sec-public-hub") {
       sectionId = "sec-rop-stock";
-      title = ropLabel + " — Bonus Qoldiq, Kirim / Chiqim / Vozvrat";
+      title = ropLabel + " — Bonus Qoldiq";
     }
     if (currentRole === "admin" && !adminSecs.includes(sectionId) && sectionId !== "sec-public-hub") {
       sectionId = "sec-admin";
@@ -1482,7 +1955,7 @@
     else if (sectionId === "sec-admin") renderAdminStockList();
   }
 
-  /* TEPADA BONUS OSTATKA CHIPSLARI */
+  /* ROP FUNKSIYALARI */
   function renderRopTopChips() {
     if (currentRole !== "rop") return;
     const list = getBrandBonusItems();
@@ -1500,14 +1973,11 @@
     if (c2) c2.innerHTML = html;
   }
 
-  /* ROP: BONUS QOLDIQ, TAHRIRLASH, KIRIM, CHIQIM, VOZVRAT */
   function renderRopStockSection() {
     if (currentRole !== "rop") return;
     renderRopTopChips();
     const q = (document.getElementById("bonusSearchInput").value || "").trim().toLowerCase();
-    const list = getBrandBonusItems().filter(p =>
-      !q || String(p.nomi || "").toLowerCase().includes(q)
-    );
+    const list = getBrandBonusItems().filter(p => !q || String(p.nomi || "").toLowerCase().includes(q));
     const box = document.getElementById("ropBonusStockList");
 
     if (!list.length) {
@@ -1557,26 +2027,22 @@
     if (type === "kirim") {
       titleEl.textContent = "Bonus kirim (+)";
       qtyLabel.textContent = "Kirim qilinadigan son (dona)";
-      qtyInput.min = "1";
-      qtyInput.value = "1";
+      qtyInput.min = "1"; qtyInput.value = "1";
     } else if (type === "chiqim") {
       titleEl.textContent = "Bonus chiqim (-)";
       qtyLabel.textContent = "Chiqim qilinadigan son (dona)";
-      qtyInput.min = "1";
-      qtyInput.value = "1";
+      qtyInput.min = "1"; qtyInput.value = "1";
     } else if (type === "vozvrat") {
-      titleEl.textContent = "Bonus vozvrat (qaytarish +)";
+      titleEl.textContent = "Bonus vozvrat (+)";
       qtyLabel.textContent = "Vozvrat soni (dona)";
-      qtyInput.min = "1";
-      qtyInput.value = "1";
+      qtyInput.min = "1"; qtyInput.value = "1";
     } else {
       titleEl.textContent = "Bonus tovarni tahrirlash";
       nameLabel.style.display = "block";
       nameInput.style.display = "block";
       nameInput.value = item.nomi || "";
       qtyLabel.textContent = "Aniq qoldiq soni (dona)";
-      qtyInput.min = "0";
-      qtyInput.value = String(Number(item.soni || 0));
+      qtyInput.min = "0"; qtyInput.value = String(Number(item.soni || 0));
     }
 
     document.getElementById("ropBonusMoveModal").classList.add("open");
@@ -1597,7 +2063,7 @@
     let nextQty = Number(ropMoveTarget.soni || 0);
     if (ropMoveType === "kirim" || ropMoveType === "vozvrat") {
       if (!qtyVal || qtyVal <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
-      nextQty = nextQty + qtyVal;
+      nextQty += qtyVal;
     } else if (ropMoveType === "chiqim") {
       if (!qtyVal || qtyVal <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
       nextQty = Math.max(0, nextQty - qtyVal);
@@ -1622,11 +2088,8 @@
       });
       if (ropMoveType === "edit") ropMoveTarget.nomi = editedName;
       ropMoveTarget.soni = nextQty;
-      if (json && json.ok) {
-        await loadAllFromSheets(true);
-      } else {
-        renderAllViews();
-      }
+      if (json && json.ok) await loadAllFromSheets(true);
+      else renderAllViews();
       closeRopMoveModal();
     } catch (e) {
       ropMoveTarget.soni = nextQty;
@@ -1639,7 +2102,6 @@
     }
   }
 
-  /* ROP: SOTUVCHINI TANLAB BONUS BERISH */
   function renderRopGiveSection() {
     if (currentRole !== "rop") return;
     renderRopTopChips();
@@ -1706,10 +2168,7 @@
     if (currentRole !== "rop") return;
     const sellers = getActiveRopSellers();
     const worker = sellers.find(w => w.id === selectedBonusWorkerId);
-    if (!worker) {
-      alert("Avval sotuvchini tanlang.");
-      return;
-    }
+    if (!worker) { alert("Avval sotuvchini tanlang."); return; }
 
     const list = getBrandBonusItems();
     const item = list[idx];
@@ -1737,19 +2196,13 @@
     if (currentRole !== "rop" || !bonusTargetItem) return;
     const sellers = getActiveRopSellers();
     const worker = sellers.find(w => w.id === selectedBonusWorkerId);
-    if (!worker) {
-      alert("Sotuvchi tanlanmagan.");
-      return;
-    }
+    if (!worker) { alert("Sotuvchi tanlanmagan."); return; }
 
     const soni = Number(document.getElementById("bonusQtyInput").value);
     const clientName = document.getElementById("bonusClientInput").value.trim();
     const izoh = document.getElementById("bonusNoteInput").value.trim();
 
-    if (!soni || soni <= 0) {
-      alert("Sonini 1 yoki undan katta kiriting.");
-      return;
-    }
+    if (!soni || soni <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
 
     const btn = document.getElementById("bonusConfirmBtn");
     btn.disabled = true;
@@ -1778,14 +2231,13 @@
     }
   }
 
-  /* ROP: SOTUVCHILAR RO'YXATI (O'ZI YOZIB SAQLAYDI) */
   function renderRopSellersSection() {
     if (currentRole !== "rop") return;
     const list = getActiveRopSellers();
     const box = document.getElementById("ropSellersChips");
     if (!box) return;
     if (!list.length) {
-      box.innerHTML = `<span class="item-meta">Hali sotuvchi yozilmagan. "+ Sotuvchi yozib saqlash" tugmasini bosing.</span>`;
+      box.innerHTML = `<span class="item-meta">Hali sotuvchi yozilmagan.</span>`;
       return;
     }
     box.innerHTML = list.map(w =>
@@ -1793,7 +2245,6 @@
     ).join("");
   }
 
-  /* ROP: TARIX (KUN / OY / YIL + SOTUVCHI) */
   function parseDateParts(rec) {
     const iso = extractIsoDateFromRecord(rec);
     if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
@@ -1823,7 +2274,7 @@
       ...brandHist.map(h => h.workerName)
     ].filter(Boolean)));
 
-    sellerSel.innerHTML = `<option value="">Barcha sotuvchilar (umumiy)</option>` + sellerNames.map(n =>
+    sellerSel.innerHTML = `<option value="">Barcha sotuvchilar</option>` + sellerNames.map(n =>
       `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`
     ).join("");
     if (prevSeller && sellerNames.includes(prevSeller)) sellerSel.value = prevSeller;
@@ -2091,11 +2542,21 @@
   }
 
   function renderWorkersSelect() {
-    const sel = document.getElementById("issueWorkerSelect");
-    const current = selectedWorkerId || sel.value;
-    sel.innerHTML = `<option value="">— Ishchini tanlang —</option>` + workers.map(w =>
+    const optionsHtml = `<option value="">— Ishchini tanlang —</option>` + workers.map(w =>
       `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}${w.role ? " (" + escapeHtml(w.role) + ")" : ""}</option>`
     ).join("");
+
+    const sel = document.getElementById("issueWorkerSelect");
+    const cartSel = document.getElementById("cartWorkerSelect");
+    const current = selectedWorkerId || sel.value;
+
+    sel.innerHTML = optionsHtml;
+    if (cartSel) {
+      const prevCart = cartSel.value;
+      cartSel.innerHTML = optionsHtml;
+      if (prevCart && workers.some(w => w.id === prevCart)) cartSel.value = prevCart;
+    }
+
     if (current && workers.some(w => w.id === current)) {
       sel.value = current;
       selectedWorkerId = current;
