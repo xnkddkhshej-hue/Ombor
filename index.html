@@ -1,2948 +1,653 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AvtoZapchast Store — Ombor & ROP Bonus</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1e293b;
-      --border: #2a3950;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
-      --purple: #9333ea;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AvtoZapchast Store — Ombor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #0b1120; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card-box { background-color: #131c31; border: 1px solid #1e293b; border-radius: 14px; transition: all 0.2s ease; }
+        .card-box:hover { border-color: #3b82f6; transform: translateY(-2px); }
+        
+        /* QIZIL BILAN BELGILANGAN QISMLAR UCHUN KATTA VA YORQIN STILLAR */
+        .stock-badge-large {
+            font-size: 16px !important;
+            font-weight: 800 !important;
+            padding: 6px 14px !important;
+            border-radius: 9999px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .stock-ok { background-color: #064e3b; color: #34d399; border: 1.5px solid #10b981; }
+        .stock-low { background-color: #78350f; color: #fbbf24; border: 1.5px solid #f59e0b; }
+        .stock-zero { background-color: #7f1d1d; color: #fca5a5; border: 1.5px solid #ef4444; }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-    .topbar {
-      position: sticky; top: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 12px 16px; background: rgba(17, 24, 39, 0.96);
-      border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
-    }
-    .top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .menu-btn {
-      width: 40px; height: 40px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--panel-2);
-      color: var(--text); font-size: 20px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .menu-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .page-title { font-size: 17px; font-weight: 800; color: var(--accent); margin: 0; }
-    .sync-pill {
-      font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
-      background: var(--panel-2); color: #cbd5e1; border: 1px solid var(--border);
-    }
-    .sync-pill.ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
-    .sync-pill.err { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
-    .role-badge {
-      font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    /* TEPADAGI OSTATKA YUKLAB OLISH DROPDOWN */
-    .excel-dd-wrap { position: relative; display: inline-block; }
-    .excel-dd-menu {
-      display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 235px;
-      background: var(--panel); border: 1px solid #3b4d6b; border-radius: 12px;
-      padding: 6px; z-index: 45; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
-    }
-    .excel-dd-menu.open { display: block; }
-    .excel-dd-item {
-      width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px;
-      border: none; background: transparent; color: var(--text); font-size: 13px;
-      font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-    }
-    .excel-dd-item:hover { background: var(--panel-2); color: var(--accent); }
-
-    /* SAVATCHA (KORZINA) TUGMASI VA YON PANELI */
-    .cart-trigger-btn {
-      position: relative; display: inline-flex; align-items: center; gap: 7px;
-      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
-      border: none; border-radius: 10px; padding: 10px 14px;
-      font-size: 13.5px; font-weight: 800; cursor: pointer;
-    }
-    .cart-trigger-btn:hover { filter: brightness(1.08); }
-    .cart-count-pill {
-      background: #facc15; color: #0f172a; font-weight: 900; font-size: 12px;
-      padding: 2px 7px; border-radius: 999px; min-width: 22px; text-align: center;
-    }
-
-    .cart-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 75;
-    }
-    .cart-backdrop.open { display: block; }
-    .cart-drawer {
-      position: fixed; top: 0; right: -410px; width: 100%; max-width: 400px; height: 100%;
-      background: var(--panel); border-left: 1px solid var(--border);
-      z-index: 80; display: flex; flex-direction: column; transition: right 0.22s ease;
-    }
-    .cart-drawer.open { right: 0; }
-    .cart-head {
-      padding: 15px 16px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .cart-body {
-      flex: 1; overflow-y: auto; padding: 14px 16px;
-    }
-    .cart-foot {
-      padding: 14px 16px; border-top: 1px solid var(--border); background: var(--panel-2);
-    }
-    .cart-item-card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
-      padding: 11px 12px; margin-bottom: 10px;
-    }
-    .cart-qty-ctrl {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 2px 6px;
-    }
-    .cart-qty-btn {
-      width: 24px; height: 24px; border: none; border-radius: 6px;
-      background: var(--panel); color: var(--text); font-weight: 800; cursor: pointer;
-    }
-    .cart-qty-btn:hover { background: var(--accent); color: #0b1120; }
-
-    .drawer-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 50;
-    }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; left: -290px; width: 280px; height: 100%;
-      background: var(--panel); border-right: 1px solid var(--border);
-      z-index: 60; padding: 16px; transition: left 0.2s ease;
-      display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
-    }
-    .drawer.open { left: 0; }
-    .drawer-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid var(--border);
-    }
-    .drawer-head strong { font-size: 15px; color: var(--accent); }
-    .nav-btn {
-      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
-      border: 1px solid transparent; background: transparent; color: var(--text);
-      font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    .nav-btn:hover { background: var(--panel-2); }
-    .nav-btn.active { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent); }
-
-    .main { max-width: 1380px; margin: 0 auto; padding: 16px; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    /* ADMIN GLAVNIY EKRAN TEZKOR PANELI */
-    .admin-quick-hero {
-      background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(2, 132, 199, 0.14));
-      border: 1px solid rgba(74, 222, 128, 0.4);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px;
-    }
-    .card h2, .card h3 { margin: 0 0 12px; font-size: 16px; }
-
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .grow { flex: 1; min-width: 200px; }
-    input, select {
-      width: 100%; padding: 11px 13px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 14px; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-
-    .btn {
-      border: none; border-radius: 10px; padding: 10px 14px;
-      font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #0284c7; }
-    .btn-primary:hover { background: #0369a1; }
-    .btn-scan { background: var(--panel-2); border: 1px solid var(--accent); color: var(--accent); }
-    .btn-scan:hover { background: rgba(56, 189, 248, 0.15); }
-    .btn-green { background: var(--green); }
-    .btn-green:hover { background: #15803d; }
-    .btn-amber { background: var(--amber); }
-    .btn-amber:hover { background: #b45309; }
-    .btn-red { background: var(--red); }
-    .btn-red:hover { background: #b91c1c; }
-    .btn-purple { background: var(--purple); }
-    .btn-purple:hover { background: #7e22ce; }
-    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-copy { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
-    .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-copy.copied { background: rgba(22, 163, 74, 0.25); border-color: #4ade80; color: #86efac; }
-
-    .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
-    .subtab-btn {
-      padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel); color: #cbd5e1; font-size: 13.5px; font-weight: 700; cursor: pointer;
-    }
-    .subtab-btn.active {
-      background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent);
-    }
-    .subtab-btn.highlight-given {
-      border-color: rgba(250, 204, 21, 0.5); color: #fde047;
-    }
-    .subtab-btn.highlight-given.active {
-      background: rgba(234, 179, 8, 0.2); border-color: #facc15; color: #fef08a;
-    }
-
-    /* INTERNET-MAGAZIN KATEGORIYA PILLARI & KARTOCHKALAR */
-    .store-cat-bar {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
-    }
-    .cat-pill {
-      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--bg); color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .cat-pill.active {
-      background: var(--accent); color: #082f49; border-color: var(--accent);
-    }
-
-    .store-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
-    }
-    @media (max-width: 1200px) { .store-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 860px) { .store-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .store-grid { grid-template-columns: 1fr; } }
-
-    .product-card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .product-card:hover { transform: translateY(-2px); border-color: #475569; }
-    .product-card.out-of-stock { opacity: 0.72; }
-
-    .pc-visual {
-      height: 82px; border-radius: 10px;
-      background: linear-gradient(135deg, #172554, #0f172a);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; margin-bottom: 10px;
-    }
-    .pc-brand-badge {
-      font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 7px;
-      letter-spacing: 0.4px; text-transform: uppercase;
-    }
-    .pc-brand-badge.KIA { background: #1d4ed8; color: #eff6ff; }
-    .pc-brand-badge.HAVAL { background: #0f766e; color: #f0fdfa; }
-    .pc-brand-badge.CHANGAN { background: #b45309; color: #fffbeb; }
-    .pc-brand-badge.CHERY { background: #7e22ce; color: #faf5ff; }
-
-    .pc-icon { font-size: 26px; opacity: 0.85; }
-    .pc-stock-pill {
-      font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 8px;
-      background: rgba(22, 163, 74, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);
-    }
-    .pc-stock-pill.low {
-      background: rgba(217, 119, 6, 0.2); color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);
-    }
-    .pc-stock-pill.zero {
-      background: rgba(220, 38, 38, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.4);
-    }
-
-    .pc-title { font-size: 14.5px; font-weight: 800; line-height: 1.35; margin-bottom: 8px; color: var(--text); }
-    .pc-specs { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    .pc-spec-row { display: flex; justify-content: space-between; gap: 6px; }
-
-    .pc-copy-bar { display: flex; gap: 6px; margin-bottom: 8px; }
-    .pc-copy-bar .btn { flex: 1; text-align: center; }
-
-    .pc-buy-btn {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
-      background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
-      font-size: 13.5px; font-weight: 800; cursor: pointer;
-    }
-    .pc-buy-btn:hover:not(:disabled) { filter: brightness(1.08); }
-    .pc-buy-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
-
-    .pc-in-cart-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(74, 222, 128, 0.45);
-      border-radius: 10px; padding: 6px 10px;
-    }
-
-    /* TEPADA BONUS OSTATKA KO'RINISHI */
-    .top-bonus-summary {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(17, 24, 39, 0.96));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-    }
-    .top-bonus-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .top-bonus-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .bonus-stat-chip {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px;
-    }
-    .bonus-stat-chip strong { color: #4ade80; font-size: 14px; }
-    .bonus-stat-chip.low strong { color: #fbbf24; }
-    .bonus-stat-chip.zero strong { color: #f87171; }
-
-    .excel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    @media (max-width: 760px) { .excel-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 440px) { .excel-grid { grid-template-columns: 1fr; } }
-
-    .four-brands-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start;
-    }
-    @media (max-width: 1150px) { .four-brands-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 650px) { .four-brands-grid { grid-template-columns: 1fr; } }
-
-    .brand-col {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; min-height: 220px; max-height: 540px; overflow-y: auto;
-    }
-    .brand-col-head {
-      position: sticky; top: 0; z-index: 2; padding: 8px 10px; border-radius: 8px;
-      font-weight: 800; font-size: 14px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .brand-col-head.kia { background: #1e3a8a; color: #eff6ff; }
-    .brand-col-head.haval { background: #115e59; color: #f0fdfa; }
-    .brand-col-head.changan { background: #92400e; color: #fffbeb; }
-    .brand-col-head.chery { background: #581c87; color: #faf5ff; }
-
-    .worker-lock-banner {
-      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px;
-      background: rgba(217, 119, 6, 0.14); border: 1px solid rgba(217, 119, 6, 0.35); color: #fcd34d;
-    }
-    .worker-lock-banner.ready {
-      background: rgba(22, 163, 74, 0.14); border-color: rgba(74, 222, 128, 0.35); color: #86efac;
-    }
-
-    .worker-chip {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 14px; border-radius: 999px;
-      background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
-    }
-
-    .item-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .item-box.low-stock { border-left: 4px solid #f59e0b; }
-    .item-box.zero-stock { border-left: 4px solid #ef4444; }
-    .item-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
-    .item-meta { font-size: 12.5px; color: var(--muted); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #cbd5e1; }
-    .stock-tag { font-weight: 800; color: #4ade80; font-size: 14px; }
-    .stock-tag.low { color: #fbbf24; }
-    .stock-tag.zero { color: #f87171; }
-    .item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .filter-grid-4 {
-      display: grid; grid-template-columns: 1.2fr 0.8fr 0.9fr 0.9fr auto; gap: 8px; align-items: end;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 900px) { .filter-grid-4 { grid-template-columns: 1fr; } }
-
-    .filter-grid {
-      display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: end;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 760px) { .filter-grid { grid-template-columns: 1fr; } }
-
-    .summary-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 14px; margin-bottom: 12px; font-size: 13px;
-    }
-    .history-frame {
-      background: var(--panel); border: 1px solid #334663; border-left: 4px solid var(--accent);
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
-    }
-    .history-frame.bonus-frame { border-left-color: #f59e0b; }
-    .hf-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
-      margin-bottom: 5px;
-    }
-    .hf-worker { font-size: 13px; font-weight: 700; color: #38bdf8; }
-    .hf-time { font-size: 11.5px; color: #cbd5e1; background: var(--panel-2); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); }
-    .hf-prod { font-size: 13.5px; font-weight: 700; margin-bottom: 5px; line-height: 1.35; }
-    .hf-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .hf-qty { font-size: 13.5px; font-weight: 800; color: #4ade80; }
-    .hf-copy-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      align-items: center; justify-content: center; padding: 14px; z-index: 90;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      background: var(--panel); border: 1px solid #3b4d6b; border-radius: 14px;
-      width: 100%; max-width: 420px; padding: 18px;
-    }
-    .modal-box h3 { margin: 0 0 10px; font-size: 16px; }
-    .modal-box label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
-    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-  </style>
+        .meta-row-large {
+            font-size: 15.5px !important;
+            line-height: 1.5;
+            padding: 4px 0;
+        }
+        .meta-label-large {
+            color: #cbd5e1 !important; /* Yorqin kulrang-oq */
+            font-weight: 600;
+        }
+        .meta-value-large {
+            color: #ffffff !important; /* Toza oq, o'qishga juda oson */
+            font-weight: 700 !important;
+            font-family: 'Consolas', 'Courier New', monospace;
+            letter-spacing: 0.5px;
+        }
+    </style>
 </head>
-<body>
-
-<header class="topbar">
-  <div class="top-left">
-    <button type="button" class="menu-btn" id="menuBtn" onclick="toggleDrawer(true)" title="Menyu" style="display:none;">☰</button>
-    <h1 class="page-title" id="headerTitle">AvtoZapchast Store</h1>
-
-    <!-- TEPADA OSTATKA YUKLAB OLISH TUGMASI -->
-    <div class="excel-dd-wrap" id="excelDropdownWrap">
-      <button type="button" class="btn btn-green" onclick="toggleExcelDropdown(event)">
-        📥 Ostatka yuklab olish ▾
-      </button>
-      <div class="excel-dd-menu" id="excelDropdownMenu">
-        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('KIA'); closeExcelDropdown();">
-          <span>📊 KIA ombori Excel</span><span>.xls</span>
-        </button>
-        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('HAVAL'); closeExcelDropdown();">
-          <span>📊 HAVAL ombori Excel</span><span>.xls</span>
-        </button>
-        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('CHANGAN'); closeExcelDropdown();">
-          <span>📊 CHANGAN ombori Excel</span><span>.xls</span>
-        </button>
-        <button type="button" class="excel-dd-item" onclick="downloadBrandExcel('CHERY'); closeExcelDropdown();">
-          <span>📊 CHERY ombori Excel</span><span>.xls</span>
-        </button>
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-amber" onclick="openGivenSectionDirect()">
-      📋 Berilganlar tarixi
-    </button>
-
-    <!-- ADMIN GLAVNIY EKRANIDA TEZKOR ISHCHIGA TOVAR BERISH TUGMASI -->
-    <button type="button" class="btn btn-green role-admin-only" style="display:none;" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')">
-      🤝 Ishchiga tovar berish
-    </button>
-  </div>
-
-  <div class="top-right">
-    <button type="button" class="cart-trigger-btn" onclick="toggleCartDrawer(true)">
-      <span>🛒 Savat</span>
-      <span class="cart-count-pill" id="topCartBadge">0</span>
-    </button>
-    <span class="role-badge" id="roleBadge">Katalog rejimi</span>
-    <span class="sync-pill" id="syncStatus">Sheets ulanmoqda...</span>
-    <button type="button" class="btn btn-primary" id="loginOpenBtn" onclick="openLoginModal()">Kirish</button>
-    <button type="button" class="btn btn-red" id="logoutBtn" onclick="logoutSession()" style="display:none;">Chiqish</button>
-  </div>
-</header>
-
-<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
-<aside class="drawer" id="drawer">
-  <div class="drawer-head">
-    <strong>Bo'limlar</strong>
-    <button type="button" class="btn btn-ghost" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
-  </div>
-
-  <button type="button" class="nav-btn active" data-sec="sec-public-hub" onclick="switchSection('sec-public-hub', 'AvtoZapchast Store')">
-    🏪 Katalog & 4 ta ombor
-  </button>
-
-  <!-- ROP BO'LIMLARI -->
-  <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-stock" onclick="switchSection('sec-rop-stock', 'ROP — Bonus Qoldiq')" style="display:none;">
-    📦 Bonus qoldiq (Kirim/Chiqim/Vozvrat)
-  </button>
-  <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-give" onclick="switchSection('sec-rop-give', 'ROP — Sotuvchiga Bonus Berish')" style="display:none;">
-    🎁 Sotuvchiga bonus berish
-  </button>
-  <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-history" onclick="switchSection('sec-rop-history', 'ROP — Berilgan Bonuslar Tarixi')" style="display:none;">
-    📜 Bonus tarixi (Kun/Oy/Yil)
-  </button>
-  <button type="button" class="nav-btn role-rop-only" data-sec="sec-rop-sellers" onclick="switchSection('sec-rop-sellers', 'ROP — Sotuvchilar Ro\'yxati')" style="display:none;">
-    👥 Sotuvchilar ro'yxati
-  </button>
-
-  <!-- ADMIN BO'LIMLARI -->
-  <button type="button" class="nav-btn role-admin-only" data-sec="sec-issue" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')" style="display:none;">
-    🤝 Ishchiga tovar berish
-  </button>
-  <button type="button" class="nav-btn role-admin-only" data-sec="sec-catalog" onclick="switchSection('sec-catalog', 'Ombor Bazasi')" style="display:none;">
-    📦 Ombor bazasi & shtrix-kod
-  </button>
-  <button type="button" class="nav-btn role-admin-only" data-sec="sec-add" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')" style="display:none;">
-    ➕ Yangi tovar qo'shish
-  </button>
-  <button type="button" class="nav-btn role-admin-only" data-sec="sec-workers" onclick="switchSection('sec-workers', 'Ishchilar va Tarix')" style="display:none;">
-    👷 Ishchilar va admin tarix
-  </button>
-  <button type="button" class="nav-btn role-admin-only" data-sec="sec-admin" onclick="switchSection('sec-admin', 'Admin Panel — Sklad Qoldiq +/-')" style="display:none;">
-    🔐 Admin panel (Sklad +/-)
-  </button>
-</aside>
-
-<!-- SAVATCHA (KORZINA) YON PANELI — TO'LOVSIZ BUYURTMA / CHIQARISH -->
-<div class="cart-backdrop" id="cartBackdrop" onclick="toggleCartDrawer(false)"></div>
-<aside class="cart-drawer" id="cartDrawer">
-  <div class="cart-head">
-    <strong style="font-size:16px;color:var(--accent);">🛒 Buyurtma savati (To'lovsiz)</strong>
-    <button type="button" class="btn btn-ghost btn-sm" onclick="toggleCartDrawer(false)">✕</button>
-  </div>
-  <div class="cart-body" id="cartItemsContainer"></div>
-  <div class="cart-foot">
-    <div class="row" style="justify-content:space-between; margin-bottom:10px; font-size:14px;">
-      <span>Jami tanlangan mahsulot:</span>
-      <strong style="color:#4ade80;" id="cartTotalCount">0 dona</strong>
-    </div>
-
-    <div id="cartAdminCheckoutBox" style="display:none;">
-      <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Kimga beriladi (Ishchini tanlang):</label>
-      <select id="cartWorkerSelect" style="margin-bottom:8px;">
-        <option value="">— Ishchini tanlang —</option>
-      </select>
-      <input type="text" id="cartOrderNote" placeholder="Izoh (ixtiyoriy, masalan: 2-boks)..." style="margin-bottom:10px;">
-      <button type="button" class="btn btn-green" style="width:100%;padding:12px;" id="cartCheckoutBtn" onclick="checkoutCartAsAdmin()">
-        ✅ Buyurtmani tasdiqlash (Skladdan chiqarish)
-      </button>
-    </div>
-
-    <div id="cartGuestNoticeBox">
-      <div class="worker-lock-banner" style="margin-top:0;margin-bottom:8px;">
-        Savatdagi buyurtmani ombordan chiqarish uchun <strong>Admin</strong> sifatida kiring yoki ro'yxatni nusxalang.
-      </div>
-      <div class="row">
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="toggleCartDrawer(false); openLoginModal();">🔐 Admin kirish</button>
-        <button type="button" class="btn btn-copy" style="flex:1;" onclick="copyCartSummaryText(this)">📋 Savatni nusxa</button>
-      </div>
-    </div>
-
-    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="clearCart()">🗑 Savatni tozalash</button>
-  </div>
-</aside>
-
-<main class="main">
-
-  <!-- ASOSIY EKRAN (INTERNET-MAGAZIN KATALOGI + ADMIN TEZKOR PANEL) -->
-  <section class="section active" id="sec-public-hub">
-
-    <!-- ADMIN GLAVNIY EKRANIDA TEZKOR ISHCHIGA TOVAR BERISH VA BOSHQARUV PANELI -->
-    <div class="admin-quick-hero role-admin-only" style="display:none;">
-      <div>
-        <strong style="font-size:15px;color:#4ade80;">⚡ Admin tezkor boshqaruv paneli</strong>
-        <div class="item-meta" style="margin-top:3px;">Vaqtni tejash uchun to'g'ridan-to'g'ri asosiy ekrandan ishchiga tovar bering yoki savat orqali chiqaring.</div>
-      </div>
-      <div class="row">
-        <button type="button" class="btn btn-green" style="padding:11px 16px;font-size:14px;" onclick="switchSection('sec-issue', 'Ishchiga Tovar Berish')">
-          🤝 Ishchiga tovar berish
-        </button>
-        <button type="button" class="btn btn-primary" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')">
-          ➕ Yangi tovar
-        </button>
-        <button type="button" class="btn btn-amber" onclick="switchSection('sec-admin', 'Admin Panel — Sklad +/-')">
-          🔐 Sklad +/-
-        </button>
-      </div>
-    </div>
-
-    <!-- HAR BIR OMBOR OSTATKASINI ALOHIDA EXCEL YUKLAB OLISH -->
-    <div class="card">
-      <h3>📥 Har bir ombor ostatkasini alohida Excel jadval qilib yuklab olish</h3>
-      <div class="excel-grid">
-        <button type="button" class="btn btn-green" onclick="downloadBrandExcel('KIA')">📊 KIA ostatka Excel</button>
-        <button type="button" class="btn btn-primary" onclick="downloadBrandExcel('HAVAL')">📊 HAVAL ostatka Excel</button>
-        <button type="button" class="btn btn-amber" onclick="downloadBrandExcel('CHANGAN')">📊 CHANGAN ostatka Excel</button>
-        <button type="button" class="btn btn-purple" onclick="downloadBrandExcel('CHERY')">📊 CHERY ostatka Excel</button>
-      </div>
-      <div class="item-meta" style="margin-top:8px;">
-        Har bir ombor alohida fayl bo‘lib yuklanadi va bir-biriga aralashmaydi. Jadvalda barcha qator/ustun chiziqlari, <strong>№</strong>, <strong>Ombor</strong>, <strong>Mahsulot nomi</strong>, <strong>Artikul</strong>, <strong>Shtrix-kod</strong> va <strong>Qolgan soni (dona)</strong> yoziladi.
-      </div>
-    </div>
-
-    <!-- BO'LIM TABLARI -->
-    <div class="tabs-bar">
-      <button type="button" class="subtab-btn active" id="tabStock" onclick="switchPublicTab('stock')">
-        🏪 Zapchastlar do'koni (Katalog)
-      </button>
-      <button type="button" class="subtab-btn highlight-given" id="tabGiven" onclick="switchPublicTab('given')">
-        📋 Kimga qaysi avtosalondan nima berilgani
-      </button>
-      <button type="button" class="subtab-btn" id="tabAlerts" onclick="switchPublicTab('alerts')">
-        ⚠️ Kam qolgan va tugagan tovarlar
-      </button>
-      <button type="button" class="subtab-btn" id="tabPublicBonus" onclick="switchPublicTab('bonus')">
-        🎁 Bonuslar ro'yxati
-      </button>
-    </div>
-
-    <!-- 1. INTERNET-MAGAZIN KATALOGI -->
-    <div class="card" id="pubStockCard">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">🛒 Avto ehtiyot qismlar katalogi (Savatga qo'shib buyurtma berish)</h3>
-        <span class="item-meta" id="catalogCountLabel">0 ta mahsulot</span>
-      </div>
-
-      <!-- KATEGORIYA PILLARI -->
-      <div class="store-cat-bar" id="storeBrandPills">
-        <button type="button" class="cat-pill active" data-brand="" onclick="selectStoreBrand('')">Barchasi (4 ombor)</button>
-        <button type="button" class="cat-pill" data-brand="KIA" onclick="selectStoreBrand('KIA')">KIA</button>
-        <button type="button" class="cat-pill" data-brand="HAVAL" onclick="selectStoreBrand('HAVAL')">HAVAL</button>
-        <button type="button" class="cat-pill" data-brand="CHANGAN" onclick="selectStoreBrand('CHANGAN')">CHANGAN</button>
-        <button type="button" class="cat-pill" data-brand="CHERY" onclick="selectStoreBrand('CHERY')">CHERY</button>
-      </div>
-
-      <div class="row" style="margin-bottom:14px;">
-        <div class="grow">
-          <input type="text" id="viewSearchInput" placeholder="🔍 Mahsulot nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderStockOnlyList()">
-        </div>
-        <button type="button" class="btn btn-scan" onclick="clearAndFocus('viewSearchInput', renderStockOnlyList)">Tozalash</button>
-      </div>
-
-      <div class="store-grid" id="stockOnlyList"></div>
-    </div>
-
-    <!-- 2. BERILGANLAR TARIXI -->
-    <div class="card" id="pubGivenCard" style="display:none;">
-      <h3>Kimga qaysi avtosalondan nima berilgani (4 avtosalon bir vaqtda)</h3>
-      <div class="filter-grid">
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Ishchi bo'yicha filtr</label>
-          <select id="pubHistoryWorkerFilter" onchange="renderPublicGivenHistory()">
-            <option value="">Barcha ishchilar</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi</label>
-          <input type="date" id="pubHistoryFromDate" onchange="renderPublicGivenHistory()">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi</label>
-          <input type="date" id="pubHistoryToDate" onchange="renderPublicGivenHistory()">
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-ghost" onclick="resetPublicHistoryFilters()">Tozalash</button>
-        </div>
-      </div>
-
-      <div class="four-brands-grid">
-        <div class="brand-col">
-          <div class="brand-col-head kia"><span>KIA</span><span id="countColKIA">0</span></div>
-          <div id="colGivenKIA"></div>
-        </div>
-        <div class="brand-col">
-          <div class="brand-col-head haval"><span>HAVAL</span><span id="countColHAVAL">0</span></div>
-          <div id="colGivenHAVAL"></div>
-        </div>
-        <div class="brand-col">
-          <div class="brand-col-head changan"><span>CHANGAN</span><span id="countColCHANGAN">0</span></div>
-          <div id="colGivenCHANGAN"></div>
-        </div>
-        <div class="brand-col">
-          <div class="brand-col-head chery"><span>CHERY</span><span id="countColCHERY">0</span></div>
-          <div id="colGivenCHERY"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. KAM QOLGANLAR -->
-    <div class="card" id="pubAlertsCard" style="display:none;">
-      <h3>Kam qolgan (1–3 dona) va tugagan (0 dona) tovarlar</h3>
-      <div class="row" style="margin-bottom:12px;">
-        <div style="min-width:170px;">
-          <select id="alertBrandFilter" onchange="renderLowAndZeroList()">
-            <option value="">Barcha 4 avtosalon</option>
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-        <div style="min-width:180px;">
-          <select id="alertTypeFilter" onchange="renderLowAndZeroList()">
-            <option value="all">Tugagan (0) + Kam qolgan (1–3)</option>
-            <option value="zero">Faqat tugaganlar (0 dona)</option>
-            <option value="low">Faqat kam qolganlar (1–3 dona)</option>
-          </select>
-        </div>
-        <div class="grow">
-          <input type="text" id="alertSearchInput" placeholder="Nomi yoki artikul bo'yicha qidiring..." oninput="renderLowAndZeroList()">
-        </div>
-      </div>
-      <div id="lowAndZeroList"></div>
-    </div>
-
-    <!-- 4. BONUSLAR -->
-    <div class="card" id="pubBonusCard" style="display:none;">
-      <h3>Bonus tovarlar qoldig'i (faqat ko'rish)</h3>
-      <div id="publicBonusStockView"></div>
-      <h3 style="margin-top:16px;">Berilgan bonuslar tarixi (faqat ko'rish)</h3>
-      <div id="publicBonusHistoryView"></div>
-    </div>
-
-  </section>
-
-  <!-- ROP 1: BONUS QOLDIQ -->
-  <section class="section" id="sec-rop-stock">
-    <div class="top-bonus-summary">
-      <div class="top-bonus-head">
-        <strong style="color:var(--accent);font-size:14px;" id="ropTopSummaryTitle">Bonus qoldiq holati</strong>
-        <div class="row">
-          <button type="button" class="btn btn-amber" onclick="switchSection('sec-rop-give', 'ROP — Sotuvchiga Bonus Berish')">🎁 Bonus berish</button>
-          <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-history', 'ROP — Berilgan Bonuslar Tarixi')">📜 Tarix</button>
-          <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-sellers', 'ROP — Sotuvchilar Ro\'yxati')">👥 Sotuvchilar</button>
-        </div>
-      </div>
-      <div class="top-bonus-chips" id="ropTopBonusChips"></div>
-    </div>
-
-    <div class="card">
-      <h3>Yangi bonus tovar qo'shish (<span id="ropBrandLabel1"></span>)</h3>
-      <div class="grid-2">
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Bonus tovar nomi</label>
-          <input type="text" id="bonusNewName" placeholder="Masalan: polik sonet">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlang'ich soni (dona)</label>
-          <input type="number" id="bonusNewQty" min="1" value="1">
-        </div>
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button type="button" class="btn btn-green" id="btnAddBonusProd" onclick="addBonusProduct()">+ Bonus tovar qo'shish</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Bonus mahsulotlar — Tahrirlash, Kirim, Chiqim va Vozvrat</h3>
-      <div style="margin-bottom:12px;">
-        <input type="text" id="bonusSearchInput" placeholder="Bonus tovar nomini qidiring..." oninput="renderRopStockSection()">
-      </div>
-      <div id="ropBonusStockList"></div>
-    </div>
-  </section>
-
-  <!-- ROP 2: SOTUVCHIGA BONUS BERISH -->
-  <section class="section" id="sec-rop-give">
-    <div class="top-bonus-summary">
-      <div class="top-bonus-head">
-        <strong style="color:var(--accent);font-size:14px;">Nimadan qancha qolgani:</strong>
-        <div class="row">
-          <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-stock', 'ROP — Bonus Qoldiq')">📦 Bonus qoldiq</button>
-          <button type="button" class="btn btn-ghost" onclick="switchSection('sec-rop-history', 'ROP — Berilgan Bonuslar Tarixi')">📜 Tarix</button>
-        </div>
-      </div>
-      <div class="top-bonus-chips" id="ropGiveTopChips"></div>
-    </div>
-
-    <div class="card">
-      <h3>1. Sotuvchini tanlang</h3>
-      <div class="row">
-        <div class="grow">
-          <select id="bonusWorkerSelect" onchange="onBonusWorkerChange()">
-            <option value="">— Sotuvchini tanlang —</option>
-          </select>
-        </div>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Sotuvchi yozish</button>
-      </div>
-      <div class="worker-lock-banner" id="bonusWorkerBanner">
-        Sotuvchini tanlang, keyin pastdan kerakli bonus tovarni tanlab bering.
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>2. Bonus tovarni tanlab sotuvchiga berish</h3>
-      <div id="ropGiveProductList"></div>
-    </div>
-  </section>
-
-  <!-- ROP 3: TARIX -->
-  <section class="section" id="sec-rop-history">
-    <div class="card">
-      <h3>Berilgan bonuslar tarixi</h3>
-      <div class="filter-grid-4">
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Sotuvchi</label>
-          <select id="ropHistSellerFilter" onchange="renderRopHistorySection()">
-            <option value="">Barcha sotuvchilar</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Kun</label>
-          <select id="ropHistDay" onchange="renderRopHistorySection()">
-            <option value="">Barcha kunlar</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Oy</label>
-          <select id="ropHistMonth" onchange="renderRopHistorySection()">
-            <option value="">Barcha oylar</option>
-            <option value="01">Yanvar (01)</option>
-            <option value="02">Fevral (02)</option>
-            <option value="03">Mart (03)</option>
-            <option value="04">Aprel (04)</option>
-            <option value="05">May (05)</option>
-            <option value="06">Iyun (06)</option>
-            <option value="07">Iyul (07)</option>
-            <option value="08">Avgust (08)</option>
-            <option value="09">Sentyabr (09)</option>
-            <option value="10">Oktyabr (10)</option>
-            <option value="11">Noyabr (11)</option>
-            <option value="12">Dekabr (12)</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Yil</label>
-          <select id="ropHistYear" onchange="renderRopHistorySection()">
-            <option value="">Barcha yillar</option>
-          </select>
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-ghost" onclick="resetRopHistoryFilters()">Tozalash</button>
-        </div>
-      </div>
-
-      <div class="summary-bar" id="ropHistorySummary">
-        <span>Yozuvlar: <strong>0 ta</strong></span>
-        <span>Jami berilgan: <strong>0 dona</strong></span>
-      </div>
-      <div id="bonusHistoryList"></div>
-    </div>
-  </section>
-
-  <!-- ROP 4: SOTUVCHILAR RO'YXATI -->
-  <section class="section" id="sec-rop-sellers">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="margin:0;">Saqlangan sotuvchilar</h3>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('bonus')">+ Sotuvchi yozib saqlash</button>
-      </div>
-      <div id="ropSellersChips" class="row"></div>
-    </div>
-  </section>
-
-  <!-- ADMIN 1: ISHCHIGA TOVAR BERISH -->
-  <section class="section" id="sec-issue">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="margin:0;">1. Avval ishchini tanlang</h3>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="switchSection('sec-public-hub', 'AvtoZapchast Store')">← Bosh sahifaga</button>
-      </div>
-      <div class="row">
-        <div class="grow">
-          <select id="issueWorkerSelect" onchange="onWorkerChange()">
-            <option value="">— Ishchini tanlang —</option>
-          </select>
-        </div>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Yangi ishchi</button>
-      </div>
-      <div class="worker-lock-banner" id="workerStatusBanner">
-        Ishchi tanlanmaguncha tovar berish bloklangan. Avval yuqoridan ishchini tanlang.
-      </div>
-    </div>
-
-    <div class="card" id="issueProductBlock" style="opacity:0.55; pointer-events:none;">
-      <h3>2. Tovar qidirish va berish</h3>
-      <div class="row" style="margin-bottom:12px;">
-        <div class="grow">
-          <input type="text" id="issueSearchInput" placeholder="Shtrix-kod skanerlang yoki nom / artikul yozing..." oninput="renderIssueList()" onkeydown="onIssueSearchKey(event)">
-        </div>
-        <button type="button" class="btn btn-scan" onclick="focusBarcodeSearch('issueSearchInput')">🔍 Shtrix-kod qidirish</button>
-      </div>
-      <div id="issueProductList"></div>
-    </div>
-  </section>
-
-  <!-- ADMIN 2: OMBOR BAZASI -->
-  <section class="section" id="sec-catalog">
-    <div class="card">
-      <h3>Ombor bazasi (Google Sheets)</h3>
-      <div class="row" style="margin-bottom:12px;">
-        <div class="grow">
-          <input type="text" id="catalogSearchInput" placeholder="Shtrix-kod, artikul yoki nom bo'yicha qidiring..." oninput="renderCatalogList()" onkeydown="onCatalogSearchKey(event)">
-        </div>
-        <button type="button" class="btn btn-scan" onclick="focusBarcodeSearch('catalogSearchInput')">🔍 Shtrix-kod qidirish</button>
-      </div>
-      <div id="catalogList"></div>
-    </div>
-  </section>
-
-  <!-- ADMIN 3: YANGI TOVAR QO'SHISH -->
-  <section class="section" id="sec-add">
-    <div class="card">
-      <h3>Yangi kelgan tovarni qo'shish (Google Sheets'ga)</h3>
-      <div class="grid-2">
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Brend</label>
-          <select id="newBrand">
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlang'ich miqdor (dona)</label>
-          <input type="number" id="newQty" min="1" value="1">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tovar nomi</label>
-          <input type="text" id="newName" placeholder="Masalan: FILTER ASSY-ENGINE OIL">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Artikul</label>
-          <input type="text" id="newArtikul" placeholder="Masalan: 2630035505">
-        </div>
-      </div>
-      <div style="margin-top:10px;">
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Shtrix-kod (skanerlang yoki yozing)</label>
-        <input type="text" id="newBarcode" placeholder="Shtrix-kod...">
-      </div>
-      <div class="row" style="margin-top:14px;">
-        <button type="button" class="btn btn-green" id="btnAddNewProd" onclick="addNewProduct()">+ Sheets bazaga qo'shish</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ADMIN 4: ISHCHILAR VA TARIX -->
-  <section class="section" id="sec-workers">
-    <div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h3 style="margin:0;">Ishchilar ro'yxati</h3>
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Ishchi qo'shish</button>
-      </div>
-      <div id="workersListChips" class="row"></div>
-    </div>
-
-    <div class="card">
-      <h3>Kimga, qachon va nima berilgani tarixi</h3>
-      <div class="filter-grid">
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Ishchini tanlang</label>
-          <select id="historyWorkerFilter" onchange="renderHistory()">
-            <option value="">Barcha ishchilar</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Boshlanish sanasi</label>
-          <input type="date" id="historyFromDate" onchange="renderHistory()">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Tugash sanasi</label>
-          <input type="date" id="historyToDate" onchange="renderHistory()">
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-primary" onclick="setCurrentMonthRange()">Shu oy</button>
-          <button type="button" class="btn btn-ghost" onclick="resetHistoryFilters()">Tozalash</button>
-        </div>
-      </div>
-
-      <div class="summary-bar" id="historySummary">
-        <span>Yozuvlar: <strong>0 ta</strong></span>
-        <span>Jami berilgan: <strong>0 dona</strong></span>
-      </div>
-      <div id="historyCardsContainer"></div>
-    </div>
-  </section>
-
-  <!-- ADMIN 5: SKLAD QOLDIQNI KO'PAYTIRISH / KAMAYTIRISH -->
-  <section class="section" id="sec-admin">
-    <div class="card">
-      <h3>🔐 Admin boshqaruv paneli — Sklad qoldig'ini ko'paytirish / kamaytirish</h3>
-      <div class="worker-lock-banner ready">
-        Sklad qoldig'ini ko'paytirish va kamaytirishni faqat <strong>admin</strong> bajaradi.
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button type="button" class="btn btn-green" onclick="openAddWorkerModal('main')">+ Ishchi qo'shish</button>
-        <button type="button" class="btn btn-primary" onclick="switchSection('sec-add', 'Yangi Tovar Qo\'shish')">+ Yangi tovar qo'shish</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Sklad tovarlari qoldig'i</h3>
-      <div style="margin-bottom:12px;">
-        <input type="text" id="adminSearchInput" placeholder="Tovar nomi, artikul yoki shtrix-kod bo'yicha qidiring..." oninput="renderAdminStockList()">
-      </div>
-      <div id="adminStockList"></div>
-    </div>
-  </section>
-
-</main>
-
-<!-- MODAL: KIRISH -->
-<div class="modal" id="loginModal">
-  <div class="modal-box">
-    <h3>🔐 Tizimga kirish</h3>
-    <label for="loginInput">Login</label>
-    <input type="text" id="loginInput" autocomplete="username" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
-    <label for="passInput">Parol</label>
-    <input type="password" id="passInput" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoleLogin();}">
-    <div id="loginErrorMsg" style="color:#f87171;font-size:12.5px;margin-top:8px;"></div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeLoginModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-primary" onclick="submitRoleLogin()">Kirish</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ADMIN SKLAD QOLDIQ TAHRIRLASH -->
-<div class="modal" id="adminEditStockModal">
-  <div class="modal-box">
-    <h3>Sklad qoldig'ini o'zgartirish</h3>
-    <div id="adminEditStockInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
-    <label for="adminNewStockInput">Yangi aniq qoldiq (dona)</label>
-    <input type="number" id="adminNewStockInput" min="0" value="0">
-    <label for="adminStockNoteInput">Sabab / izoh (ixtiyoriy)</label>
-    <input type="text" id="adminStockNoteInput" placeholder="Masalan: Kirim / kamaytirish">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeAdminEditStockModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-green" id="adminSaveStockBtn" onclick="saveAdminStockDirect()">Saqlash</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ROP BONUS TAHRIRLASH / KIRIM / CHIQIM / VOZVRAT -->
-<div class="modal" id="ropBonusMoveModal">
-  <div class="modal-box">
-    <h3 id="ropMoveModalTitle">Bonus amali</h3>
-    <div id="ropMoveModalInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
-    <label id="ropMoveQtyLabel" for="ropMoveQtyInput">Miqdor (dona)</label>
-    <input type="number" id="ropMoveQtyInput" min="0" value="1">
-    <label id="ropMoveNameLabel" for="ropMoveNameInput" style="display:none;">Bonus tovar nomi</label>
-    <input type="text" id="ropMoveNameInput" style="display:none;">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeRopMoveModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-green" id="ropMoveConfirmBtn" onclick="confirmRopBonusMove()">Saqlash</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ISHCHIGA TOVAR BERISH -->
-<div class="modal" id="issueModal">
-  <div class="modal-box">
-    <h3>Ishchiga tovar berish</h3>
-    <div id="issueModalInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
-    <label for="issueQty">Miqdor (dona)</label>
-    <input type="number" id="issueQty" min="1" value="1">
-    <label for="issueNote">Izoh (ixtiyoriy)</label>
-    <input type="text" id="issueNote" placeholder="Masalan: 3-boksdagi mashina uchun">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeIssueModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-green" id="issueConfirmBtn" onclick="confirmIssue()">Berishni tasdiqlash</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ROP — SOTUVCHIGA BONUS BERISH -->
-<div class="modal" id="bonusIssueModal">
-  <div class="modal-box">
-    <h3>🎁 Sotuvchiga bonus berish</h3>
-    <div id="bonusModalInfo" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></div>
-    <label for="bonusQtyInput">Bonus soni (dona)</label>
-    <input type="number" id="bonusQtyInput" min="1" value="1">
-    <label for="bonusClientInput">Sotuvchi kimga berdi? (Mijoz ismi / mashina — ixtiyoriy)</label>
-    <input type="text" id="bonusClientInput" placeholder="Masalan: Sardor / Cobalt">
-    <label for="bonusNoteInput">Izoh (ixtiyoriy)</label>
-    <input type="text" id="bonusNoteInput" placeholder="Izoh...">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeBonusModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-amber" id="bonusConfirmBtn" onclick="confirmBonusIssue()">Bonusni berish</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: TOVARGA SHTRIX-KOD -->
-<div class="modal" id="barcodeModal">
-  <div class="modal-box">
-    <h3>Tovarga shtrix-kod biriktirish</h3>
-    <div id="barcodeModalInfo" style="font-size:13px;color:#cbd5e1;margin-bottom:8px;"></div>
-    <label for="assignBarcodeInput">Shtrix-kodni skanerlang yoki kiriting</label>
-    <input type="text" id="assignBarcodeInput" placeholder="Shtrix-kod..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveBarcodeToProduct();}">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeBarcodeModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-primary" id="saveBarcodeBtn" onclick="saveBarcodeToProduct()">Sheets'ga saqlash</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: SOTUVCHI / ISHCHI QO'SHISH -->
-<div class="modal" id="workerModal">
-  <div class="modal-box">
-    <h3 id="workerModalTitle">Yangi sotuvchi / ishchi qo'shish</h3>
-    <label for="newWorkerName">Ismi familiyasi</label>
-    <input type="text" id="newWorkerName" placeholder="Masalan: Jasur Karimov" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNewWorker();}">
-    <label for="newWorkerRole">Izoh / lavozim (ixtiyoriy)</label>
-    <input type="text" id="newWorkerRole" placeholder="Masalan: Sotuvchi">
-    <div class="modal-footer">
-      <button type="button" class="btn btn-ghost" onclick="closeAddWorkerModal()">Bekor qilish</button>
-      <button type="button" class="btn btn-green" id="saveWorkerBtn" onclick="saveNewWorker()">Saqlash</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbyOhf9SC_dW4XJsDGuQ5CeGXQwh8oqWH8Xp_28Xj4yBdTo6u0C7oD0ru6qE0PeOpAAr/exec";
-  const AUTO_SYNC_MS = 10000;
-
-  const ADMIN_USER = "admin";
-  const ADMIN_PASS = "KIAD90777";
-
-  const ROP_ACCOUNTS = {
-    kiarop:     { pass: "7792229", brand: "KIA",     label: "KIA ROP" },
-    havalrop:   { pass: "12345",   brand: "HAVAL",   label: "HAVAL ROP" },
-    changanrop: { pass: "4567755", brand: "CHANGAN", label: "CHANGAN ROP" },
-    cheryrop:   { pass: "4567755", brand: "CHERY",   label: "CHERY ROP" }
-  };
-
-  let currentRole = "guest"; // "guest" | "rop" | "admin"
-  let ropBrand = "";
-  let ropLabel = "";
-  let isSyncing = false;
-
-  let products = [];
-  let workers = [];
-  let issueHistory = [];
-  let bonusProducts = [];
-  let bonusWorkers = [];
-  let bonusHistory = [];
-
-  // INTERNET-MAGAZIN KATALOG VA SAVAT (KORZINA) HOLATI
-  let selectedStoreBrand = "";
-  let storeCart = {}; // { [product._key]: qty }
-
-  let selectedWorkerId = "";
-  let selectedBonusWorkerId = "";
-  let workerModalTarget = "main";
-  let modalTargetProduct = null;
-  let barcodeTargetProduct = null;
-  let bonusTargetItem = null;
-  let adminStockTarget = null;
-  let ropMoveTarget = null;
-  let ropMoveType = "";
-
-  function hasOpenModal() {
-    return Array.from(document.querySelectorAll(".modal")).some(m => m.classList.contains("open"));
-  }
-
-  function formatShortTime(d) {
-    return d.toTimeString().slice(0, 8);
-  }
-
-  /* TEPADAGI OSTATKA YUKLAB OLISH DROPDOWN */
-  function toggleExcelDropdown(e) {
-    if (e) e.stopPropagation();
-    document.getElementById("excelDropdownMenu").classList.toggle("open");
-  }
-  function closeExcelDropdown() {
-    document.getElementById("excelDropdownMenu").classList.remove("open");
-  }
-  document.addEventListener("click", (e) => {
-    const wrap = document.getElementById("excelDropdownWrap");
-    if (wrap && !wrap.contains(e.target)) closeExcelDropdown();
-  });
-
-  /* INTERNET-MAGAZIN SAVAT (KORZINA) FUNKSIYALARI */
-  function toggleCartDrawer(open) {
-    document.getElementById("cartDrawer").classList.toggle("open", open);
-    document.getElementById("cartBackdrop").classList.toggle("open", open);
-    if (open) renderCartDrawer();
-  }
-
-  function addToCart(key) {
-    const item = products.find(p => p._key === key);
-    if (!item) return;
-    const avail = Number(item.ostatka || 0);
-    if (avail <= 0) return;
-
-    const current = Number(storeCart[key] || 0);
-    if (current < avail) {
-      storeCart[key] = current + 1;
-    } else {
-      alert("Omborda jami " + avail + " dona bor.");
-    }
-    updateCartUI();
-  }
-
-  function changeCartQty(key, delta) {
-    const item = products.find(p => p._key === key);
-    if (!item) {
-      delete storeCart[key];
-      updateCartUI();
-      return;
-    }
-    const avail = Number(item.ostatka || 0);
-    const next = Number(storeCart[key] || 0) + delta;
-    if (next <= 0) {
-      delete storeCart[key];
-    } else if (next > avail) {
-      storeCart[key] = avail;
-      alert("Omborda maksimal " + avail + " dona mavjud.");
-    } else {
-      storeCart[key] = next;
-    }
-    updateCartUI();
-  }
-
-  function clearCart() {
-    storeCart = {};
-    updateCartUI();
-  }
-
-  function updateCartUI() {
-    let totalUnits = 0;
-    Object.keys(storeCart).forEach(k => {
-      const p = products.find(x => x._key === k);
-      if (!p || Number(p.ostatka || 0) <= 0) {
-        delete storeCart[k];
-      } else {
-        if (storeCart[k] > Number(p.ostatka)) storeCart[k] = Number(p.ostatka);
-        totalUnits += Number(storeCart[k] || 0);
-      }
-    });
-
-    document.getElementById("topCartBadge").textContent = String(totalUnits);
-    document.getElementById("cartTotalCount").textContent = totalUnits + " dona";
-
-    renderStockOnlyList();
-    renderCartDrawer();
-  }
-
-  function renderCartDrawer() {
-    const container = document.getElementById("cartItemsContainer");
-    const keys = Object.keys(storeCart);
-
-    document.getElementById("cartAdminCheckoutBox").style.display = currentRole === "admin" ? "block" : "none";
-    document.getElementById("cartGuestNoticeBox").style.display = currentRole === "admin" ? "none" : "block";
-
-    if (!keys.length) {
-      container.innerHTML = `<div class="item-meta" style="text-align:center;padding:30px 10px;">Savat bo'sh. Katalogdan kerakli zapchastni "Savatga qo'shish" tugmasi bilan tanlang.</div>`;
-      return;
-    }
-
-    container.innerHTML = keys.map(k => {
-      const p = products.find(x => x._key === k);
-      if (!p) return "";
-      const qty = Number(storeCart[k] || 0);
-      return `
-        <div class="cart-item-card">
-          <div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-            <div>
-              <span class="pc-brand-badge ${escapeAttr(p.brend || "")}" style="font-size:10px;padding:2px 7px;">${escapeHtml(p.brend || "")}</span>
-              <div style="font-weight:700;font-size:13.5px;margin-top:4px;">${escapeHtml(p.nomi || "")}</div>
-              <div class="item-meta">Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span></div>
-            </div>
-            <button type="button" class="btn btn-sm btn-ghost" onclick="changeCartQty('${escapeAttr(k)}', -9999)">✕</button>
-          </div>
-          <div class="row" style="justify-content:space-between;">
-            <span class="item-meta">Omborda: ${Number(p.ostatka || 0)} dona</span>
-            <div class="cart-qty-ctrl">
-              <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(k)}', -1)">−</button>
-              <strong style="min-width:22px;text-align:center;">${qty}</strong>
-              <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(k)}', 1)">+</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  async function copyCartSummaryText(btnEl) {
-    const keys = Object.keys(storeCart);
-    if (!keys.length) { alert("Savat bo'sh."); return; }
-    const lines = keys.map((k, idx) => {
-      const p = products.find(x => x._key === k);
-      if (!p) return "";
-      return `${idx + 1}. [${p.brend}] ${p.nomi} (Artikul: ${p.artikul || "-"}) — ${storeCart[k]} dona`;
-    }).filter(Boolean);
-    await copySingleValue(lines.join("\n"), btnEl, "📋 Savatni nusxa");
-  }
-
-  async function checkoutCartAsAdmin() {
-    if (currentRole !== "admin") return;
-    const keys = Object.keys(storeCart);
-    if (!keys.length) { alert("Savat bo'sh."); return; }
-
-    const wId = document.getElementById("cartWorkerSelect").value;
-    const worker = workers.find(w => w.id === wId);
-    if (!worker) {
-      alert("Avval ishchini tanlang!");
-      return;
-    }
-
-    const note = document.getElementById("cartOrderNote").value.trim();
-    const btn = document.getElementById("cartCheckoutBtn");
-    btn.disabled = true;
-    btn.textContent = "Sheets'ga yozilmoqda...";
-
-    try {
-      for (const k of keys) {
-        const item = products.find(p => p._key === k);
-        const qty = Number(storeCart[k] || 0);
-        if (!item || qty <= 0) continue;
-
-        const json = await postToSheets({
-          action: "issueToWorker",
-          row: item.row,
-          id: item.id,
-          workerId: worker.id,
-          workerName: worker.name,
-          brend: item.brend || "",
-          nomi: item.nomi || "",
-          artikul: item.artikul || "",
-          shtrix: item.shtrix || "",
-          miqdor: qty,
-          izoh: note
-        });
-        if (!json.ok) throw new Error(json.error || item.nomi + " saqlanmadi");
-      }
-
-      storeCart = {};
-      document.getElementById("cartOrderNote").value = "";
-      updateCartUI();
-      toggleCartDrawer(false);
-      await loadAllFromSheets(false);
-      alert("✅ Savatdagi barcha tovarlar " + worker.name + " nomiga rasmiylashtirildi!");
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "✅ Buyurtmani tasdiqlash (Skladdan chiqarish)";
-    }
-  }
-
-  function getRopSellersStorageKey() {
-    return "rop_custom_sellers_" + (ropBrand || "DEFAULT");
-  }
-
-  function loadRopCustomSellers() {
-    if (!ropBrand) return [];
-    try {
-      const arr = JSON.parse(localStorage.getItem(getRopSellersStorageKey()) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveRopCustomSellers(list) {
-    if (!ropBrand) return;
-    localStorage.setItem(getRopSellersStorageKey(), JSON.stringify(list));
-  }
-
-  function getActiveRopSellers() {
-    const localList = loadRopCustomSellers();
-    const sheetBrandList = (bonusWorkers || []).filter(w =>
-      String(w.brand || w.role || "").toUpperCase().includes(ropBrand)
-    );
-    const map = new Map();
-    [...sheetBrandList, ...localList].forEach(w => {
-      if (w && w.name) {
-        map.set(String(w.id || w.name), { id: String(w.id || w.name), name: String(w.name), role: w.role || "" });
-      }
-    });
-    return Array.from(map.values());
-  }
-
-  function getBrandBonusItems() {
-    if (currentRole === "rop" && ropBrand) {
-      return bonusProducts.filter(p => String(p.brend || "").trim().toUpperCase() === ropBrand);
-    }
-    return bonusProducts;
-  }
-
-  async function copySingleValue(text, btnEl, defaultLabel) {
-    const clean = String(text || "").trim();
-    if (!clean || clean === "-") return;
-
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(clean);
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = clean;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
-
-      if (btnEl) {
-        btnEl.classList.add("copied");
-        btnEl.textContent = "✓ Nusxalandi";
-        setTimeout(() => {
-          btnEl.classList.remove("copied");
-          btnEl.textContent = defaultLabel;
-        }, 1300);
-      }
-    } catch (e) {
-      alert("Nusxalab bo'lmadi: " + e.message);
-    }
-  }
-
-  function openGivenSectionDirect() {
-    switchSection("sec-public-hub", "AvtoZapchast Store");
-    switchPublicTab("given");
-  }
-
-  /* HAR BIR SKLATNI ALOHIDA EXCEL QILIB YUKLAB OLISH (ARALASHMAYDI + TO'LIQ CHIZIQLI) */
-  function downloadBrandExcel(brandName) {
-    const cleanBrand = String(brandName || "").trim().toUpperCase();
-    const list = products.filter(p => String(p.brend || "").trim().toUpperCase() === cleanBrand);
-
-    const brandColors = {
-      KIA: "#1d4ed8",
-      HAVAL: "#0f766e",
-      CHANGAN: "#b45309",
-      CHERY: "#7e22ce"
-    };
-    const headerBg = brandColors[cleanBrand] || "#1e3a8a";
-    const dateStr = new Date().toLocaleDateString("uz-UZ");
-
-    const rowsHtml = list.map((p, idx) => {
-      const qty = Number(p.ostatka || 0);
-      let statusText = "Yetarli";
-      let rowBg = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
-      let qtyColor = "#15803d";
-
-      if (qty <= 0) {
-        statusText = "Tugagan (0 dona)";
-        rowBg = "#fee2e2";
-        qtyColor = "#b91c1c";
-      } else if (qty <= 3) {
-        statusText = "Kam qolgan (1-3 dona)";
-        rowBg = "#fef3c7";
-        qtyColor = "#b45309";
-      }
-
-      return `
-        <tr style="background:${rowBg};">
-          <td style="border:1px solid #1e293b;padding:7px;text-align:center;">${idx + 1}</td>
-          <td style="border:1px solid #1e293b;padding:7px;font-weight:bold;text-align:center;">${escapeHtml(cleanBrand)}</td>
-          <td style="border:1px solid #1e293b;padding:7px;">${escapeHtml(p.nomi || "")}</td>
-          <td style="border:1px solid #1e293b;padding:7px;mso-number-format:'\\@';">${escapeHtml(p.artikul || "-")}</td>
-          <td style="border:1px solid #1e293b;padding:7px;mso-number-format:'\\@';">${escapeHtml(p.shtrix || "-")}</td>
-          <td style="border:1px solid #1e293b;padding:7px;text-align:right;font-weight:bold;color:${qtyColor};">${qty}</td>
-          <td style="border:1px solid #1e293b;padding:7px;font-weight:bold;color:${qtyColor};">${statusText}</td>
-        </tr>
-      `;
-    }).join("");
-
-    const totalQty = list.reduce((s, x) => s + Number(x.ostatka || 0), 0);
-
-    const htmlDoc = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office"
-            xmlns:x="urn:schemas-microsoft-com:office:excel"
-            xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta charset="UTF-8">
-        <style>
-          table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 12px; }
-          th, td { border: 1px solid #1e293b; }
-        </style>
-      </head>
-      <body>
-        <table>
-          <tr>
-            <td colspan="7" style="border:1px solid #1e293b;background:${headerBg};color:#ffffff;font-size:15px;font-weight:bold;padding:11px;text-align:center;">
-              ${escapeHtml(cleanBrand)} OMBORI — QOLGAN OSTATKA JADVALI (${escapeHtml(dateStr)})
-            </td>
-          </tr>
-          <tr style="background:#0f172a;color:#ffffff;font-weight:bold;text-align:center;">
-            <th style="border:1px solid #1e293b;padding:9px;width:45px;">№ (Tartib raqami)</th>
-            <th style="border:1px solid #1e293b;padding:9px;width:110px;">Ombor (Brend nomi)</th>
-            <th style="border:1px solid #1e293b;padding:9px;width:320px;">Mahsulot nomi</th>
-            <th style="border:1px solid #1e293b;padding:9px;width:150px;">Artikul kodi</th>
-            <th style="border:1px solid #1e293b;padding:9px;width:150px;">Shtrix-kod</th>
-            <th style="border:1px solid #1e293b;padding:9px;width:130px;">Qolgan soni (dona)</th>
-            <th style="border:1px solid #1e293b;padding:9px;width:150px;">Ombor holati</th>
-          </tr>
-          ${rowsHtml || `<tr><td colspan="7" style="border:1px solid #1e293b;padding:10px;text-align:center;">${escapeHtml(cleanBrand)} omborida tovar topilmadi</td></tr>`}
-          <tr style="background:#e2e8f0;font-weight:bold;">
-            <td colspan="5" style="border:1px solid #1e293b;padding:9px;text-align:right;">JAMI QOLGAN SONI (${escapeHtml(cleanBrand)} OMBORI):</td>
-            <td style="border:1px solid #1e293b;padding:9px;text-align:right;">${totalQty}</td>
-            <td style="border:1px solid #1e293b;padding:9px;">${list.length} xil mahsulot</td>
-          </tr>
-        </table>
-      </body>
-      </html>
-    `;
-
-    const blob = new Blob(["\uFEFF" + htmlDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const dateStamp = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `${cleanBrand}_Ostatka_${dateStamp}.xls`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
-  function switchPublicTab(tabName) {
-    document.getElementById("tabStock").classList.toggle("active", tabName === "stock");
-    document.getElementById("tabAlerts").classList.toggle("active", tabName === "alerts");
-    document.getElementById("tabGiven").classList.toggle("active", tabName === "given");
-    document.getElementById("tabPublicBonus").classList.toggle("active", tabName === "bonus");
-
-    document.getElementById("pubStockCard").style.display = tabName === "stock" ? "" : "none";
-    document.getElementById("pubAlertsCard").style.display = tabName === "alerts" ? "" : "none";
-    document.getElementById("pubGivenCard").style.display = tabName === "given" ? "" : "none";
-    document.getElementById("pubBonusCard").style.display = tabName === "bonus" ? "" : "none";
-
-    if (tabName === "stock") renderStockOnlyList();
-    if (tabName === "alerts") renderLowAndZeroList();
-    if (tabName === "given") renderPublicGivenHistory();
-    if (tabName === "bonus") renderPublicBonusViews();
-  }
-
-  function applyRolePermissions() {
-    const isAdmin = currentRole === "admin";
-    const isRop = currentRole === "rop";
-
-    document.getElementById("menuBtn").style.display = (isAdmin || isRop) ? "flex" : "none";
-    document.getElementById("loginOpenBtn").style.display = currentRole === "guest" ? "inline-block" : "none";
-    document.getElementById("logoutBtn").style.display = currentRole !== "guest" ? "inline-block" : "none";
-
-    const badge = document.getElementById("roleBadge");
-    if (isAdmin) {
-      badge.textContent = "Admin";
-    } else if (isRop) {
-      badge.textContent = ropLabel;
-      document.getElementById("ropBrandLabel1").textContent = ropBrand;
-    } else {
-      badge.textContent = "Katalog rejimi";
-    }
-
-    document.querySelectorAll(".role-rop-only").forEach(el => {
-      el.style.display = isRop ? "" : "none";
-    });
-    document.querySelectorAll(".role-admin-only").forEach(el => {
-      el.style.display = isAdmin ? "" : "none";
-    });
-
-    if (isRop) {
-      selectedBonusWorkerId = "";
-      switchSection("sec-rop-stock", ropLabel + " — Bonus Qoldiq");
-    } else {
-      switchSection("sec-public-hub", "AvtoZapchast Store");
-    }
-
-    renderAllViews();
-  }
-
-  function openLoginModal() {
-    document.getElementById("loginInput").value = "";
-    document.getElementById("passInput").value = "";
-    document.getElementById("loginErrorMsg").textContent = "";
-    document.getElementById("loginModal").classList.add("open");
-    setTimeout(() => document.getElementById("loginInput").focus(), 50);
-  }
-
-  function closeLoginModal() {
-    document.getElementById("loginModal").classList.remove("open");
-  }
-
-  function submitRoleLogin() {
-    const u = document.getElementById("loginInput").value.trim().toLowerCase();
-    const p = document.getElementById("passInput").value.trim();
-
-    if (u === ADMIN_USER && p === ADMIN_PASS) {
-      currentRole = "admin";
-      ropBrand = "";
-      ropLabel = "";
-      closeLoginModal();
-      applyRolePermissions();
-      return;
-    }
-
-    const ropAcc = ROP_ACCOUNTS[u];
-    if (ropAcc && ropAcc.pass === p) {
-      currentRole = "rop";
-      ropBrand = ropAcc.brand;
-      ropLabel = ropAcc.label;
-      closeLoginModal();
-      applyRolePermissions();
-      return;
-    }
-
-    document.getElementById("loginErrorMsg").textContent = "Login yoki parol noto'g'ri.";
-  }
-
-  function logoutSession() {
-    currentRole = "guest";
-    ropBrand = "";
-    ropLabel = "";
-    selectedBonusWorkerId = "";
-    toggleDrawer(false);
-    applyRolePermissions();
-  }
-
-  async function postToSheets(payload) {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
-  }
-
-  async function loadAllFromSheets(isBackground = false) {
-    if (isSyncing) return;
-    isSyncing = true;
-
-    const pill = document.getElementById("syncStatus");
-    if (!isBackground) {
-      pill.className = "sync-pill";
-      pill.textContent = "Sheets yuklanmoqda...";
-    }
-
-    try {
-      const [pRes, wRes, hRes, bRes] = await Promise.all([
-        fetch(API_URL + "?action=getProducts", { cache: "no-store" }),
-        fetch(API_URL + "?action=getWorkers", { cache: "no-store" }),
-        fetch(API_URL + "?action=getHistory", { cache: "no-store" }),
-        fetch(API_URL + "?action=getBonusData", { cache: "no-store" }).catch(() => null)
-      ]);
-
-      const pJson = await pRes.json();
-      const wJson = await wRes.json();
-      const hJson = await hRes.json();
-      const bJson = bRes ? await bRes.json().catch(() => null) : null;
-
-      if (!pJson.ok) throw new Error(pJson.error || "Baza yuklanmadi");
-
-      products = (pJson.items || []).map((p, idx) => ({
-        ...p,
-        _key: String(p.row ?? p.id ?? idx),
-        ostatka: Number(p.ostatka || 0)
-      }));
-      workers = (wJson && wJson.ok && Array.isArray(wJson.workers)) ? wJson.workers : [];
-      issueHistory = (hJson && hJson.ok && Array.isArray(hJson.history)) ? hJson.history : [];
-
-      if (bJson && bJson.ok) {
-        bonusProducts = Array.isArray(bJson.items) ? bJson.items : [];
-        bonusWorkers = Array.isArray(bJson.workers) ? bJson.workers : [];
-        bonusHistory = Array.isArray(bJson.history) ? bJson.history : [];
-      }
-
-      pill.className = "sync-pill ok";
-      pill.textContent = "Avto (" + formatShortTime(new Date()) + ")";
-    } catch (err) {
-      pill.className = "sync-pill err";
-      pill.textContent = "Sheets ulanish xatosi";
-      if (!isBackground) {
-        alert("Google Sheets bilan ulanishda xato: " + err.message);
-      }
-    } finally {
-      isSyncing = false;
-    }
-
-    renderAllViews();
-  }
-
-  function renderAllViews() {
-    updateCartUI();
-    renderLowAndZeroList();
-    renderPublicWorkerFilter();
-    renderPublicGivenHistory();
-    renderPublicBonusViews();
-    renderWorkersSelect();
-    renderHistoryWorkerFilter();
-    renderWorkersChips();
-    onWorkerChange();
-    renderIssueList();
-    renderCatalogList();
-    renderRopTopChips();
-    renderRopStockSection();
-    renderRopGiveSection();
-    renderRopHistorySection();
-    renderRopSellersSection();
-    if (currentRole === "admin") renderAdminStockList();
-  }
-
-  function clearAndFocus(inputId, renderFn) {
-    const inp = document.getElementById(inputId);
-    inp.value = "";
-    inp.focus();
-    if (typeof renderFn === "function") renderFn();
-  }
-
-  function selectStoreBrand(brand) {
-    selectedStoreBrand = brand;
-    document.querySelectorAll("#storeBrandPills .cat-pill").forEach(btn => {
-      btn.classList.toggle("active", (btn.dataset.brand || "") === brand);
-    });
-    renderStockOnlyList();
-  }
-
-  /* INTERNET-MAGAZIN KARTOCHKA KO'RINISHI */
-  function renderStockOnlyList() {
-    const brand = selectedStoreBrand;
-    const q = (document.getElementById("viewSearchInput").value || "").trim().toLowerCase();
-    const box = document.getElementById("stockOnlyList");
-
-    const list = products.filter(p => {
-      const okBrand = !brand || String(p.brend || "").trim().toUpperCase() === brand;
-      const okQuery = !q || [p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase().includes(q);
-      return okBrand && okQuery;
-    });
-
-    document.getElementById("catalogCountLabel").textContent = list.length + " ta mahsulot";
-
-    const shown = list.slice(0, 80);
-    if (!shown.length) {
-      box.innerHTML = `<div class="item-meta">Mahsulot topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = shown.map(p => {
-      const qty = Number(p.ostatka || 0);
-      const inCartQty = Number(storeCart[p._key] || 0);
-      const bClean = String(p.brend || "").trim().toUpperCase();
-      const stockCls = qty <= 0 ? "zero" : (qty <= 3 ? "low" : "");
-      const stockText = qty <= 0 ? "Tugagan (0)" : `${qty} dona bor`;
-
-      const actionHtml = inCartQty > 0
-        ? `
-          <div class="pc-in-cart-bar">
-            <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(p._key)}', -1)">−</button>
-            <span style="font-size:13px;font-weight:800;color:#86efac;">Savatda: ${inCartQty} dona</span>
-            <button type="button" class="cart-qty-btn" onclick="changeCartQty('${escapeAttr(p._key)}', 1)">+</button>
-          </div>
-        `
-        : `
-          <button type="button" class="pc-buy-btn" ${qty <= 0 ? "disabled" : ""} onclick="addToCart('${escapeAttr(p._key)}')">
-            ${qty <= 0 ? "⛔ Omborda yo'q" : "🛒 Savatga qo'shish"}
-          </button>
-        `;
-
-      return `
-        <div class="product-card ${qty <= 0 ? "out-of-stock" : ""}">
-          <div>
-            <div class="pc-visual">
-              <span class="pc-brand-badge ${escapeAttr(bClean)}">${escapeHtml(bClean || "OMBOR")}</span>
-              <span class="pc-icon">⚙️</span>
-              <span class="pc-stock-pill ${stockCls}">${stockText}</span>
+<body class="min-h-screen flex flex-col">
+
+    <!-- YUQORI NAVBAR -->
+    <header class="bg-[#0f172a] border-b border-slate-800 sticky top-0 z-40 px-4 py-3 shadow-lg">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Chap taraf: Logo va Admin tugmalari -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2 text-xl font-extrabold text-sky-400 cursor-pointer" onclick="switchTab('catalog')">
+                    <i class="fa-solid fa-warehouse"></i>
+                    <span>AvtoZapchast Store</span>
+                </div>
+
+                <!-- FAQAT ADMIN UCHUN: Ostatka yuklab olish -->
+                <button id="btn-export-excel" onclick="exportToExcel()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow transition">
+                    <i class="fa-solid fa-file-excel"></i> Ostatka yuklab olish
+                </button>
+
+                <!-- FAQAT ADMIN UCHUN: Berilganlar tarixi -->
+                <button id="btn-history" onclick="openHistoryModal()" class="hidden bg-amber-600 hover:bg-amber-500 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow transition">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Berilganlar tarixi
+                </button>
+
+                <!-- XODIMLAR VA ROPLAR UCHUN: Bonuslar bo'limi tugmasi -->
+                <button id="btn-bonus-tab" onclick="switchTab('bonus')" class="hidden bg-purple-600 hover:bg-purple-500 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow transition">
+                    <i class="fa-solid fa-gift"></i> Mening Bonuslarim
+                </button>
             </div>
 
-            <div class="pc-title">${escapeHtml(p.nomi || "")}</div>
+            <!-- O'ng taraf: Savat, Status va Kirish/Chiqish -->
+            <div class="flex items-center gap-2.5">
+                <!-- FAQAT ADMIN UCHUN: Savat -->
+                <button id="btn-cart" onclick="openCartModal()" class="hidden bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-lg text-sm flex items-center gap-2 shadow transition">
+                    <i class="fa-solid fa-cart-shopping"></i> Savat 
+                    <span id="cart-count" class="bg-amber-400 text-slate-900 font-extrabold px-2 py-0.5 rounded-full text-xs">0</span>
+                </button>
 
-            <div class="pc-specs">
-              <div class="pc-spec-row">
-                <span>Artikul:</span>
-                <strong class="mono">${escapeHtml(p.artikul || "-")}</strong>
-              </div>
-              <div class="pc-spec-row">
-                <span>Shtrix-kod:</span>
-                <span class="mono">${escapeHtml(p.shtrix || "-")}</span>
-              </div>
+                <!-- Foydalanuvchi roli belgisi -->
+                <span id="user-role-badge" class="bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-lg text-sm font-medium">
+                    Oddiy ko'ruvchi
+                </span>
+
+                <!-- Kirish / Chiqish tugmasi -->
+                <button id="btn-login" onclick="openLoginModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i> Kirish
+                </button>
+                <button id="btn-logout" onclick="logoutUser()" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-lg text-sm transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Chiqish
+                </button>
             </div>
-          </div>
+        </div>
+    </header>
 
-          <div>
-            <div class="pc-copy-bar">
-              <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(p.nomi || "")}', this, '📋 Nomi')">📋 Nomi</button>
-              <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(p.artikul || "")}', this, '📋 Artikul')">📋 Artikul</button>
+    <!-- ASOSIY KONTENT: KATALOG BO'LIMI -->
+    <main id="section-catalog" class="max-w-[1600px] w-full mx-auto px-4 py-5 flex-1">
+        
+        <!-- Brend filterlari -->
+        <div class="flex flex-wrap items-center gap-2 mb-4" id="brand-filters">
+            <button onclick="filterBrand('ALL')" class="brand-btn active bg-sky-500 text-slate-950 font-bold px-4 py-2 rounded-full text-sm transition">Barchasi (4 ombor)</button>
+            <button onclick="filterBrand('KIA')" class="brand-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-full text-sm transition">KIA</button>
+            <button onclick="filterBrand('HAVAL')" class="brand-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-full text-sm transition">HAVAL</button>
+            <button onclick="filterBrand('CHANGAN')" class="brand-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-full text-sm transition">CHANGAN</button>
+            <button onclick="filterBrand('CHERY')" class="brand-btn bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2 rounded-full text-sm transition">CHERY</button>
+        </div>
+
+        <!-- Qidiruv paneli -->
+        <div class="flex gap-3 mb-6">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="search-input" oninput="renderProducts()" placeholder="Mahsulot nomi, artikul yoki shtrix-kod bo'yicha qidiring..." 
+                    class="w-full bg-[#131c31] border border-slate-700 focus:border-sky-500 rounded-xl pl-11 pr-4 py-3 text-white text-base outline-none">
             </div>
-            ${actionHtml}
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderLowAndZeroList() {
-    const brand = (document.getElementById("alertBrandFilter").value || "").trim().toUpperCase();
-    const type = document.getElementById("alertTypeFilter").value;
-    const q = (document.getElementById("alertSearchInput").value || "").trim().toLowerCase();
-    const box = document.getElementById("lowAndZeroList");
-
-    const list = products.filter(p => {
-      const qty = Number(p.ostatka || 0);
-      const isZero = qty <= 0;
-      const isLow = qty > 0 && qty <= 3;
-
-      let okType = isZero || isLow;
-      if (type === "zero") okType = isZero;
-      if (type === "low") okType = isLow;
-
-      const okBrand = !brand || String(p.brend || "").trim().toUpperCase() === brand;
-      const okQuery = !q || [p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase().includes(q);
-      return okType && okBrand && okQuery;
-    });
-
-    if (!list.length) {
-      box.innerHTML = `<div class="item-meta">Kam qolgan yoki tugagan tovar topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = list.map(p => {
-      const qty = Number(p.ostatka || 0);
-      const isZero = qty <= 0;
-      return `
-        <div class="item-box ${isZero ? "zero-stock" : "low-stock"}">
-          <div>
-            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">
-              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
-              Holat: <strong>${isZero ? "Tugagan (0 dona)" : "Kam qolgan"}</strong>
-            </div>
-          </div>
-          <div><span class="stock-tag ${isZero ? "zero" : "low"}">${qty} dona</span></div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderPublicBonusViews() {
-    const stockBox = document.getElementById("publicBonusStockView");
-    const histBox = document.getElementById("publicBonusHistoryView");
-
-    if (!bonusProducts.length) {
-      stockBox.innerHTML = `<div class="item-meta">Bonus tovarlar hali kiritilmagan.</div>`;
-    } else {
-      stockBox.innerHTML = bonusProducts.map(p => {
-        const qty = Number(p.soni || 0);
-        return `
-          <div class="item-box">
-            <div><div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div></div>
-            <div><span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    if (!bonusHistory.length) {
-      histBox.innerHTML = `<div class="item-meta">Berilgan bonuslar tarixi bo'sh.</div>`;
-    } else {
-      histBox.innerHTML = bonusHistory.map(h => `
-        <div class="history-frame bonus-frame">
-          <div class="hf-top">
-            <span class="hf-worker">Sotuvchi: ${escapeHtml(h.workerName || "-")}${h.clientName ? " • Mijoz: " + escapeHtml(h.clientName) : ""}</span>
-            <span class="hf-time mono">${escapeHtml(h.time || "-")}</span>
-          </div>
-          <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
-          ${h.note ? `<div class="hf-meta"><span>Izoh: ${escapeHtml(h.note)}</span></div>` : ""}
-        </div>
-      `).join("");
-    }
-  }
-
-  function renderPublicWorkerFilter() {
-    const sel = document.getElementById("pubHistoryWorkerFilter");
-    const prev = sel.value;
-    const names = Array.from(new Set([
-      ...workers.map(w => w.name),
-      ...issueHistory.map(h => h.workerName)
-    ].filter(Boolean)));
-
-    sel.innerHTML = `<option value="">Barcha ishchilar</option>` + names.map(n =>
-      `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`
-    ).join("");
-    if (prev && names.includes(prev)) sel.value = prev;
-  }
-
-  function resetPublicHistoryFilters() {
-    document.getElementById("pubHistoryWorkerFilter").value = "";
-    document.getElementById("pubHistoryFromDate").value = "";
-    document.getElementById("pubHistoryToDate").value = "";
-    renderPublicGivenHistory();
-  }
-
-  function renderGivenCardHtml(h) {
-    const prodName = String(h.productName || "");
-    const artikul = String(h.artikul || "");
-    const qty = Number(h.qty || 0);
-
-    return `
-      <div class="history-frame">
-        <div class="hf-top">
-          <span class="hf-worker">Ishchi: ${escapeHtml(h.workerName || "Noma'lum")}</span>
-          <span class="hf-time mono">${escapeHtml(h.time || "-")}</span>
-        </div>
-        <div class="hf-prod">${escapeHtml(prodName)} — <span class="hf-qty">${qty} dona</span></div>
-        <div class="hf-meta">
-          <span>Artikul: <span class="mono">${escapeHtml(artikul || "-")}</span></span>
-          ${h.note ? `<span>Izoh: ${escapeHtml(h.note)}</span>` : ""}
-        </div>
-        <div class="hf-copy-row">
-          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(prodName)}', this, '📋 Nomini nusxa')">📋 Nomini nusxa</button>
-          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(artikul)}', this, '📋 Artikulni nusxa')">📋 Artikulni nusxa</button>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderPublicGivenHistory() {
-    const wFilter = document.getElementById("pubHistoryWorkerFilter").value;
-    const fDate = document.getElementById("pubHistoryFromDate").value;
-    const tDate = document.getElementById("pubHistoryToDate").value;
-
-    const filtered = (issueHistory || []).filter(h => {
-      if (wFilter && String(h.workerName || "") !== wFilter) return false;
-      const iso = extractIsoDateFromRecord(h);
-      if (fDate && (!iso || iso < fDate)) return false;
-      if (tDate && (!iso || iso > tDate)) return false;
-      return true;
-    });
-
-    const brandMap = { KIA: [], HAVAL: [], CHANGAN: [], CHERY: [] };
-    filtered.forEach(h => {
-      const b = String(h.brand || "").trim().toUpperCase();
-      if (brandMap[b]) brandMap[b].push(h);
-      else brandMap.KIA.push(h);
-    });
-
-    ["KIA", "HAVAL", "CHANGAN", "CHERY"].forEach(b => {
-      const list = brandMap[b];
-      const countEl = document.getElementById("countCol" + b);
-      const colEl = document.getElementById("colGiven" + b);
-      if (countEl) countEl.textContent = list.length + " ta";
-      if (colEl) {
-        colEl.innerHTML = list.length
-          ? list.map(renderGivenCardHtml).join("")
-          : `<div class="item-meta" style="padding:8px;">Berilgan tovar yo'q.</div>`;
-      }
-    });
-  }
-
-  function toggleDrawer(open) {
-    if (currentRole === "guest") return;
-    document.getElementById("drawer").classList.toggle("open", open);
-    document.getElementById("drawerBackdrop").classList.toggle("open", open);
-  }
-
-  function switchSection(sectionId, title) {
-    const ropSecs = ["sec-rop-stock", "sec-rop-give", "sec-rop-history", "sec-rop-sellers"];
-    const adminSecs = ["sec-issue", "sec-catalog", "sec-add", "sec-workers", "sec-admin"];
-
-    if (currentRole === "guest" && sectionId !== "sec-public-hub") {
-      sectionId = "sec-public-hub";
-      title = "AvtoZapchast Store";
-    }
-    if (currentRole === "rop" && !ropSecs.includes(sectionId) && sectionId !== "sec-public-hub") {
-      sectionId = "sec-rop-stock";
-      title = ropLabel + " — Bonus Qoldiq";
-    }
-    if (currentRole === "admin" && !adminSecs.includes(sectionId) && sectionId !== "sec-public-hub") {
-      sectionId = "sec-admin";
-      title = "Admin Panel — Sklad Qoldiq +/-";
-    }
-
-    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-    document.getElementById(sectionId).classList.add("active");
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === sectionId));
-    document.getElementById("headerTitle").textContent = title;
-    toggleDrawer(false);
-
-    if (sectionId === "sec-rop-stock") renderRopStockSection();
-    else if (sectionId === "sec-rop-give") renderRopGiveSection();
-    else if (sectionId === "sec-rop-history") renderRopHistorySection();
-    else if (sectionId === "sec-rop-sellers") renderRopSellersSection();
-    else if (sectionId === "sec-issue") setTimeout(() => document.getElementById("issueSearchInput").focus(), 60);
-    else if (sectionId === "sec-catalog") setTimeout(() => document.getElementById("catalogSearchInput").focus(), 60);
-    else if (sectionId === "sec-workers") { renderHistoryWorkerFilter(); renderWorkersChips(); renderHistory(); }
-    else if (sectionId === "sec-admin") renderAdminStockList();
-  }
-
-  /* ROP FUNKSIYALARI */
-  function renderRopTopChips() {
-    if (currentRole !== "rop") return;
-    const list = getBrandBonusItems();
-    const html = list.length
-      ? list.map(p => {
-          const qty = Number(p.soni || 0);
-          const cls = qty <= 0 ? "zero" : (qty <= 3 ? "low" : "");
-          return `<span class="bonus-stat-chip ${cls}">${escapeHtml(p.nomi || "")}: <strong>${qty} dona</strong></span>`;
-        }).join("")
-      : `<span class="item-meta">Hali bonus tovar qo'shilmagan.</span>`;
-
-    const c1 = document.getElementById("ropTopBonusChips");
-    const c2 = document.getElementById("ropGiveTopChips");
-    if (c1) c1.innerHTML = html;
-    if (c2) c2.innerHTML = html;
-  }
-
-  function renderRopStockSection() {
-    if (currentRole !== "rop") return;
-    renderRopTopChips();
-    const q = (document.getElementById("bonusSearchInput").value || "").trim().toLowerCase();
-    const list = getBrandBonusItems().filter(p => !q || String(p.nomi || "").toLowerCase().includes(q));
-    const box = document.getElementById("ropBonusStockList");
-
-    if (!list.length) {
-      box.innerHTML = `<div class="item-meta">Bonus tovar topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = list.map((p, idx) => {
-      const qty = Number(p.soni || 0);
-      return `
-        <div class="item-box">
-          <div>
-            <div class="item-title">[${escapeHtml(p.brend || ropBrand)}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">Qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-sm btn-green" onclick="openRopMoveModal(${idx}, 'kirim')">+ Kirim</button>
-            <button type="button" class="btn btn-sm btn-red" ${qty <= 0 ? "disabled" : ""} onclick="openRopMoveModal(${idx}, 'chiqim')">- Chiqim</button>
-            <button type="button" class="btn btn-sm btn-purple" onclick="openRopMoveModal(${idx}, 'vozvrat')">↩ Vozvrat</button>
-            <button type="button" class="btn btn-sm btn-amber" onclick="openRopMoveModal(${idx}, 'edit')">✏️ Tahrirlash</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function openRopMoveModal(idx, type) {
-    const q = (document.getElementById("bonusSearchInput").value || "").trim().toLowerCase();
-    const list = getBrandBonusItems().filter(p => !q || String(p.nomi || "").toLowerCase().includes(q));
-    const item = list[idx];
-    if (!item) return;
-
-    ropMoveTarget = item;
-    ropMoveType = type;
-
-    const titleEl = document.getElementById("ropMoveModalTitle");
-    const infoEl = document.getElementById("ropMoveModalInfo");
-    const qtyLabel = document.getElementById("ropMoveQtyLabel");
-    const qtyInput = document.getElementById("ropMoveQtyInput");
-    const nameLabel = document.getElementById("ropMoveNameLabel");
-    const nameInput = document.getElementById("ropMoveNameInput");
-
-    infoEl.innerHTML = `<strong>${escapeHtml(item.nomi || "")}</strong><br>Hozirgi qoldiq: <strong>${Number(item.soni || 0)} dona</strong>`;
-    nameLabel.style.display = "none";
-    nameInput.style.display = "none";
-
-    if (type === "kirim") {
-      titleEl.textContent = "Bonus kirim (+)";
-      qtyLabel.textContent = "Kirim qilinadigan son (dona)";
-      qtyInput.min = "1"; qtyInput.value = "1";
-    } else if (type === "chiqim") {
-      titleEl.textContent = "Bonus chiqim (-)";
-      qtyLabel.textContent = "Chiqim qilinadigan son (dona)";
-      qtyInput.min = "1"; qtyInput.value = "1";
-    } else if (type === "vozvrat") {
-      titleEl.textContent = "Bonus vozvrat (+)";
-      qtyLabel.textContent = "Vozvrat soni (dona)";
-      qtyInput.min = "1"; qtyInput.value = "1";
-    } else {
-      titleEl.textContent = "Bonus tovarni tahrirlash";
-      nameLabel.style.display = "block";
-      nameInput.style.display = "block";
-      nameInput.value = item.nomi || "";
-      qtyLabel.textContent = "Aniq qoldiq soni (dona)";
-      qtyInput.min = "0"; qtyInput.value = String(Number(item.soni || 0));
-    }
-
-    document.getElementById("ropBonusMoveModal").classList.add("open");
-    setTimeout(() => qtyInput.focus(), 50);
-  }
-
-  function closeRopMoveModal() {
-    document.getElementById("ropBonusMoveModal").classList.remove("open");
-    ropMoveTarget = null;
-    ropMoveType = "";
-  }
-
-  async function confirmRopBonusMove() {
-    if (!ropMoveTarget || !ropMoveType) return;
-    const qtyVal = Number(document.getElementById("ropMoveQtyInput").value);
-    const editedName = document.getElementById("ropMoveNameInput").value.trim();
-
-    let nextQty = Number(ropMoveTarget.soni || 0);
-    if (ropMoveType === "kirim" || ropMoveType === "vozvrat") {
-      if (!qtyVal || qtyVal <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
-      nextQty += qtyVal;
-    } else if (ropMoveType === "chiqim") {
-      if (!qtyVal || qtyVal <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
-      nextQty = Math.max(0, nextQty - qtyVal);
-    } else if (ropMoveType === "edit") {
-      if (isNaN(qtyVal) || qtyVal < 0) { alert("Qoldiq 0 yoki undan katta bo'lishi kerak."); return; }
-      if (!editedName) { alert("Tovar nomini kiriting."); return; }
-      nextQty = qtyVal;
-    }
-
-    const btn = document.getElementById("ropMoveConfirmBtn");
-    btn.disabled = true;
-    btn.textContent = "Saqlanmoqda...";
-
-    try {
-      const json = await postToSheets({
-        action: "setBonusStockDirect",
-        row: ropMoveTarget.row,
-        brend: ropMoveTarget.brend || ropBrand,
-        nomi: ropMoveType === "edit" ? editedName : (ropMoveTarget.nomi || ""),
-        newQty: nextQty,
-        moveType: ropMoveType
-      });
-      if (ropMoveType === "edit") ropMoveTarget.nomi = editedName;
-      ropMoveTarget.soni = nextQty;
-      if (json && json.ok) await loadAllFromSheets(true);
-      else renderAllViews();
-      closeRopMoveModal();
-    } catch (e) {
-      ropMoveTarget.soni = nextQty;
-      if (ropMoveType === "edit") ropMoveTarget.nomi = editedName;
-      renderAllViews();
-      closeRopMoveModal();
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Saqlash";
-    }
-  }
-
-  function renderRopGiveSection() {
-    if (currentRole !== "rop") return;
-    renderRopTopChips();
-
-    const sel = document.getElementById("bonusWorkerSelect");
-    const sellers = getActiveRopSellers();
-    const prev = selectedBonusWorkerId || sel.value;
-
-    sel.innerHTML = `<option value="">— Sotuvchini tanlang —</option>` + sellers.map(w =>
-      `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}</option>`
-    ).join("");
-
-    if (prev && sellers.some(w => w.id === prev)) {
-      sel.value = prev;
-      selectedBonusWorkerId = prev;
-    } else {
-      sel.value = "";
-      selectedBonusWorkerId = "";
-    }
-    onBonusWorkerChange();
-
-    const list = getBrandBonusItems();
-    const box = document.getElementById("ropGiveProductList");
-    if (!list.length) {
-      box.innerHTML = `<div class="item-meta">Avval bonus tovar qo'shing.</div>`;
-      return;
-    }
-
-    box.innerHTML = list.map((p, idx) => {
-      const qty = Number(p.soni || 0);
-      return `
-        <div class="item-box">
-          <div>
-            <div class="item-title">${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">Qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span></div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-amber" ${qty <= 0 ? "disabled" : ""} onclick="openBonusIssueModal(${idx})">
-              🎁 Bonus berish
+            <button onclick="clearSearch()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold px-5 py-3 rounded-xl transition">
+                Tozalash
             </button>
-          </div>
         </div>
-      `;
-    }).join("");
-  }
 
-  function onBonusWorkerChange() {
-    selectedBonusWorkerId = document.getElementById("bonusWorkerSelect").value;
-    const sellers = getActiveRopSellers();
-    const w = sellers.find(x => x.id === selectedBonusWorkerId);
-    const banner = document.getElementById("bonusWorkerBanner");
-    if (!banner) return;
-
-    if (w) {
-      banner.className = "worker-lock-banner ready";
-      banner.textContent = "Tanlangan sotuvchi: " + w.name + " — pastdan bonus tovarni tanlab bering.";
-    } else {
-      banner.className = "worker-lock-banner";
-      banner.textContent = "Sotuvchini tanlang, keyin pastdan kerakli bonus tovarni tanlab bering.";
-    }
-  }
-
-  function openBonusIssueModal(idx) {
-    if (currentRole !== "rop") return;
-    const sellers = getActiveRopSellers();
-    const worker = sellers.find(w => w.id === selectedBonusWorkerId);
-    if (!worker) { alert("Avval sotuvchini tanlang."); return; }
-
-    const list = getBrandBonusItems();
-    const item = list[idx];
-    if (!item) return;
-
-    bonusTargetItem = item;
-    document.getElementById("bonusModalInfo").innerHTML =
-      `<strong>Sotuvchi:</strong> ${escapeHtml(worker.name)}<br>` +
-      `<strong>Bonus tovar:</strong> ${escapeHtml(item.nomi || "")} (${Number(item.soni || 0)} dona mavjud)`;
-
-    document.getElementById("bonusQtyInput").value = "1";
-    document.getElementById("bonusQtyInput").max = String(Math.max(1, Number(item.soni || 1)));
-    document.getElementById("bonusClientInput").value = "";
-    document.getElementById("bonusNoteInput").value = "";
-    document.getElementById("bonusIssueModal").classList.add("open");
-    setTimeout(() => document.getElementById("bonusQtyInput").focus(), 50);
-  }
-
-  function closeBonusModal() {
-    document.getElementById("bonusIssueModal").classList.remove("open");
-    bonusTargetItem = null;
-  }
-
-  async function confirmBonusIssue() {
-    if (currentRole !== "rop" || !bonusTargetItem) return;
-    const sellers = getActiveRopSellers();
-    const worker = sellers.find(w => w.id === selectedBonusWorkerId);
-    if (!worker) { alert("Sotuvchi tanlanmagan."); return; }
-
-    const soni = Number(document.getElementById("bonusQtyInput").value);
-    const clientName = document.getElementById("bonusClientInput").value.trim();
-    const izoh = document.getElementById("bonusNoteInput").value.trim();
-
-    if (!soni || soni <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
-
-    const btn = document.getElementById("bonusConfirmBtn");
-    btn.disabled = true;
-    btn.textContent = "Saqlanmoqda...";
-
-    try {
-      const json = await postToSheets({
-        action: "issueBonus",
-        row: bonusTargetItem.row,
-        workerName: worker.name,
-        clientName,
-        brend: bonusTargetItem.brend || ropBrand,
-        nomi: bonusTargetItem.nomi || "",
-        soni,
-        izoh
-      });
-      if (!json.ok) throw new Error(json.error || "Bonus berishda xatolik");
-
-      closeBonusModal();
-      await loadAllFromSheets(false);
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Bonusni berish";
-    }
-  }
-
-  function renderRopSellersSection() {
-    if (currentRole !== "rop") return;
-    const list = getActiveRopSellers();
-    const box = document.getElementById("ropSellersChips");
-    if (!box) return;
-    if (!list.length) {
-      box.innerHTML = `<span class="item-meta">Hali sotuvchi yozilmagan.</span>`;
-      return;
-    }
-    box.innerHTML = list.map(w =>
-      `<span class="worker-chip"><strong>${escapeHtml(w.name)}</strong>${w.role ? " • " + escapeHtml(w.role) : ""}</span>`
-    ).join("");
-  }
-
-  function parseDateParts(rec) {
-    const iso = extractIsoDateFromRecord(rec);
-    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-      const [y, m, d] = iso.split("-");
-      return { year: y, month: m, day: d };
-    }
-    return { year: "", month: "", day: "" };
-  }
-
-  function renderRopHistorySection() {
-    if (currentRole !== "rop") return;
-
-    const brandHist = bonusHistory.filter(h =>
-      String(h.brand || "").trim().toUpperCase() === ropBrand
-    );
-
-    const sellerSel = document.getElementById("ropHistSellerFilter");
-    const daySel = document.getElementById("ropHistDay");
-    const yearSel = document.getElementById("ropHistYear");
-
-    const prevSeller = sellerSel.value;
-    const prevDay = daySel.value;
-    const prevYear = yearSel.value;
-
-    const sellerNames = Array.from(new Set([
-      ...getActiveRopSellers().map(w => w.name),
-      ...brandHist.map(h => h.workerName)
-    ].filter(Boolean)));
-
-    sellerSel.innerHTML = `<option value="">Barcha sotuvchilar</option>` + sellerNames.map(n =>
-      `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`
-    ).join("");
-    if (prevSeller && sellerNames.includes(prevSeller)) sellerSel.value = prevSeller;
-
-    const days = Array.from(new Set(brandHist.map(h => parseDateParts(h).day).filter(Boolean))).sort();
-    daySel.innerHTML = `<option value="">Barcha kunlar</option>` + days.map(d =>
-      `<option value="${d}">${d}-kun</option>`
-    ).join("");
-    if (prevDay && days.includes(prevDay)) daySel.value = prevDay;
-
-    const years = Array.from(new Set(brandHist.map(h => parseDateParts(h).year).filter(Boolean))).sort();
-    yearSel.innerHTML = `<option value="">Barcha yillar</option>` + years.map(y =>
-      `<option value="${y}">${y}</option>`
-    ).join("");
-    if (prevYear && years.includes(prevYear)) yearSel.value = prevYear;
-
-    const fSeller = sellerSel.value;
-    const fDay = daySel.value;
-    const fMonth = document.getElementById("ropHistMonth").value;
-    const fYear = yearSel.value;
-
-    const filtered = brandHist.filter(h => {
-      if (fSeller && String(h.workerName || "") !== fSeller) return false;
-      const parts = parseDateParts(h);
-      if (fDay && parts.day !== fDay) return false;
-      if (fMonth && parts.month !== fMonth) return false;
-      if (fYear && parts.year !== fYear) return false;
-      return true;
-    });
-
-    const totalQty = filtered.reduce((s, x) => s + Number(x.qty || 0), 0);
-    document.getElementById("ropHistorySummary").innerHTML =
-      `<span>Yozuvlar: <strong>${filtered.length} ta</strong></span>` +
-      `<span>Jami berilgan: <strong>${totalQty} dona</strong></span>`;
-
-    const box = document.getElementById("bonusHistoryList");
-    if (!filtered.length) {
-      box.innerHTML = `<div class="item-meta">Tanlangan filtr bo'yicha bonus tarixi topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = filtered.map(h => `
-      <div class="history-frame bonus-frame">
-        <div class="hf-top">
-          <span class="hf-worker">Sotuvchi: ${escapeHtml(h.workerName || "-")}${h.clientName ? " • Mijoz: " + escapeHtml(h.clientName) : ""}</span>
-          <span class="hf-time mono">🕒 ${escapeHtml(h.time || "-")}</span>
+        <!-- Mahsulotlar ro'yxati (Grid) -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- JS orqali to'ldiriladi -->
         </div>
-        <div class="hf-prod">${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
-        ${h.note ? `<div class="hf-meta"><span>Izoh: ${escapeHtml(h.note)}</span></div>` : ""}
-      </div>
-    `).join("");
-  }
+    </main>
 
-  function resetRopHistoryFilters() {
-    document.getElementById("ropHistSellerFilter").value = "";
-    document.getElementById("ropHistDay").value = "";
-    document.getElementById("ropHistMonth").value = "";
-    document.getElementById("ropHistYear").value = "";
-    renderRopHistorySection();
-  }
+    <!-- BONUSLAR BO'LIMI (FAQAT XODIMLAR, ROPLAR VA ADMIN UCHUN) -->
+    <section id="section-bonus" class="hidden max-w-[1400px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="bg-[#131c31] border border-slate-700 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-coins text-amber-400"></i> 
+                        <span id="bonus-panel-title">Bonuslar Hisoboti</span>
+                    </h2>
+                    <p id="bonus-panel-subtitle" class="text-slate-400 text-sm mt-1">Sizga tegishli bonuslar va kirim-chiqim harakatlari</p>
+                </div>
 
-  async function addBonusProduct() {
-    if (currentRole !== "rop") return;
-    const brend = ropBrand;
-    const nomi = document.getElementById("bonusNewName").value.trim();
-    const soni = Number(document.getElementById("bonusNewQty").value);
-
-    if (!nomi) { alert("Bonus tovar nomini kiriting."); return; }
-    if (!soni || soni <= 0) { alert("Sonini 1 yoki undan katta kiriting."); return; }
-
-    const btn = document.getElementById("btnAddBonusProd");
-    btn.disabled = true;
-    btn.textContent = "Qo'shilmoqda...";
-
-    try {
-      const json = await postToSheets({ action: "addBonusProduct", brend, nomi, soni });
-      if (!json.ok) throw new Error(json.error || "Bonus tovar qo'shilmadi");
-      document.getElementById("bonusNewName").value = "";
-      document.getElementById("bonusNewQty").value = 1;
-      await loadAllFromSheets(false);
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "+ Bonus tovar qo'shish";
-    }
-  }
-
-  /* ADMIN: SKLAD QOLDIQNI KO'PAYTIRISH / KAMAYTIRISH */
-  function renderAdminStockList() {
-    if (currentRole !== "admin") return;
-    const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
-    const list = !q
-      ? products.slice(0, 30)
-      : products.filter(p => [p.id, p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase().includes(q));
-
-    const box = document.getElementById("adminStockList");
-    if (!list.length) {
-      box.innerHTML = `<div class="item-meta">Tovar topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = list.map(p => {
-      const qty = Number(p.ostatka || 0);
-      return `
-        <div class="item-box">
-          <div>
-            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">
-              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
-              Qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
+                <!-- ROP VA ADMIN UCHUN: Bonus kirim/chiqim qilish tugmasi (Oddiy ishchida ko'rinmaydi) -->
+                <div id="rop-bonus-actions" class="hidden flex gap-3">
+                    <button onclick="openBonusTransactionModal('KIRIM')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-plus-circle"></i> Bonus Kirim
+                    </button>
+                    <button onclick="openBonusTransactionModal('CHIQIM')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-minus-circle"></i> Bonus Chiqim
+                    </button>
+                </div>
             </div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-sm btn-green" onclick="adjustAdminStockDelta('${escapeAttr(p._key)}', 1)">+1</button>
-            <button type="button" class="btn btn-sm btn-red" ${qty <= 0 ? "disabled" : ""} onclick="adjustAdminStockDelta('${escapeAttr(p._key)}', -1)">-1</button>
-            <button type="button" class="btn btn-sm btn-amber" onclick="openAdminEditStockByKey('${escapeAttr(p._key)}')">Aniq son</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
 
-  async function adjustAdminStockDelta(key, delta) {
-    if (currentRole !== "admin") return;
-    const item = products.find(p => p._key === key);
-    if (!item) return;
-    const nextQty = Math.max(0, Number(item.ostatka || 0) + Number(delta || 0));
-
-    try {
-      const json = await postToSheets({
-        action: "setStockDirect",
-        row: item.row,
-        id: item.id,
-        brend: item.brend || "",
-        nomi: item.nomi || "",
-        artikul: item.artikul || "",
-        newQty: nextQty,
-        izoh: delta > 0 ? "Admin +1" : "Admin -1"
-      });
-      if (!json.ok) throw new Error(json.error || "O'zgartirilmadi");
-      await loadAllFromSheets(true);
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    }
-  }
-
-  function openAdminEditStockByKey(key) {
-    if (currentRole !== "admin") return;
-    const item = products.find(p => p._key === key);
-    if (!item) return;
-    adminStockTarget = item;
-    document.getElementById("adminEditStockInfo").innerHTML =
-      `<strong>${escapeHtml(item.nomi || "")}</strong><br>` +
-      `Hozirgi qoldiq: <strong>${Number(item.ostatka || 0)} dona</strong>`;
-    document.getElementById("adminNewStockInput").value = Number(item.ostatka || 0);
-    document.getElementById("adminStockNoteInput").value = "";
-    document.getElementById("adminEditStockModal").classList.add("open");
-    setTimeout(() => document.getElementById("adminNewStockInput").focus(), 50);
-  }
-
-  function closeAdminEditStockModal() {
-    document.getElementById("adminEditStockModal").classList.remove("open");
-    adminStockTarget = null;
-  }
-
-  async function saveAdminStockDirect() {
-    if (currentRole !== "admin" || !adminStockTarget) return;
-    const newQty = Number(document.getElementById("adminNewStockInput").value);
-    const izoh = document.getElementById("adminStockNoteInput").value.trim();
-    if (isNaN(newQty) || newQty < 0) { alert("Qoldiq 0 yoki undan katta bo'lishi kerak."); return; }
-
-    const btn = document.getElementById("adminSaveStockBtn");
-    btn.disabled = true;
-    btn.textContent = "Saqlanmoqda...";
-
-    try {
-      const json = await postToSheets({
-        action: "setStockDirect",
-        row: adminStockTarget.row,
-        id: adminStockTarget.id,
-        brend: adminStockTarget.brend || "",
-        nomi: adminStockTarget.nomi || "",
-        artikul: adminStockTarget.artikul || "",
-        newQty,
-        izoh
-      });
-      if (!json.ok) throw new Error(json.error || "Saqlanmadi");
-      closeAdminEditStockModal();
-      await loadAllFromSheets(false);
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Saqlash";
-    }
-  }
-
-  function openAddWorkerModal(target) {
-    if (currentRole !== "admin" && currentRole !== "rop") return;
-    workerModalTarget = target || "main";
-    document.getElementById("workerModalTitle").textContent =
-      workerModalTarget === "bonus" ? "Sotuvchi ismini yozib saqlash" : "Yangi ishchi qo'shish";
-    document.getElementById("newWorkerName").value = "";
-    document.getElementById("newWorkerRole").value = "";
-    document.getElementById("workerModal").classList.add("open");
-    setTimeout(() => document.getElementById("newWorkerName").focus(), 50);
-  }
-
-  function closeAddWorkerModal() {
-    document.getElementById("workerModal").classList.remove("open");
-  }
-
-  async function saveNewWorker() {
-    if (currentRole !== "admin" && currentRole !== "rop") return;
-    const name = document.getElementById("newWorkerName").value.trim();
-    const role = document.getElementById("newWorkerRole").value.trim();
-    if (!name) { alert("Ismini kiriting."); return; }
-
-    const btn = document.getElementById("saveWorkerBtn");
-    btn.disabled = true;
-    btn.textContent = "Saqlanmoqda...";
-
-    try {
-      if (workerModalTarget === "bonus") {
-        const created = { id: "seller_" + Date.now(), name, role: role || ropBrand };
-        const currentList = loadRopCustomSellers();
-        currentList.push(created);
-        saveRopCustomSellers(currentList);
-        selectedBonusWorkerId = created.id;
-
-        postToSheets({
-          action: "addBonusWorker",
-          id: created.id,
-          name: created.name,
-          role: created.role
-        }).catch(() => null);
-
-        renderRopGiveSection();
-        renderRopSellersSection();
-        renderRopHistorySection();
-      } else {
-        const json = await postToSheets({
-          action: "addWorker",
-          id: "w_" + Date.now(),
-          name,
-          role
-        });
-        if (!json.ok) throw new Error(json.error || "Saqlanmadi");
-        const savedWorker = json.worker || { id: Date.now().toString(), name, role };
-        if (!workers.some(w => w.id === savedWorker.id)) workers.push(savedWorker);
-        selectedWorkerId = savedWorker.id;
-        renderWorkersSelect();
-        renderHistoryWorkerFilter();
-        renderWorkersChips();
-        onWorkerChange();
-      }
-      closeAddWorkerModal();
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Saqlash";
-    }
-  }
-
-  function renderWorkersSelect() {
-    const optionsHtml = `<option value="">— Ishchini tanlang —</option>` + workers.map(w =>
-      `<option value="${escapeAttr(w.id)}">${escapeHtml(w.name)}${w.role ? " (" + escapeHtml(w.role) + ")" : ""}</option>`
-    ).join("");
-
-    const sel = document.getElementById("issueWorkerSelect");
-    const cartSel = document.getElementById("cartWorkerSelect");
-    const current = selectedWorkerId || sel.value;
-
-    sel.innerHTML = optionsHtml;
-    if (cartSel) {
-      const prevCart = cartSel.value;
-      cartSel.innerHTML = optionsHtml;
-      if (prevCart && workers.some(w => w.id === prevCart)) cartSel.value = prevCart;
-    }
-
-    if (current && workers.some(w => w.id === current)) {
-      sel.value = current;
-      selectedWorkerId = current;
-    } else {
-      sel.value = "";
-      selectedWorkerId = "";
-    }
-  }
-
-  function renderHistoryWorkerFilter() {
-    const sel = document.getElementById("historyWorkerFilter");
-    const prev = sel.value;
-    sel.innerHTML = `<option value="">Barcha ishchilar</option>` + workers.map(w =>
-      `<option value="${escapeAttr(w.name)}">${escapeHtml(w.name)}</option>`
-    ).join("");
-    if (prev && Array.from(sel.options).some(o => o.value === prev)) {
-      sel.value = prev;
-    }
-  }
-
-  function renderWorkersChips() {
-    const box = document.getElementById("workersListChips");
-    if (!workers.length) {
-      box.innerHTML = `<span class="item-meta">Sheets'da hali ishchi yo'q.</span>`;
-      return;
-    }
-    box.innerHTML = workers.map(w =>
-      `<span class="worker-chip"><strong>${escapeHtml(w.name)}</strong>${w.role ? " • " + escapeHtml(w.role) : ""}</span>`
-    ).join("");
-  }
-
-  function onWorkerChange() {
-    selectedWorkerId = document.getElementById("issueWorkerSelect").value;
-    const block = document.getElementById("issueProductBlock");
-    const banner = document.getElementById("workerStatusBanner");
-    const worker = workers.find(w => w.id === selectedWorkerId);
-
-    if (worker) {
-      block.style.opacity = "1";
-      block.style.pointerEvents = "auto";
-      banner.className = "worker-lock-banner ready";
-      banner.textContent = "Tanlangan ishchi: " + worker.name + (worker.role ? " (" + worker.role + ")" : "") + " — tovar berishingiz mumkin.";
-    } else {
-      block.style.opacity = "0.55";
-      block.style.pointerEvents = "none";
-      banner.className = "worker-lock-banner";
-      banner.textContent = "Ishchi tanlanmaguncha tovar berish bloklangan. Avval yuqoridan ishchini tanlang.";
-    }
-  }
-
-  function focusBarcodeSearch(inputId) {
-    const inp = document.getElementById(inputId);
-    inp.value = "";
-    inp.focus();
-    if (inputId === "issueSearchInput") renderIssueList();
-    if (inputId === "catalogSearchInput") renderCatalogList();
-  }
-
-  function filterProductsByQuery(q) {
-    const clean = (q || "").trim().toLowerCase();
-    if (!clean) return products.slice(0, 30);
-    return products.filter(p => {
-      const hay = [p.id, p.brend, p.nomi, p.artikul, p.shtrix].join(" ").toLowerCase();
-      return hay.includes(clean);
-    });
-  }
-
-  function renderIssueList() {
-    const q = document.getElementById("issueSearchInput").value;
-    const list = filterProductsByQuery(q);
-    const box = document.getElementById("issueProductList");
-
-    if (!list.length) {
-      box.innerHTML = `<div class="item-meta">Tovar topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = list.map(p => {
-      const qty = Number(p.ostatka || 0);
-      return `
-        <div class="item-box">
-          <div>
-            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">
-              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
-              Shtrix-kod: <span class="mono">${escapeHtml(p.shtrix || "yo'q")}</span> •
-              Qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
+            <!-- Umumiy balans kartasi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-slate-900/80 border border-slate-700 p-4 rounded-xl">
+                    <div class="text-slate-400 text-sm">Jami Kirim Bonus</div>
+                    <div id="bonus-total-in" class="text-2xl font-extrabold text-emerald-400 mt-1">0 so'm</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-700 p-4 rounded-xl">
+                    <div class="text-slate-400 text-sm">Jami Chiqim Bonus</div>
+                    <div id="bonus-total-out" class="text-2xl font-extrabold text-rose-400 mt-1">0 so'm</div>
+                </div>
+                <div class="bg-slate-900/80 border border-sky-500/40 p-4 rounded-xl">
+                    <div class="text-slate-400 text-sm">Qoldiq Bonus Balansi</div>
+                    <div id="bonus-balance" class="text-2xl font-extrabold text-sky-400 mt-1">0 so'm</div>
+                </div>
             </div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-amber" onclick="openBarcodeModalByKey('${escapeAttr(p._key)}')">Shtrix-kod qo'shish</button>
-            <button type="button" class="btn btn-green" ${qty <= 0 ? "disabled" : ""} onclick="openIssueModalByKey('${escapeAttr(p._key)}')">Tovar berish</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
 
-  function onIssueSearchKey(e) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      if (!selectedWorkerId) { alert("Avval ishchini tanlang."); return; }
-      const list = filterProductsByQuery(document.getElementById("issueSearchInput").value);
-      if (list.length === 1 && Number(list[0].ostatka || 0) > 0) {
-        openIssueModalByKey(list[0]._key);
-      }
-    }
-  }
-
-  function openIssueModalByKey(key) {
-    if (currentRole !== "admin") return;
-    if (!selectedWorkerId) { alert("Avval ishchini tanlang."); return; }
-    const item = products.find(p => p._key === key);
-    if (!item) return;
-
-    modalTargetProduct = item;
-    const worker = workers.find(w => w.id === selectedWorkerId);
-
-    document.getElementById("issueModalInfo").innerHTML =
-      `<strong>Ishchi:</strong> ${escapeHtml(worker ? worker.name : "")}<br>` +
-      `<strong>Tovar:</strong> ${escapeHtml(item.nomi || "")}<br>` +
-      `<strong>Shtrix-kod:</strong> <span class="mono">${escapeHtml(item.shtrix || "-")}</span> | <strong>Qoldiq:</strong> ${Number(item.ostatka || 0)} dona`;
-
-    document.getElementById("issueQty").value = 1;
-    document.getElementById("issueQty").max = Math.max(1, Number(item.ostatka || 1));
-    document.getElementById("issueNote").value = "";
-    document.getElementById("issueModal").classList.add("open");
-    setTimeout(() => {
-      const qInp = document.getElementById("issueQty");
-      qInp.focus();
-      qInp.select();
-    }, 50);
-  }
-
-  function closeIssueModal() {
-    document.getElementById("issueModal").classList.remove("open");
-    modalTargetProduct = null;
-  }
-
-  async function confirmIssue() {
-    if (currentRole !== "admin" || !modalTargetProduct || !selectedWorkerId) return;
-    const qty = Number(document.getElementById("issueQty").value);
-    const note = document.getElementById("issueNote").value.trim();
-    const avail = Number(modalTargetProduct.ostatka || 0);
-
-    if (!qty || qty <= 0) { alert("Miqdorni 1 yoki undan katta kiriting."); return; }
-    if (qty > avail) { alert("Omborda yetarli qoldiq yo'q (mavjud: " + avail + " dona)."); return; }
-
-    const worker = workers.find(w => w.id === selectedWorkerId);
-    const btn = document.getElementById("issueConfirmBtn");
-    btn.disabled = true;
-    btn.textContent = "Sheets'ga yozilmoqda...";
-
-    try {
-      const json = await postToSheets({
-        action: "issueToWorker",
-        row: modalTargetProduct.row,
-        id: modalTargetProduct.id,
-        workerId: worker ? worker.id : "",
-        workerName: worker ? worker.name : "",
-        brend: modalTargetProduct.brend || "",
-        nomi: modalTargetProduct.nomi || "",
-        artikul: modalTargetProduct.artikul || "",
-        shtrix: modalTargetProduct.shtrix || "",
-        miqdor: qty,
-        izoh: note
-      });
-      if (!json.ok) throw new Error(json.error || "Saqlashda xatolik");
-      closeIssueModal();
-      await loadAllFromSheets(false);
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Berishni tasdiqlash";
-    }
-  }
-
-  function extractIsoDateFromRecord(h) {
-    if (h.dateIso && /^\d{4}-\d{2}-\d{2}$/.test(h.dateIso.trim())) {
-      return h.dateIso.trim();
-    }
-    const m = String(h.time || "").match(/(\d{2})\.(\d{2})\.(\d{4})/);
-    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-    return "";
-  }
-
-  function setCurrentMonthRange() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
-    document.getElementById("historyFromDate").value = `${y}-${m}-01`;
-    document.getElementById("historyToDate").value = `${y}-${m}-${String(lastDay).padStart(2, "0")}`;
-    renderHistory();
-  }
-
-  function resetHistoryFilters() {
-    document.getElementById("historyWorkerFilter").value = "";
-    document.getElementById("historyFromDate").value = "";
-    document.getElementById("historyToDate").value = "";
-    renderHistory();
-  }
-
-  function renderHistory() {
-    const workerFilter = document.getElementById("historyWorkerFilter").value;
-    const fromDate = document.getElementById("historyFromDate").value;
-    const toDate = document.getElementById("historyToDate").value;
-    const container = document.getElementById("historyCardsContainer");
-
-    const filtered = (issueHistory || []).filter(h => {
-      if (workerFilter && String(h.workerName || "") !== workerFilter) return false;
-      const iso = extractIsoDateFromRecord(h);
-      if (fromDate && (!iso || iso < fromDate)) return false;
-      if (toDate && (!iso || iso > toDate)) return false;
-      return true;
-    });
-
-    const totalQty = filtered.reduce((sum, item) => sum + Number(item.qty || 0), 0);
-    document.getElementById("historySummary").innerHTML =
-      `<span>Ko'rsatilgan olishlar: <strong>${filtered.length} ta</strong></span>` +
-      `<span>Jami berilgan: <strong>${totalQty} dona</strong></span>`;
-
-    if (!filtered.length) {
-      container.innerHTML = `<div class="item-meta" style="padding:14px;">Tanlangan filtr bo'yicha yozuv topilmadi.</div>`;
-      return;
-    }
-
-    container.innerHTML = filtered.map((h, index) => `
-      <div class="history-frame">
-        <div class="hf-top">
-          <span class="hf-worker">#${filtered.length - index} • ${escapeHtml(h.workerName || "Noma'lum")}</span>
-          <span class="hf-time mono">🕒 ${escapeHtml(h.time || "-")}</span>
-        </div>
-        <div class="hf-prod">[${escapeHtml(h.brand || "")}] ${escapeHtml(h.productName || "")} — <span class="hf-qty">${Number(h.qty || 0)} dona</span></div>
-        <div class="hf-meta">
-          <span>Artikul: <span class="mono">${escapeHtml(h.artikul || "-")}</span></span>
-          <span>Shtrix-kod: <span class="mono">${escapeHtml(h.barcode || "-")}</span></span>
-          <span>Izoh: ${escapeHtml(h.note || "-")}</span>
-        </div>
-        <div class="hf-copy-row">
-          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(h.productName || "")}', this, '📋 Nomini nusxa')">📋 Nomini nusxa</button>
-          <button type="button" class="btn btn-sm btn-copy" onclick="copySingleValue('${escapeAttr(h.artikul || "")}', this, '📋 Artikulni nusxa')">📋 Artikulni nusxa</button>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function renderCatalogList() {
-    const q = document.getElementById("catalogSearchInput").value;
-    const list = filterProductsByQuery(q);
-    const box = document.getElementById("catalogList");
-
-    if (!list.length) {
-      box.innerHTML = `<div class="item-meta">Tovar topilmadi.</div>`;
-      return;
-    }
-
-    box.innerHTML = list.map(p => {
-      const qty = Number(p.ostatka || 0);
-      return `
-        <div class="item-box">
-          <div>
-            <div class="item-title">[${escapeHtml(p.brend || "")}] ${escapeHtml(p.nomi || "")}</div>
-            <div class="item-meta">
-              Artikul: <span class="mono">${escapeHtml(p.artikul || "-")}</span> •
-              Shtrix-kod: <span class="mono">${escapeHtml(p.shtrix || "biriktirilmagan")}</span> •
-              Qoldiq: <span class="stock-tag ${qty <= 0 ? "zero" : ""}">${qty} dona</span>
+            <!-- Bonuslar jadvali -->
+            <div class="overflow-x-auto rounded-xl border border-slate-700">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800 text-slate-200 text-sm uppercase">
+                            <th class="p-3.5 border-b border-slate-700">Sana</th>
+                            <th class="p-3.5 border-b border-slate-700">Xodim / ROP</th>
+                            <th class="p-3.5 border-b border-slate-700">Turi</th>
+                            <th class="p-3.5 border-b border-slate-700">Summa</th>
+                            <th class="p-3.5 border-b border-slate-700">Izoh</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bonus-table-body" class="divide-y divide-slate-800 text-sm text-slate-200">
+                        <!-- JS orqali to'ldiriladi -->
+                    </tbody>
+                </table>
             </div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-amber" onclick="openBarcodeModalByKey('${escapeAttr(p._key)}')">Shtrix-kod qo'shish</button>
-          </div>
         </div>
-      `;
-    }).join("");
-  }
+    </section>
 
-  function onCatalogSearchKey(e) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const list = filterProductsByQuery(document.getElementById("catalogSearchInput").value);
-      if (list.length === 1) {
-        openBarcodeModalByKey(list[0]._key);
-      }
-    }
-  }
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#131c31] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-white">Tizimga kirish</h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-300 mb-1">Login (Ism)</label>
+                    <input type="text" id="login-username" placeholder="Masalan: ADMIN, ROP_KIA, UMIRBEK..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-300 mb-1">Parol</label>
+                    <input type="password" id="login-password" placeholder="Parolni kiriting" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none focus:border-sky-500">
+                </div>
+                <p id="login-error" class="hidden text-rose-400 text-sm font-medium">Login yoki parol noto'g'ri!</p>
+                <button onclick="submitLogin()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl transition">
+                    Kirish
+                </button>
+            </div>
+        </div>
+    </div>
 
-  function openBarcodeModalByKey(key) {
-    if (currentRole !== "admin") return;
-    const item = products.find(p => p._key === key);
-    if (!item) return;
-    barcodeTargetProduct = item;
-    document.getElementById("barcodeModalInfo").innerHTML =
-      `<strong>${escapeHtml(item.nomi || "")}</strong><br>` +
-      `Artikul: <span class="mono">${escapeHtml(item.artikul || "-")}</span>`;
-    const inp = document.getElementById("assignBarcodeInput");
-    inp.value = item.shtrix || "";
-    document.getElementById("barcodeModal").classList.add("open");
-    setTimeout(() => { inp.focus(); inp.select(); }, 50);
-  }
+    <!-- ROP BONUS KIRIM/CHIQIM MODAL -->
+    <div id="bonus-tx-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-[#131c31] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="bonus-tx-title" class="text-xl font-bold text-white">Bonus Kirim</h3>
+                <button onclick="closeBonusTxModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-300 mb-1">Summa (so'm)</label>
+                    <input type="number" id="bonus-tx-amount" placeholder="Masalan: 500000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-300 mb-1">Izoh (sababi)</label>
+                    <input type="text" id="bonus-tx-note" placeholder="Qaysi mijoz yoki buyurtma uchun..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none focus:border-sky-500">
+                </div>
+                <button onclick="saveBonusTransaction()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition">
+                    Saqlash
+                </button>
+            </div>
+        </div>
+    </div>
 
-  function closeBarcodeModal() {
-    document.getElementById("barcodeModal").classList.remove("open");
-    barcodeTargetProduct = null;
-  }
+    <!-- XABARNOMA (TOAST) -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 bg-emerald-600 text-white font-semibold px-5 py-3 rounded-xl shadow-2xl z-50 transition"></div>
 
-  async function saveBarcodeToProduct() {
-    if (currentRole !== "admin" || !barcodeTargetProduct) return;
-    const code = document.getElementById("assignBarcodeInput").value.trim();
-    if (!code) { alert("Shtrix-kodni kiriting yoki skanerlang."); return; }
+    <script>
+        // ==========================================
+        // 1. FOYDALANUVCHILAR VA ROLLAR SOZLAMALARI
+        // ==========================================
+        // Rollari: 
+        // 'admin'  -> Hamma narsa ochiq (tovarlar, savat, ostatka, barcha bonuslar)
+        // 'rop'    -> Tovarlarga tegish/savat/ostatka YO'Q. Faqat O'ZINING bonuslarini ko'radi va kirim/chiqim qiladi.
+        // 'worker' -> Tovarlarga tegish/savat/ostatka YO'Q. Faqat O'ZINING bonuslarini ko'radi.
+        const USERS = {
+            "ADMIN": { pass: "1234", role: "admin", name: "Administrator" },
+            "ROP1":  { pass: "1111", role: "rop",   name: "ROP-1 (KIA/HAVAL)" },
+            "ROP2":  { pass: "2222", role: "rop",   name: "ROP-2 (CHANGAN/CHERY)" },
+            "UMIRBEK": { pass: "1001", role: "worker", name: "UMIRBEK" },
+            "FERUZ":   { pass: "1002", role: "worker", name: "FERUZ" },
+            "HAYITBOY":{ pass: "1003", role: "worker", name: "HAYITBOY" },
+            "JAVLON":  { pass: "1004", role: "worker", name: "JAVLON" },
+            "SHERALI": { pass: "1005", role: "worker", name: "SHERALI" },
+            "SUXROB":  { pass: "1006", role: "worker", name: "SUXROB" },
+            "JAMSHID": { pass: "1007", role: "worker", name: "JAMSHID" },
+            "XASANBOY":{ pass: "1008", role: "worker", name: "XASANBOY" },
+            "AKBAR":   { pass: "1009", role: "worker", name: "AKBAR" },
+            "ELYOR":   { pass: "1010", role: "worker", name: "ELYOR" },
+            "SAID":    { pass: "1011", role: "worker", name: "SAID" },
+            "SHOXRUX": { pass: "1012", role: "worker", name: "SHOXRUX" },
+            "YUNUS":   { pass: "1013", role: "worker", name: "YUNUS" },
+            "ELDOR":   { pass: "1014", role: "worker", name: "ELDOR" }
+        };
 
-    const btn = document.getElementById("saveBarcodeBtn");
-    btn.disabled = true;
-    btn.textContent = "Saqlanmoqda...";
+        // Google Apps Script Web App URL (O'zingiznikini qo'ying)
+        const SCRIPT_URL = "SIZNING_GOOGLE_APPS_SCRIPT_URL_MANZILINGIZ";
 
-    try {
-      const json = await postToSheets({
-        action: "updateBarcode",
-        row: barcodeTargetProduct.row,
-        id: barcodeTargetProduct.id,
-        shtrix: code
-      });
-      if (!json.ok) throw new Error(json.error || "Shtrix-kod saqlanmadi");
-      closeBarcodeModal();
-      await loadAllFromSheets(false);
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Sheets'ga saqlash";
-    }
-  }
+        let currentUser = JSON.parse(localStorage.getItem('ombor_user')) || null;
+        let currentBrand = 'ALL';
+        let cart = [];
+        let currentBonusTxType = 'KIRIM';
 
-  async function addNewProduct() {
-    if (currentRole !== "admin") return;
-    const brend = document.getElementById("newBrand").value.trim();
-    const qty = Number(document.getElementById("newQty").value);
-    const nomi = document.getElementById("newName").value.trim();
-    const artikul = document.getElementById("newArtikul").value.trim();
-    const shtrix = document.getElementById("newBarcode").value.trim();
+        // Namuna mahsulotlar (Google Sheets ulanmagan holatda ham ishlashi uchun)
+        let products = [
+            { id: 1, brand: "KIA", name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-", barcode: "-", stock: 9 },
+            { id: 2, brand: "KIA", name: "CVTF SP-CVT1 1L", artikul: "04500-00A61", barcode: "-", stock: 53 },
+            { id: 3, brand: "KIA", name: "LSD GEAR OIL SYN PLUS GL-5 1L", artikul: "02100-00121", barcode: "-", stock: 12 },
+            { id: 4, brand: "KIA", name: "ATF SP-IV RR 8(SPEED) 1L", artikul: "04500-00117", barcode: "-", stock: 23 },
+            { id: 5, brand: "KIA", name: "FILTER ASSY-ENGINE OIL", artikul: "26300 35505", barcode: "-", stock: 54 },
+            { id: 6, brand: "KIA", name: "SERVIVE KIT OIL FILTER", artikul: "26350 2J001", barcode: "-", stock: 128 },
+            { id: 7, brand: "KIA", name: "SERVIVE KIT OIL FILTER", artikul: "26350 2S001", barcode: "-", stock: 212 },
+            { id: 8, brand: "KIA", name: "CARTRIDGE-FUEL", artikul: "0K60C 23570", barcode: "-", stock: 10 }
+        ];
 
-    if (!nomi) { alert("Tovar nomini kiriting."); return; }
-    if (!qty || qty <= 0) { alert("Miqdorni 1 yoki undan katta kiriting."); return; }
+        // Bonuslar ro'yxati (Har bir ROP va Xodimning o'ziga tegishli ma'lumotlar)
+        let bonusRecords = JSON.parse(localStorage.getItem('ombor_bonuses')) || [
+            { date: "2026-12-08 14:20", owner: "ROP1", type: "KIRIM", amount: 1200000, note: "KIA zapchastlar sotuvi bonusi" },
+            { date: "2026-12-09 10:15", owner: "ROP1", type: "CHIQIM", amount: 300000, note: "Avans olindi" },
+            { date: "2026-12-08 17:00", owner: "ROP2", type: "KIRIM", amount: 950000, note: "Chery va Changan sotuvi bonusi" },
+            { date: "2026-12-09 11:00", owner: "UMIRBEK", type: "KIRIM", amount: 450000, note: "Oylik ombor bonusi" }
+        ];
 
-    const btn = document.getElementById("btnAddNewProd");
-    btn.disabled = true;
-    btn.textContent = "Sheets'ga qo'shilmoqda...";
+        // ==========================================
+        // 2. RUXSATLARNI BOSHQARISH (ACCESS CONTROL)
+        // ==========================================
+        function applyPermissions() {
+            const btnExport = document.getElementById('btn-export-excel');
+            const btnHistory = document.getElementById('btn-history');
+            const btnCart = document.getElementById('btn-cart');
+            const btnBonusTab = document.getElementById('btn-bonus-tab');
+            const btnLogin = document.getElementById('btn-login');
+            const btnLogout = document.getElementById('btn-logout');
+            const roleBadge = document.getElementById('user-role-badge');
+            const ropBonusActions = document.getElementById('rop-bonus-actions');
 
-    try {
-      const json = await postToSheets({ action: "addProduct", brend, nomi, artikul, shtrix, miqdor: qty });
-      if (!json.ok) throw new Error(json.error || "Tovar qo'shilmadi");
-      document.getElementById("newName").value = "";
-      document.getElementById("newArtikul").value = "";
-      document.getElementById("newBarcode").value = "";
-      document.getElementById("newQty").value = 1;
-      await loadAllFromSheets(false);
-      alert("Yangi tovar Google Sheets bazasiga qo'shildi.");
-    } catch (err) {
-      alert("Xatolik: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "+ Sheets bazaga qo'shish";
-    }
-  }
+            // Barcha maxsus tugmalarni avval yashiramiz
+            btnExport.classList.add('hidden');
+            btnHistory.classList.add('hidden');
+            btnCart.classList.add('hidden');
+            btnBonusTab.classList.add('hidden');
+            ropBonusActions.classList.add('hidden');
 
-  function escapeHtml(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+            if (!currentUser) {
+                // ODDIY KO'RUVCHI (Login qilmagan)
+                roleBadge.textContent = "Oddiy ko'ruvchi (Faqat ko'rish)";
+                btnLogin.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                switchTab('catalog');
+            } else {
+                btnLogin.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
 
-  function escapeAttr(str) {
-    return escapeHtml(str).replace(/'/g, "&#39;");
-  }
+                if (currentUser.role === 'admin') {
+                    // ADMIN: Hamma narsaga ruxsat bor
+                    roleBadge.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1"></i> ${currentUser.name}`;
+                    btnExport.classList.remove('hidden');
+                    btnHistory.classList.remove('hidden');
+                    btnCart.classList.remove('hidden');
+                    btnBonusTab.classList.remove('hidden');
+                    btnBonusTab.innerHTML = `<i class="fa-solid fa-gift"></i> Barcha Bonuslar`;
+                    ropBonusActions.classList.remove('hidden');
+                } 
+                else if (currentUser.role === 'rop') {
+                    // ROP: Tovarlarga tegish/savat/ostatka YO'Q. Faqat O'Z bonuslari va kirim/chiqim.
+                    roleBadge.innerHTML = `<i class="fa-solid fa-user-tie text-purple-400 mr-1"></i> ${currentUser.name} (ROP)`;
+                    btnBonusTab.classList.remove('hidden');
+                    btnBonusTab.innerHTML = `<i class="fa-solid fa-gift"></i> Mening Bonuslarim`;
+                    ropBonusActions.classList.remove('hidden'); // Kirim-chiqim tugmalari ochiq
+                    switchTab('bonus'); // Kirishi bilan darhol o'z bonuslari oynasini ochadi
+                } 
+                else if (currentUser.role === 'worker') {
+                    // ODDIY ISHCHI: Tovarlarga tegish/savat/ostatka YO'Q. Faqat O'Z bonuslarini ko'radi.
+                    roleBadge.innerHTML = `<i class="fa-solid fa-user text-sky-400 mr-1"></i> ${currentUser.name} (Xodim)`;
+                    btnBonusTab.classList.remove('hidden');
+                    btnBonusTab.innerHTML = `<i class="fa-solid fa-gift"></i> Mening Bonuslarim`;
+                    switchTab('bonus'); // Kirishi bilan darhol o'z bonuslari oynasini ochadi
+                }
+            }
+            renderProducts();
+        }
 
-  applyRolePermissions();
-  loadAllFromSheets(false);
+        // ==========================================
+        // 3. MAHSULOTLARNI CHIZISH (KATTA YOZUVLAR BILAN)
+        // ==========================================
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            grid.innerHTML = '';
 
-  setInterval(() => {
-    if (!document.hidden && !hasOpenModal()) {
-      loadAllFromSheets(true);
-    }
-  }, AUTO_SYNC_MS);
-</script>
+            // Savatga qo'shish va Tovar tahrirlash FAQAT ADMIN uchun ruxsat etilgan!
+            const isAdmin = currentUser && currentUser.role === 'admin';
+
+            const filtered = products.filter(p => {
+                const matchBrand = currentBrand === 'ALL' || p.brand === currentBrand;
+                const matchSearch = p.name.toLowerCase().includes(query) || 
+                                    p.artikul.toLowerCase().includes(query) || 
+                                    p.barcode.toLowerCase().includes(query);
+                return matchBrand && matchSearch;
+            });
+
+            filtered.forEach(item => {
+                let stockClass = item.stock > 10 ? 'stock-ok' : (item.stock > 0 ? 'stock-low' : 'stock-zero');
+
+                const card = document.createElement('div');
+                card.className = 'card-box p-5 flex flex-col justify-between shadow-md';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Yuqori qator: Brend va KATTA OSTATKA NISHONI -->
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="bg-blue-950 text-blue-300 border border-blue-700 font-extrabold px-3 py-1 rounded-lg text-sm">
+                                ${item.brand}
+                            </span>
+
+                            ${isAdmin ? `
+                                <button onclick="editProduct(${item.id})" title="Tovarni tahrirlash" class="text-slate-400 hover:text-white text-lg transition">
+                                    <i class="fa-solid fa-gear"></i>
+                                </button>
+                            ` : ''}
+
+                            <!-- QIZIL BILAN BELGILANGAN QISM: KATTA VA ANIQ KO'RINADIGAN OSTATKA -->
+                            <span class="stock-badge-large ${stockClass}">
+                                ${item.stock} dona bor
+                            </span>
+                        </div>
+
+                        <!-- Mahsulot nomi -->
+                        <h3 class="text-white font-bold text-base mb-3 leading-snug">
+                            ${item.name}
+                        </h3>
+
+                        <!-- QIZIL BILAN BELGILANGAN QISM: KATTA ARTIKUL VA SHTRIX-KOD -->
+                        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 mb-4 space-y-1">
+                            <div class="flex justify-between items-center meta-row-large border-b border-slate-800/80 pb-1.5">
+                                <span class="meta-label-large">Artikul:</span>
+                                <span class="meta-value-large">${item.artikul}</span>
+                            </div>
+                            <div class="flex justify-between items-center meta-row-large pt-0.5">
+                                <span class="meta-label-large">Shtrix-kod:</span>
+                                <span class="meta-value-large">${item.barcode}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <!-- Nusxalash tugmalari (Hamma uchun qulay) -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-3">
+                            <button onclick="copyText('${item.name.replace(/'/g, "\\'")}', 'Nomi')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-lg text-sm flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy text-sky-400"></i> Nomi
+                            </button>
+                            <button onclick="copyText('${item.artikul.replace(/'/g, "\\'")}', 'Artikul')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold py-2 px-3 rounded-lg text-sm flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy text-amber-400"></i> Artikul
+                            </button>
+                        </div>
+
+                        <!-- SAVATGA QO'SHISH TUGMASI: FAQAT ADMIN UCHUN OCHIQ! -->
+                        ${isAdmin ? `
+                            <button onclick="addToCart(${item.id})" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow transition">
+                                <i class="fa-solid fa-cart-plus"></i> Savatga qo'shish
+                            </button>
+                        ` : `
+                            <div class="w-full bg-slate-800/60 border border-slate-700/70 text-slate-400 text-center py-2 px-3 rounded-xl text-xs font-medium select-none">
+                                <i class="fa-solid fa-lock mr-1 text-slate-500"></i> Faqat ko'rish rejimi
+                            </div>
+                        `}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 4. BONUSLARNI CHIZISH (ROP VA XODIM UCHUN)
+        // ==========================================
+        function renderBonusSection() {
+            if (!currentUser) return;
+
+            const tbody = document.getElementById('bonus-table-body');
+            tbody.innerHTML = '';
+
+            // Agar ADMIN bo'lsa hammanikini ko'radi.
+            // Agar ROP yoki ODDIY ISHCHI bo'lsa, FAQAT O'ZIGA TEGISHLI bonuslarni ko'radi!
+            const visibleRecords = currentUser.role === 'admin' 
+                ? bonusRecords 
+                : bonusRecords.filter(r => r.owner === currentUser.username);
+
+            let totalIn = 0;
+            let totalOut = 0;
+
+            visibleRecords.forEach(rec => {
+                if (rec.type === 'KIRIM') totalIn += Number(rec.amount);
+                if (rec.type === 'CHIQIM') totalOut += Number(rec.amount);
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/50 transition';
+                tr.innerHTML = `
+                    <td class="p-3.5 text-slate-300">${rec.date}</td>
+                    <td class="p-3.5 font-bold text-white">${rec.owner}</td>
+                    <td class="p-3.5">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${rec.type === 'KIRIM' ? 'bg-emerald-950 text-emerald-400 border border-emerald-700' : 'bg-rose-950 text-rose-400 border border-rose-700'}">
+                            ${rec.type}
+                        </span>
+                    </td>
+                    <td class="p-3.5 font-extrabold ${rec.type === 'KIRIM' ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${rec.type === 'KIRIM' ? '+' : '-'}${Number(rec.amount).toLocaleString()} so'm
+                    </td>
+                    <td class="p-3.5 text-slate-300">${rec.note}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('bonus-total-in').textContent = totalIn.toLocaleString() + " so'm";
+            document.getElementById('bonus-total-out').textContent = totalOut.toLocaleString() + " so'm";
+            document.getElementById('bonus-balance').textContent = (totalIn - totalOut).toLocaleString() + " so'm";
+        }
+
+        // ==========================================
+        // 5. BO'LIMLAR ORASIDA O'TISH VA LOGIN
+        // ==========================================
+        function switchTab(tab) {
+            const catalogSec = document.getElementById('section-catalog');
+            const bonusSec = document.getElementById('section-bonus');
+
+            if (tab === 'bonus') {
+                if (!currentUser) {
+                    showToast("Bonuslarni ko'rish uchun tizimga kiring!", true);
+                    return;
+                }
+                catalogSec.classList.add('hidden');
+                bonusSec.classList.remove('hidden');
+                renderBonusSection();
+            } else {
+                bonusSec.classList.add('hidden');
+                catalogSec.classList.remove('hidden');
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function submitLogin() {
+            const uname = document.getElementById('login-username').value.trim().toUpperCase();
+            const pass = document.getElementById('login-password').value.trim();
+
+            if (USERS[uname] && USERS[uname].pass === pass) {
+                currentUser = { username: uname, role: USERS[uname].role, name: USERS[uname].name };
+                localStorage.setItem('ombor_user', JSON.stringify(currentUser));
+                closeLoginModal();
+                applyPermissions();
+                showToast(`Xush kelibsiz, ${currentUser.name}!`);
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('ombor_user');
+            applyPermissions();
+            showToast("Tizimdan chiqildi");
+        }
+
+        // ==========================================
+        // 6. ROP BONUS KIRIM / CHIQIM FUNKSIYALARI
+        // ==========================================
+        function openBonusTransactionModal(type) {
+            if (!currentUser || (currentUser.role !== 'rop' && currentUser.role !== 'admin')) {
+                showToast("Sizda bonus kiritish huquqi yo'q!", true);
+                return;
+            }
+            currentBonusTxType = type;
+            document.getElementById('bonus-tx-title').textContent = type === 'KIRIM' ? 'Bonus Kirim Qilish' : 'Bonus Chiqim Qilish';
+            document.getElementById('bonus-tx-amount').value = '';
+            document.getElementById('bonus-tx-note').value = '';
+            document.getElementById('bonus-tx-modal').classList.remove('hidden');
+        }
+
+        function closeBonusTxModal() {
+            document.getElementById('bonus-tx-modal').classList.add('hidden');
+        }
+
+        function saveBonusTransaction() {
+            const amount = Number(document.getElementById('bonus-tx-amount').value);
+            const note = document.getElementById('bonus-tx-note').value.trim() || "Izohsiz";
+
+            if (!amount || amount <= 0) {
+                showToast("To'g'ri summa kiriting!", true);
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.getFullYear() + "-" + 
+                            String(now.getMonth()+1).padStart(2,'0') + "-" + 
+                            String(now.getDate()).padStart(2,'0') + " " + 
+                            String(now.getHours()).padStart(2,'0') + ":" + 
+                            String(now.getMinutes()).padStart(2,'0');
+
+            // Har doim joriy ROPning o'z nomiga yoziladi!
+            const newRecord = {
+                date: dateStr,
+                owner: currentUser.username,
+                type: currentBonusTxType,
+                amount: amount,
+                note: note
+            };
+
+            bonusRecords.unshift(newRecord);
+            localStorage.setItem('ombor_bonuses', JSON.stringify(bonusRecords));
+            
+            closeBonusTxModal();
+            renderBonusSection();
+            showToast(`Bonus ${currentBonusTxType.toLowerCase()} saqlandi!`);
+        }
+
+        // ==========================================
+        // 7. YORDAMCHI FUNKSIYALAR (EXCEL, NUSXA OLISH)
+        // ==========================================
+        function filterBrand(brand) {
+            currentBrand = brand;
+            document.querySelectorAll('.brand-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-500', 'text-slate-950', 'font-bold');
+                btn.classList.add('bg-slate-800', 'text-slate-200');
+            });
+            event.target.classList.remove('bg-slate-800', 'text-slate-200');
+            event.target.classList.add('bg-sky-500', 'text-slate-950', 'font-bold');
+            renderProducts();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            renderProducts();
+        }
+
+        function copyText(text, label) {
+            navigator.clipboard.writeText(text);
+            showToast(`${label} nusxalandi: ${text}`);
+        }
+
+        function addToCart(id) {
+            // Qat'iy himoya: Faqat Admin savatga qo'sha oladi
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast("Ruxsat yo'q!", true);
+                return;
+            }
+            const item = products.find(p => p.id === id);
+            if (item) {
+                cart.push(item);
+                document.getElementById('cart-count').textContent = cart.length;
+                showToast(`Savatga qo'shildi: ${item.name}`);
+            }
+        }
+
+        function exportToExcel() {
+            // Qat'iy himoya: Faqat Admin ostatkani yuklab oladi
+            if (!currentUser || currentUser.role !== 'admin') {
+                showToast("Ostatkani yuklash faqat Admin uchun!", true);
+                return;
+            }
+            const ws = XLSX.utils.json_to_sheet(products);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Ostatka");
+            XLSX.writeFile(wb, "Ombor_Ostatka.xlsx");
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `fixed bottom-5 right-5 font-semibold px-5 py-3 rounded-xl shadow-2xl z-50 transition ${isError ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        // Sahifa yuklanganda ishga tushirish
+        applyPermissions();
+    </script>
 </body>
 </html>
