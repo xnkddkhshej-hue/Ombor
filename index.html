@@ -3,14 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AvtoZapchast Ombor & ROP Tizimi</title>
+    <title>ZERO THE — AvtoZapchast Ombor</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background-color: #0b1120; color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .card-box { background-color: #131c31; border: 2px solid #1e293b; border-radius: 14px; transition: all 0.2s ease; }
-        .card-box:hover { border-color: #38bdf8; }
+        :root {
+            --bg-main: #09090b;
+            --bg-card: #141417;
+            --border-subtle: #27272a;
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent: #e4e4e7;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Yozuvlar orqasida tabiiy Zero The fon belgisi */
+        .zero-the-watermark {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.045;
+            user-select: none;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sayt ochilganda Zero The + Samuray ko'rinishi */
+        #splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: radial-gradient(circle at center, #18181b 0%, #050506 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #splash-overlay.hidden-splash {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .store-card {
+            background: linear-gradient(180deg, #16161a 0%, #101013 100%);
+            border: 1px solid #2e2e36;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .store-card:hover {
+            transform: translateY(-3px);
+            border-color: #71717a;
+        }
+
+        /* Yerdan bo'rtib chiqib turadigan va bosilganda rangi o'zgaradigan tugmalar */
+        .btn-raised {
+            background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+            color: #ffffff;
+            border: 1px solid #52525b;
+            border-radius: 12px;
+            box-shadow: 0 5px 0 #09090b, 0 8px 16px rgba(0, 0, 0, 0.55);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .btn-raised:hover {
+            background: linear-gradient(180deg, #323238 0%, #1f1f24 100%);
+            border-color: #a1a1aa;
+        }
+
+        .btn-raised:active,
+        .btn-raised.is-pressed {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #09090b, 0 2px 6px rgba(0, 0, 0, 0.6);
+            background: #ffffff;
+            color: #09090b;
+            border-color: #ffffff;
+        }
+
+        .btn-light-raised {
+            background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%);
+            color: #09090b;
+            border: 1px solid #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 0 #52525b, 0 8px 16px rgba(0, 0, 0, 0.5);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .btn-light-raised:hover {
+            background: linear-gradient(180deg, #f4f4f5 0%, #a1a1aa 100%);
+        }
+
+        .btn-light-raised:active,
+        .btn-light-raised.is-pressed {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #3f3f46;
+            background: #27272a;
+            color: #ffffff;
+        }
 
         .stock-badge-large {
             font-size: 16px !important;
@@ -19,63 +129,102 @@
             border-radius: 9999px;
             letter-spacing: 0.3px;
         }
-        .stock-ok { background-color: #064e3b; color: #34d399; border: 1.5px solid #10b981; }
-        .stock-low { background-color: #78350f; color: #fbbf24; border: 1.5px solid #f59e0b; }
-        .stock-zero { background-color: #7f1d1d; color: #fca5a5; border: 1.5px solid #ef4444; }
+        .stock-ok { background-color: #18181b; color: #ffffff; border: 1.5px solid #a1a1aa; }
+        .stock-low { background-color: #27272a; color: #e4e4e7; border: 1.5px dashed #d4d4d8; }
+        .stock-zero { background-color: #09090b; color: #a1a1aa; border: 1.5px solid #52525b; }
 
         .meta-row-large { font-size: 15.5px !important; line-height: 1.5; padding: 4px 0; }
-        .meta-label-large { color: #cbd5e1 !important; font-weight: 600; }
+        .meta-label-large { color: #a1a1aa !important; font-weight: 600; }
         .meta-value-large { color: #ffffff !important; font-weight: 700 !important; font-family: 'Consolas', 'Courier New', monospace; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
+    <!-- ORQA FONDA ZERO THE LOGOTIPI -->
+    <div class="zero-the-watermark" aria-hidden="true">
+        <svg width="780" height="420" viewBox="0 0 780 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Samuray dubulg'asi silueti -->
+            <path d="M390 42C270 42 182 108 150 205L102 252L134 276L176 238C214 166 292 122 390 122C488 122 566 166 604 238L646 276L678 252L630 205C598 108 510 42 390 42Z" stroke="white" stroke-width="5"/>
+            <path d="M390 56V122M368 88L390 64L412 88" stroke="white" stroke-width="4"/>
+            <path d="M225 225C275 182 505 182 555 225L512 288H268L225 225Z" stroke="white" stroke-width="4"/>
+            <text x="390" y="352" text-anchor="middle" fill="white" font-size="64" font-weight="900" letter-spacing="14">ZERO THE</text>
+        </svg>
+    </div>
+
+    <!-- SAYT OCHILGANDA CHIQADIGAN ZERO THE + SAMURAY EKRANI -->
+    <div id="splash-overlay" onclick="dismissSplash()">
+        <div class="max-w-lg w-full bg-[#111114] border border-zinc-700 rounded-2xl p-8 text-center shadow-2xl">
+            <div class="flex justify-center mb-4">
+                <svg width="150" height="110" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M110 14C62 14 26 42 12 84L0 104L16 116L36 96C52 64 78 46 110 46C142 46 168 64 184 96L204 116L220 104L208 84C194 42 158 14 110 14Z" fill="#ffffff"/>
+                    <path d="M110 20L102 44H118L110 20Z" fill="#09090b"/>
+                    <path d="M54 92C78 72 142 72 166 92L146 128H74L54 92Z" stroke="#ffffff" stroke-width="4"/>
+                    <path d="M84 102H136M92 114H128" stroke="#ffffff" stroke-width="3.5"/>
+                </svg>
+            </div>
+            <div class="text-xs uppercase tracking-[0.35em] text-zinc-400 font-bold mb-1">SAMURAY OQ-QORA TIZIMI</div>
+            <h1 class="text-4xl font-black tracking-[0.22em] text-white mb-3">ZERO THE</h1>
+            <p class="text-zinc-400 text-sm mb-6">4 Avtosalon Ombori • Ostatka, Berilganlar & Bonuslar</p>
+            <button onclick="dismissSplash()" class="btn-light-raised font-extrabold px-8 py-3 text-sm tracking-wider uppercase">
+                Tizimga o‘tish
+            </button>
+        </div>
+    </div>
+
     <!-- YUQORI PANEL -->
-    <header class="bg-[#0f172a] border-b border-slate-800 sticky top-0 z-40 px-4 py-3 shadow-lg">
+    <header class="content-layer bg-[#0d0d10]/95 border-b border-zinc-800 sticky top-0 z-40 px-4 py-3">
         <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
-                <div onclick="switchView('catalog')" class="flex items-center gap-2 text-xl font-extrabold text-sky-400 cursor-pointer mr-2">
-                    <i class="fa-solid fa-warehouse"></i>
-                    <span>Ombor & ROP</span>
+                <!-- Doimiy Zero The logotipi -->
+                <div onclick="switchView('catalog')" class="btn-raised flex items-center gap-2.5 px-3.5 py-2 mr-1">
+                    <svg width="24" height="24" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M110 14C62 14 26 42 12 84L0 104L16 116L36 96C52 64 78 46 110 46C142 46 168 64 184 96L204 116L220 104L208 84C194 42 158 14 110 14Z" fill="currentColor"/>
+                        <path d="M54 92C78 72 142 72 166 92L146 128H74L54 92Z" stroke="currentColor" stroke-width="6"/>
+                    </svg>
+                    <span class="font-black tracking-[0.14em] text-sm">ZERO THE</span>
                 </div>
 
-                <!-- ROP VA ADMIN: Sotuvchiga berish / Kirim-Chiqim -->
-                <button id="btn-ops-tab" onclick="switchView('ops')" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-lg text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-people-carry-box"></i> Kirim / Chiqim / Berish
+                <button id="nav-catalog" onclick="switchView('catalog')" class="btn-raised is-pressed font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-boxes-stacked mr-1"></i> Katalog
                 </button>
 
-                <!-- ROP VA ADMIN: Sotuvchilar ro'yxati -->
-                <button id="btn-sellers-tab" onclick="switchView('sellers')" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-2 rounded-lg text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-users"></i> Sotuvchilar
+                <button id="btn-ops-tab" onclick="switchView('ops')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-people-carry-box mr-1"></i> Kirim / Chiqim / Berish
                 </button>
 
-                <!-- ROP VA ADMIN: Bonuslar -->
-                <button id="btn-bonus-tab" onclick="switchView('bonus')" class="hidden bg-purple-600 hover:bg-purple-500 text-white font-bold px-3.5 py-2 rounded-lg text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-gift"></i> Bonuslar
+                <button id="btn-sellers-tab" onclick="switchView('sellers')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-users mr-1"></i> Sotuvchilar
                 </button>
 
-                <!-- FAQAT ADMIN: ROP Cheklovlari -->
-                <button id="btn-restrictions-tab" onclick="switchView('restrictions')" class="hidden bg-rose-700 hover:bg-rose-600 text-white font-bold px-3.5 py-2 rounded-lg text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved"></i> ROP Cheklovlar
+                <button id="btn-workers-tab" onclick="switchView('workers')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Ishchilar
                 </button>
 
-                <!-- FAQAT ADMIN: Tarix & Excel -->
-                <button id="btn-history-tab" onclick="switchView('history')" class="hidden bg-amber-600 hover:bg-amber-500 text-white font-bold px-3.5 py-2 rounded-lg text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-clock-rotate-left"></i> Barcha Tarix
+                <button id="btn-bonus-tab" onclick="switchView('bonus')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-coins mr-1"></i> Bonuslar
                 </button>
-                <button id="btn-export-excel" onclick="exportExcel()" class="hidden bg-teal-600 hover:bg-teal-500 text-white font-bold px-3.5 py-2 rounded-lg text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-excel"></i> Excel
+
+                <button id="btn-given-tab" onclick="switchView('given')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-receipt mr-1"></i> Berilganlar (Sana)
+                </button>
+
+                <button id="btn-restrictions-tab" onclick="switchView('restrictions')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> ROP Cheklov
+                </button>
+
+                <button id="btn-export-excel" onclick="exportExcel()" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-file-excel mr-1"></i> Excel
                 </button>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <span id="role-badge" class="bg-slate-800 border border-slate-700 text-slate-200 px-3 py-2 rounded-lg text-sm font-semibold">
-                    Oddiy ishchi (Faqat ostatka)
+                <span id="role-badge" class="bg-zinc-900 border border-zinc-700 text-zinc-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+                    Oddiy ishchi
                 </span>
-                <button id="btn-login" onclick="openLogin()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm">
+                <button id="btn-login" onclick="openLogin()" class="btn-light-raised font-extrabold px-4 py-2 text-sm">
                     <i class="fa-solid fa-right-to-bracket mr-1"></i> Kirish
                 </button>
-                <button id="btn-logout" onclick="logout()" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2 rounded-lg text-sm">
+                <button id="btn-logout" onclick="logout()" class="hidden btn-raised font-bold px-4 py-2 text-sm">
                     <i class="fa-solid fa-right-from-bracket mr-1"></i> Chiqish
                 </button>
             </div>
@@ -83,19 +232,19 @@
     </header>
 
     <!-- 1. KATALOG (OSTATKA) -->
-    <main id="view-catalog" class="max-w-[1600px] w-full mx-auto px-4 py-5 flex-1">
+    <main id="view-catalog" class="content-layer max-w-[1600px] w-full mx-auto px-4 py-5 flex-1">
         <div id="brand-bar" class="flex flex-wrap items-center gap-2 mb-4">
-            <button onclick="setBrand('ALL', this)" class="brand-btn bg-sky-500 text-slate-950 font-bold px-4 py-2 rounded-full text-sm">Barchasi (KIA / HAVAL / CHANGAN / CHERY)</button>
-            <button onclick="setBrand('KIA', this)" class="brand-btn bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-full text-sm">KIA</button>
-            <button onclick="setBrand('HAVAL', this)" class="brand-btn bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-full text-sm">HAVAL</button>
-            <button onclick="setBrand('CHANGAN', this)" class="brand-btn bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-full text-sm">CHANGAN</button>
-            <button onclick="setBrand('CHERY', this)" class="brand-btn bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-full text-sm">CHERY</button>
+            <button onclick="setBrand('ALL', this)" class="brand-btn btn-light-raised is-pressed font-bold px-4 py-2 text-sm">Barchasi (4 ombor)</button>
+            <button onclick="setBrand('KIA', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">KIA</button>
+            <button onclick="setBrand('HAVAL', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">HAVAL</button>
+            <button onclick="setBrand('CHANGAN', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">CHANGAN</button>
+            <button onclick="setBrand('CHERY', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">CHERY</button>
         </div>
 
         <div class="flex flex-wrap gap-3 mb-6">
-            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Nomi, artikul yoki shtrix-kod bo'yicha qidirish..."
-                class="flex-1 min-w-[240px] bg-[#131c31] border border-slate-700 focus:border-sky-500 rounded-xl px-4 py-3 text-white outline-none">
-            <button id="btn-add-product" onclick="addProductModal()" class="hidden bg-sky-600 hover:bg-sky-500 text-white font-bold px-5 py-3 rounded-xl">
+            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Mahsulot nomi, artikul yoki shtrix-kod..."
+                class="flex-1 min-w-[240px] bg-[#141417] border border-zinc-700 focus:border-white rounded-xl px-4 py-3 text-white outline-none">
+            <button id="btn-add-product" onclick="addProductModal()" class="hidden btn-light-raised font-extrabold px-5 py-3 text-sm">
                 <i class="fa-solid fa-plus mr-1"></i> Yangi Tovar
             </button>
         </div>
@@ -103,29 +252,29 @@
         <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
     </main>
 
-    <!-- 2. KIRIM / CHIQIM / SOTUVCHIGA BERISH -->
-    <section id="view-ops" class="hidden max-w-[1100px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <h2 class="text-2xl font-bold text-white mb-1"><i class="fa-solid fa-people-carry-box text-emerald-400 mr-2"></i>Kirim, Chiqim va Sotuvchiga Berish</h2>
-            <p id="ops-brand-info" class="text-slate-400 text-sm mb-5"></p>
+    <!-- 2. KIRIM / CHIQIM / BERISH -->
+    <section id="view-ops" class="content-layer hidden max-w-[1100px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <h2 class="text-2xl font-bold text-white mb-1">Kirim, Chiqim va Berish</h2>
+            <p id="ops-brand-info" class="text-zinc-400 text-sm mb-5"></p>
 
-            <div id="ops-blocked-banner" class="hidden bg-rose-950/90 border-2 border-rose-500 text-rose-200 p-4 rounded-xl mb-5 font-bold">
-                <i class="fa-solid fa-ban mr-2"></i> Siz uchun kirim/chiqim va sotuvchiga berish amaliyoti ADMIN tomonidan vaqtincha cheklangan!
+            <div id="ops-blocked-banner" class="hidden bg-zinc-900 border border-white text-white p-4 rounded-xl mb-5 font-bold">
+                Siz uchun kirim/chiqim va berish amaliyoti ADMIN tomonidan cheklangan.
             </div>
 
             <div id="ops-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Amal turi</label>
-                    <select id="op-type" onchange="toggleRecipientField()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white">
-                        <option value="BERISH">Sotuvchiga berish (Ostatkadan ayiriladi)</option>
-                        <option value="KIRIM">Kirim qilish (Ostatkaga qo'shiladi)</option>
-                        <option value="CHIQIM">Chiqim / Spisanie (Ostatkadan ayiriladi)</option>
+                    <label class="block text-sm text-zinc-300 mb-1">Amal turi</label>
+                    <select id="op-type" onchange="toggleRecipientFields()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                        <option value="BERISH">Berish (Ostatkadan ayiriladi)</option>
+                        <option value="KIRIM">Kirim (Ostatkaga qo‘shiladi)</option>
+                        <option value="CHIQIM">Chiqim (Ostatkadan ayiriladi)</option>
                     </select>
                 </div>
 
                 <div id="op-brand-wrap" class="hidden">
-                    <label class="block text-sm text-slate-300 mb-1">Brend (Faqat Admin uchun)</label>
-                    <select id="op-brand" onchange="populateOpProducts()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                    <label class="block text-sm text-zinc-300 mb-1">Brend (Admin uchun)</label>
+                    <select id="op-brand" onchange="populateOpProducts()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                         <option value="KIA">KIA</option>
                         <option value="HAVAL">HAVAL</option>
                         <option value="CHANGAN">CHANGAN</option>
@@ -134,165 +283,207 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Mahsulot</label>
-                    <select id="op-product" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white"></select>
+                    <label class="block text-sm text-zinc-300 mb-1">Mahsulot</label>
+                    <select id="op-product" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white"></select>
                 </div>
 
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Miqdori (dona)</label>
-                    <input type="number" id="op-qty" min="1" placeholder="Masalan: 2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                    <label class="block text-sm text-zinc-300 mb-1">Miqdori (dona)</label>
+                    <input type="number" id="op-qty" min="1" placeholder="Masalan: 2" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                 </div>
 
-                <div id="op-recipient-wrap">
-                    <label class="block text-sm text-slate-300 mb-1">Sotuvchi (Oldindan kiritilgan ro'yxatdan)</label>
-                    <select id="op-seller" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white"></select>
+                <div id="op-worker-wrap" class="hidden">
+                    <label class="block text-sm text-zinc-300 mb-1">Ishchi (Majburiy emas)</label>
+                    <select id="op-worker" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                        <option value="">— Ishchi tanlanmagan (ixtiyoriy) —</option>
+                    </select>
                 </div>
 
-                <div>
-                    <label class="block text-sm text-slate-300 mb-1">Izoh</label>
-                    <input type="text" id="op-note" placeholder="Mijoz, avto yoki izoh..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                <div id="op-seller-wrap">
+                    <label class="block text-sm text-zinc-300 mb-1">Sotuvchi / Kimga (Majburiy emas)</label>
+                    <select id="op-seller" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                        <option value="">— Tanlanmagan —</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm text-zinc-300 mb-1">Izoh</label>
+                    <input type="text" id="op-note" placeholder="Qo‘shimcha izoh..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                 </div>
 
                 <div class="md:col-span-2 pt-2">
-                    <button onclick="executeOp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl text-base shadow-lg">
-                        <i class="fa-solid fa-check mr-2"></i> Amalni Tasdiqlash
+                    <button onclick="executeOp()" class="btn-light-raised w-full font-extrabold py-3.5 text-base">
+                        Amalni Tasdiqlash
                     </button>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 3. SOTUVCHILAR BOSHQARUVI (ROP VA ADMIN) -->
-    <section id="view-sellers" class="hidden max-w-[1000px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <h2 class="text-2xl font-bold text-white mb-4"><i class="fa-solid fa-users text-indigo-400 mr-2"></i>Sotuvchilar Ro'yxati</h2>
-
+    <!-- 3. SOTUVCHILAR (ROP & ADMIN) -->
+    <section id="view-sellers" class="content-layer hidden max-w-[1000px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <h2 class="text-2xl font-bold text-white mb-4">Sotuvchilar Ro‘yxati</h2>
             <div class="flex flex-wrap gap-3 mb-6">
-                <select id="seller-brand-select" onchange="renderSellers()" class="hidden bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white">
+                <select id="seller-brand-select" onchange="renderSellers()" class="hidden bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white">
                     <option value="KIA">KIA</option>
                     <option value="HAVAL">HAVAL</option>
                     <option value="CHANGAN">CHANGAN</option>
                     <option value="CHERY">CHERY</option>
                 </select>
-                <input type="text" id="new-seller-name" placeholder="Yangi sotuvchi ismini kiriting..." class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none">
-                <button onclick="addSeller()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2.5 rounded-xl">
-                    <i class="fa-solid fa-user-plus mr-1"></i> Qo'shish
-                </button>
+                <input type="text" id="new-seller-name" placeholder="Yangi sotuvchi ismi..." class="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
+                <button onclick="addSeller()" class="btn-light-raised font-bold px-5 py-2.5 text-sm">Qo‘shish</button>
             </div>
-
             <div id="sellers-list" class="space-y-2.5"></div>
         </div>
     </section>
 
-    <!-- 4. BONUSLAR (FAQAT ROP VA ADMIN) -->
-    <section id="view-bonus" class="hidden max-w-[1200px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700 pb-4 mb-5">
+    <!-- 4. ISHCHILAR QO'SHISH (ADMIN) -->
+    <section id="view-workers" class="content-layer hidden max-w-[1000px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <h2 class="text-2xl font-bold text-white mb-4">Ishchilar Ro‘yxati (Admin)</h2>
+            <div class="flex flex-wrap gap-3 mb-6">
+                <input type="text" id="new-worker-name" placeholder="Yangi ishchi ismini kiriting..." class="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
+                <button onclick="addWorker()" class="btn-light-raised font-bold px-5 py-2.5 text-sm">Ishchi Qo‘shish</button>
+            </div>
+            <div id="workers-list" class="space-y-2.5"></div>
+        </div>
+    </section>
+
+    <!-- 5. BONUSLAR (ROP & ADMIN) -->
+    <section id="view-bonus" class="content-layer hidden max-w-[1200px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
                 <div>
-                    <h2 class="text-2xl font-bold text-white"><i class="fa-solid fa-coins text-amber-400 mr-2"></i>Bonuslar Hisobi</h2>
-                    <p id="bonus-subtitle" class="text-slate-400 text-sm mt-1"></p>
+                    <h2 class="text-2xl font-bold text-white">Bonuslar Hisobi</h2>
+                    <p id="bonus-subtitle" class="text-zinc-400 text-sm mt-1"></p>
                 </div>
                 <div class="flex gap-2.5">
-                    <button onclick="openBonusModal('KIRIM')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
-                        <i class="fa-solid fa-plus mr-1"></i> Bonus Kirim
-                    </button>
-                    <button onclick="openBonusModal('CHIQIM')" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm">
-                        <i class="fa-solid fa-minus mr-1"></i> Bonus Chiqim
-                    </button>
+                    <button onclick="openBonusModal('KIRIM')" class="btn-light-raised font-bold px-4 py-2.5 text-sm">+ Bonus Kirim</button>
+                    <button onclick="openBonusModal('CHIQIM')" class="btn-raised font-bold px-4 py-2.5 text-sm">- Bonus Chiqim</button>
                 </div>
             </div>
 
-            <div id="bonus-balance-card" class="bg-slate-900 border border-purple-500/40 rounded-xl p-4 mb-5">
-                <div class="text-slate-400 text-sm">Qoldiq Bonus Balansi</div>
-                <div id="bonus-balance-val" class="text-3xl font-extrabold text-purple-400 mt-1">0 so'm</div>
+            <div id="bonus-balance-card" class="bg-zinc-900 border border-zinc-700 rounded-xl p-4 mb-5">
+                <div class="text-zinc-400 text-sm">Qoldiq Bonus Balansi</div>
+                <div id="bonus-balance-val" class="text-3xl font-extrabold text-white mt-1">0 so‘m</div>
             </div>
-            <div id="bonus-hidden-banner" class="hidden bg-amber-950/80 border border-amber-500 text-amber-200 rounded-xl p-4 mb-5 font-semibold">
-                <i class="fa-solid fa-eye-slash mr-2"></i> Bonus qoldiq balansi ADMIN tomonidan yashirilgan.
+            <div id="bonus-hidden-banner" class="hidden bg-zinc-900 border border-zinc-500 text-zinc-200 rounded-xl p-4 mb-5 font-semibold">
+                Bonus balansi ADMIN tomonidan yashirilgan.
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <div class="overflow-x-auto rounded-xl border border-zinc-800">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-800 text-slate-200 text-sm">
-                            <th class="p-3">Sana</th>
+                        <tr class="bg-zinc-900 text-zinc-200 text-sm">
+                            <th class="p-3">Sana / Soat</th>
                             <th class="p-3">Profil</th>
                             <th class="p-3">Turi</th>
                             <th class="p-3">Summa</th>
                             <th class="p-3">Izoh</th>
-                            <th id="bonus-actions-th" class="hidden p-3">Amal</th>
+                            <th id="bonus-actions-th" class="hidden p-3">Tahrir</th>
                         </tr>
                     </thead>
-                    <tbody id="bonus-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
+                    <tbody id="bonus-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
                 </table>
             </div>
         </div>
     </section>
 
-    <!-- 5. HAR BIR ROP UCHUN ALOHIDA CHEKLOVLAR (FAQAT ADMIN) -->
-    <section id="view-restrictions" class="hidden max-w-[1200px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <h2 class="text-2xl font-bold text-white mb-2"><i class="fa-solid fa-shield-halved text-rose-400 mr-2"></i>Har bir ROP uchun alohida cheklovlar</h2>
-            <p class="text-slate-400 text-sm mb-6">Har bir avtosalon ROPiga mustaqil cheklov qo‘yiladi. Bir ROPga qo‘yilgan to‘siq boshqa ROPga ta’sir qilmaydi.</p>
+    <!-- 6. BERILGANLAR TARIXI (1-DEKABRDAN 10-DEKABRGACHA FILTR, O'CHMAYDI, KASSA VA ADMIN) -->
+    <section id="view-given" class="content-layer hidden max-w-[1400px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Kimga Nima Berilgani (Sana bo‘yicha)</h2>
+                    <p class="text-zinc-400 text-sm">Yil, oy, kun, soat va daqiqasi bilan saqlanadi • Hech qachon o‘chirilmaydi</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-end gap-3 bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl mb-5">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Boshlanish sanasi</label>
+                    <input type="date" id="date-from" value="2026-12-01" onchange="renderGiven()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Tugash sanasi</label>
+                    <input type="date" id="date-to" value="2026-12-10" onchange="renderGiven()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Avtosalon</label>
+                    <select id="given-brand-filter" onchange="renderGiven()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm">
+                        <option value="ALL">4 ta avtosalon</option>
+                        <option value="KIA">KIA</option>
+                        <option value="HAVAL">HAVAL</option>
+                        <option value="CHANGAN">CHANGAN</option>
+                        <option value="CHERY">CHERY</option>
+                    </select>
+                </div>
+                <button onclick="setDec1To10()" class="btn-raised font-bold px-4 py-2 text-xs">1–10 Dekabr</button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-zinc-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-900 text-zinc-200 text-sm">
+                            <th class="p-3">Yil-Oy-Kun Soat:Daqiqa</th>
+                            <th class="p-3">Avtosalon</th>
+                            <th class="p-3">Mahsulot</th>
+                            <th class="p-3">Nechta</th>
+                            <th class="p-3">Ishchi</th>
+                            <th class="p-3">Kimga berildi</th>
+                            <th class="p-3">Izoh</th>
+                            <th id="given-edit-th" class="hidden p-3">Tahrir</th>
+                        </tr>
+                    </thead>
+                    <tbody id="given-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. HAR BIR ROP UCHUN ALOHIDA CHEKLOVLAR (ADMIN) -->
+    <section id="view-restrictions" class="content-layer hidden max-w-[1200px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <h2 class="text-2xl font-bold text-white mb-2">Har bir ROP uchun alohida cheklovlar</h2>
+            <p class="text-zinc-400 text-sm mb-6">Har bir ROP mustaqil boshqariladi — bittasiga qo‘yilgan cheklov boshqasiga o‘tmaydi.</p>
             <div id="restrictions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
         </div>
     </section>
 
-    <!-- 6. BARCHA TARIX VA TAHRIRLASH (FAQAT ADMIN) -->
-    <section id="view-history" class="hidden max-w-[1300px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl p-6 shadow-xl">
-            <h2 class="text-2xl font-bold text-white mb-4"><i class="fa-solid fa-clock-rotate-left text-amber-400 mr-2"></i>Kirim / Chiqim / Berilganlar Tarixi (Admin)</h2>
-            <div class="overflow-x-auto rounded-xl border border-slate-700">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-800 text-slate-200 text-sm">
-                            <th class="p-3">Sana</th>
-                            <th class="p-3">Brend</th>
-                            <th class="p-3">Amal</th>
-                            <th class="p-3">Mahsulot</th>
-                            <th class="p-3">Soni</th>
-                            <th class="p-3">Kimga berildi / Izoh</th>
-                            <th class="p-3">Amallar</th>
-                        </tr>
-                    </thead>
-                    <tbody id="history-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
     <!-- LOGIN MODAL -->
-    <div id="login-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="store-card max-w-md w-full p-6">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold text-white">Tizimga kirish</h3>
-                <button onclick="closeLogin()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+                <h3 class="text-xl font-bold text-white">ZERO THE — Kirish</h3>
+                <button onclick="closeLogin()" class="btn-raised px-3 py-1 text-lg">&times;</button>
             </div>
             <div class="space-y-4">
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Login</label>
-                    <input type="text" id="login-user" placeholder="admin, kiarop, havalrop, changanrop, cheryrop" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none">
+                    <label class="block text-sm text-zinc-300 mb-1">Login</label>
+                    <input type="text" id="login-user" placeholder="admin, kassa, kiarop, havalrop, changanrop, cheryrop" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
                 </div>
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Parol</label>
-                    <input type="password" id="login-pass" placeholder="Parol" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white outline-none">
+                    <label class="block text-sm text-zinc-300 mb-1">Parol</label>
+                    <input type="password" id="login-pass" placeholder="Parol" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
                 </div>
-                <p id="login-msg" class="hidden text-rose-400 text-sm font-semibold"></p>
-                <button onclick="doLogin()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 rounded-xl">Kirish</button>
+                <p id="login-msg" class="hidden text-zinc-200 bg-zinc-800 border border-zinc-500 rounded-lg px-3 py-2 text-sm font-semibold"></p>
+                <button onclick="doLogin()" class="btn-light-raised w-full font-extrabold py-3 text-sm">Kirish</button>
             </div>
         </div>
     </div>
 
-    <!-- BONUS KIRIM/CHIQIM MODAL -->
-    <div id="bonus-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-        <div class="bg-[#131c31] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <!-- BONUS MODAL -->
+    <div id="bonus-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="store-card max-w-md w-full p-6">
             <div class="flex justify-between items-center mb-4">
                 <h3 id="bonus-modal-title" class="text-xl font-bold text-white">Bonus</h3>
-                <button onclick="closeBonusModal()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+                <button onclick="closeBonusModal()" class="btn-raised px-3 py-1 text-lg">&times;</button>
             </div>
             <div class="space-y-4">
                 <div id="bonus-target-wrap" class="hidden">
-                    <label class="block text-sm text-slate-300 mb-1">Qaysi ROP profiliga (Admin uchun)</label>
-                    <select id="bonus-target-user" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white">
+                    <label class="block text-sm text-zinc-300 mb-1">ROP profili</label>
+                    <select id="bonus-target-user" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white">
                         <option value="kiarop">kiarop (KIA)</option>
                         <option value="havalrop">havalrop (HAVAL)</option>
                         <option value="changanrop">changanrop (CHANGAN)</option>
@@ -300,24 +491,27 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Summa (so'm)</label>
-                    <input type="number" id="bonus-amount" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white">
+                    <label class="block text-sm text-zinc-300 mb-1">Summa (so‘m)</label>
+                    <input type="number" id="bonus-amount" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white">
                 </div>
                 <div>
-                    <label class="block text-sm text-slate-300 mb-1">Izoh</label>
-                    <input type="text" id="bonus-note" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-white">
+                    <label class="block text-sm text-zinc-300 mb-1">Izoh</label>
+                    <input type="text" id="bonus-note" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white">
                 </div>
-                <button onclick="saveBonus()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl">Saqlash</button>
+                <button onclick="saveBonus()" class="btn-light-raised w-full font-bold py-3 text-sm">Saqlash</button>
             </div>
         </div>
     </div>
 
-    <div id="toast" class="hidden fixed bottom-5 right-5 bg-emerald-600 text-white font-bold px-5 py-3 rounded-xl shadow-2xl z-50"></div>
+    <div id="toast" class="hidden fixed bottom-5 right-5 bg-white text-zinc-950 border border-zinc-400 font-bold px-5 py-3 rounded-xl shadow-2xl z-50"></div>
 
     <script>
-        // FAQAT 5 TA PROFIL (Boshqa profil va parol yo'q)
+        // Google Apps Script Web App URL manzilingizni shu yerga qo'ying
+        const SCRIPT_URL = "SIZNING_GOOGLE_APPS_SCRIPT_URL_MANZILINGIZ";
+
         const ACCOUNTS = {
             "admin":      { pass: "kiad90777", role: "admin", brand: null,      label: "ADMIN" },
+            "kassa":      { pass: "kassa777",  role: "kassa", brand: null,      label: "KASSA" },
             "kiarop":     { pass: "7792229",   role: "rop",   brand: "KIA",     label: "KIA ROP" },
             "havalrop":   { pass: "12345",     role: "rop",   brand: "HAVAL",   label: "HAVAL ROP" },
             "changanrop": { pass: "4567755",   role: "rop",   brand: "CHANGAN", label: "CHANGAN ROP" },
@@ -326,51 +520,98 @@
 
         const ROP_KEYS = ["kiarop", "havalrop", "changanrop", "cheryrop"];
 
-        // Har bir ROP uchun alohida mustaqil cheklovlar
-        let ropRestrictions = JSON.parse(localStorage.getItem("rop_restrictions_v1")) || {
+        let ropRestrictions = JSON.parse(localStorage.getItem("zt_rop_restrictions")) || {
             kiarop:     { blockLogin: false, blockOps: false, hideBonusBalance: false },
             havalrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false },
             changanrop: { blockLogin: false, blockOps: false, hideBonusBalance: false },
             cheryrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false }
         };
 
-        // Oldindan kiritilgan sotuvchilar (har bir brend bo'yicha alohida)
-        let sellersByBrand = JSON.parse(localStorage.getItem("sellers_by_brand_v1")) || {
-            KIA:     ["UMIRBEK", "FERUZ", "JAVLON"],
-            HAVAL:   ["SHERALI", "SUXROB", "JAMSHID"],
-            CHANGAN: ["XASANBOY", "AKBAR"],
-            CHERY:   ["ELYOR", "SAID", "SHOXRUX"]
+        let sellersByBrand = JSON.parse(localStorage.getItem("zt_sellers")) || {
+            KIA:     ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "HAYITBOY"],
+            HAVAL:   ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "HAYITBOY"],
+            CHANGAN: ["UMIRBEK", "FERUZ", "XASANBOY", "AKBAR", "HAYITBOY"],
+            CHERY:   ["ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR", "FERUZ", "UMIRBEK", "HAYITBOY"]
         };
 
-        let products = JSON.parse(localStorage.getItem("ombor_products_v1")) || [
-            { id: 1, brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-", barcode: "-", stock: 9 },
-            { id: 2, brand: "KIA",     name: "CVTF SP-CVT1 1L", artikul: "04500-00A61", barcode: "-", stock: 53 },
-            { id: 3, brand: "HAVAL",   name: "ENGINE OIL 5W-30 4L", artikul: "HV-5W30-4", barcode: "-", stock: 24 },
-            { id: 4, brand: "CHANGAN", name: "AIR FILTER ELEMENT", artikul: "CH-AF-101", barcode: "-", stock: 15 },
-            { id: 5, brand: "CHERY",   name: "OIL FILTER ASSY", artikul: "CR-OF-202", barcode: "-", stock: 31 }
+        let workersList = JSON.parse(localStorage.getItem("zt_workers")) || [
+            "UMIRBEK", "FERUZ", "HAYITBOY", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "XASANBOY", "AKBAR", "ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR"
         ];
 
-        let historyLog = JSON.parse(localStorage.getItem("ombor_history_v1")) || [];
-        let bonusLog = JSON.parse(localStorage.getItem("ombor_bonus_v1")) || [];
+        // Boshlang'ich to'liq ostatkalar
+        let products = JSON.parse(localStorage.getItem("zt_products")) || [
+            { id: 1,  brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-",           barcode: "-", stock: 9 },
+            { id: 2,  brand: "KIA",     name: "CVTF SP-CVT1 1L",                    artikul: "04500-00A61", barcode: "-", stock: 53 },
+            { id: 3,  brand: "KIA",     name: "LSD GEAR OIL SYN PLUS GL-5 1L",      artikul: "02100-00121", barcode: "-", stock: 12 },
+            { id: 4,  brand: "KIA",     name: "ATF SP-IV RR 8(SPEED) 1L",           artikul: "04500-00117", barcode: "-", stock: 23 },
+            { id: 5,  brand: "KIA",     name: "FILTER ASSY-ENGINE OIL",             artikul: "26300 35505", barcode: "-", stock: 54 },
+            { id: 6,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2J001", barcode: "-", stock: 128 },
+            { id: 7,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2S001", barcode: "-", stock: 212 },
+            { id: 8,  brand: "KIA",     name: "CARTRIDGE-FUEL",                     artikul: "0K60C 23570", barcode: "-", stock: 10 },
+            { id: 9,  brand: "HAVAL",   name: "ENGINE OIL 5W-30 SN 4L",             artikul: "HV-5W30-4L",  barcode: "-", stock: 34 },
+            { id: 10, brand: "HAVAL",   name: "OIL FILTER ASSY HAVAL",              artikul: "HV-OF-01",    barcode: "-", stock: 48 },
+            { id: 11, brand: "CHANGAN", name: "AIR FILTER ELEMENT CHANGAN",         artikul: "CH-AF-01",    barcode: "-", stock: 29 },
+            { id: 12, brand: "CHANGAN", name: "DCT TRANSMISSION FLUID 1L",          artikul: "CH-DCT-1L",   barcode: "-", stock: 41 },
+            { id: 13, brand: "CHERY",   name: "OIL FILTER ELEMENT CHERY",           artikul: "CR-OF-01",    barcode: "-", stock: 38 },
+            { id: 14, brand: "CHERY",   name: "CABIN AIR FILTER CHERY",             artikul: "CR-CAF-01",   barcode: "-", stock: 27 }
+        ];
 
-        let session = JSON.parse(localStorage.getItem("ombor_session_v1")) || null;
+        // Berilgan mahsulotlar (hech qachon o'chirilmaydi)
+        let givenRecords = JSON.parse(localStorage.getItem("zt_given_records")) || [];
+        let bonusLog = JSON.parse(localStorage.getItem("zt_bonus_log")) || [];
+        let session = JSON.parse(localStorage.getItem("zt_session")) || null;
         let activeBrandFilter = "ALL";
         let currentBonusType = "KIRIM";
 
-        function saveAll() {
-            localStorage.setItem("rop_restrictions_v1", JSON.stringify(ropRestrictions));
-            localStorage.setItem("sellers_by_brand_v1", JSON.stringify(sellersByBrand));
-            localStorage.setItem("ombor_products_v1", JSON.stringify(products));
-            localStorage.setItem("ombor_history_v1", JSON.stringify(historyLog));
-            localStorage.setItem("ombor_bonus_v1", JSON.stringify(bonusLog));
+        function dismissSplash() {
+            document.getElementById("splash-overlay").classList.add("hidden-splash");
         }
 
-        function toast(msg, err = false) {
+        function formatYearMonthDayHourMin() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            return { full: `${dateStr} ${timeStr}`, dateStr, timeStr };
+        }
+
+        function saveAll(eventType = "SYNC", payload = {}) {
+            localStorage.setItem("zt_rop_restrictions", JSON.stringify(ropRestrictions));
+            localStorage.setItem("zt_sellers", JSON.stringify(sellersByBrand));
+            localStorage.setItem("zt_workers", JSON.stringify(workersList));
+            localStorage.setItem("zt_products", JSON.stringify(products));
+            localStorage.setItem("zt_given_records", JSON.stringify(givenRecords));
+            localStorage.setItem("zt_bonus_log", JSON.stringify(bonusLog));
+
+            if (SCRIPT_URL && !SCRIPT_URL.includes("SIZNING_GOOGLE_APPS_SCRIPT_URL")) {
+                fetch(SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        eventType,
+                        updatedAt: formatYearMonthDayHourMin().full,
+                        payload,
+                        products,
+                        givenRecords,
+                        bonusLog,
+                        workersList,
+                        sellersByBrand
+                    })
+                }).catch(() => {});
+            }
+        }
+
+        function toast(msg) {
             const el = document.getElementById("toast");
             el.textContent = msg;
-            el.className = `fixed bottom-5 right-5 ${err ? "bg-rose-600" : "bg-emerald-600"} text-white font-bold px-5 py-3 rounded-xl shadow-2xl z-50`;
             el.classList.remove("hidden");
-            setTimeout(() => el.classList.add("hidden"), 3000);
+            setTimeout(() => el.classList.add("hidden"), 2800);
+        }
+
+        function copyText(text, label) {
+            navigator.clipboard.writeText(text);
+            toast(`${label} nusxalandi: ${text}`);
         }
 
         function openLogin() {
@@ -388,38 +629,40 @@
             const msg = document.getElementById("login-msg");
 
             if (!ACCOUNTS[u] || ACCOUNTS[u].pass !== p) {
-                msg.textContent = "Login yoki parol noto'g'ri!";
+                msg.textContent = "Login yoki parol noto‘g‘ri!";
                 msg.classList.remove("hidden");
                 return;
             }
 
             if (ACCOUNTS[u].role === "rop" && ropRestrictions[u]?.blockLogin) {
-                msg.textContent = `${ACCOUNTS[u].label} profilining saytga kirishi ADMIN tomonidan cheklangan!`;
+                msg.textContent = `${ACCOUNTS[u].label} saytga kirishi ADMIN tomonidan cheklangan!`;
                 msg.classList.remove("hidden");
                 return;
             }
 
             session = { username: u, ...ACCOUNTS[u] };
-            localStorage.setItem("ombor_session_v1", JSON.stringify(session));
+            localStorage.setItem("zt_session", JSON.stringify(session));
             closeLogin();
             applyUI();
-            toast(`Xush kelibsiz, ${session.label}!`);
+            if (session.role === "kassa") switchView("given");
+            else switchView("catalog");
+            toast(`Xush kelibsiz, ${session.label}`);
         }
 
         function logout() {
             session = null;
-            localStorage.removeItem("ombor_session_v1");
+            localStorage.removeItem("zt_session");
             activeBrandFilter = "ALL";
             applyUI();
             switchView("catalog");
-            toast("Chiqildi");
+            toast("Tizimdan chiqildi");
         }
 
         function applyUI() {
             const isAdmin = session && session.role === "admin";
             const isRop = session && session.role === "rop";
+            const isKassa = session && session.role === "kassa";
 
-            // Agar ROP kirgan bo'lsa-yu keyinchalik admin unga kirish taqiqini qo'ysa, avtomatik chiqaradi
             if (isRop && ropRestrictions[session.username]?.blockLogin) {
                 logout();
                 return;
@@ -430,24 +673,29 @@
 
             document.getElementById("btn-ops-tab").classList.toggle("hidden", !(isAdmin || isRop));
             document.getElementById("btn-sellers-tab").classList.toggle("hidden", !(isAdmin || isRop));
+            document.getElementById("btn-workers-tab").classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-bonus-tab").classList.toggle("hidden", !(isAdmin || isRop));
+            document.getElementById("btn-given-tab").classList.toggle("hidden", !(isAdmin || isKassa));
             document.getElementById("btn-restrictions-tab").classList.toggle("hidden", !isAdmin);
-            document.getElementById("btn-history-tab").classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-export-excel").classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-add-product").classList.toggle("hidden", !isAdmin);
             document.getElementById("bonus-actions-th").classList.toggle("hidden", !isAdmin);
             document.getElementById("bonus-target-wrap").classList.toggle("hidden", !isAdmin);
+            document.getElementById("given-edit-th").classList.toggle("hidden", !isAdmin);
 
             const badge = document.getElementById("role-badge");
             if (!session) {
-                badge.textContent = "Oddiy ishchi (KIA/HAVAL/CHANGAN/CHERY ostatka)";
+                badge.textContent = "Oddiy ishchi (Ostatka ko‘rish)";
                 document.getElementById("brand-bar").classList.remove("hidden");
             } else if (isAdmin) {
-                badge.innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1"></i> ADMIN`;
+                badge.textContent = "ADMIN";
                 document.getElementById("brand-bar").classList.remove("hidden");
+            } else if (isKassa) {
+                badge.textContent = "KASSA (Berilganlar ko‘rish)";
+                document.getElementById("brand-bar").classList.add("hidden");
             } else {
                 activeBrandFilter = session.brand;
-                badge.innerHTML = `<i class="fa-solid fa-user-tie text-sky-400 mr-1"></i> ${session.label}`;
+                badge.textContent = session.label;
                 document.getElementById("brand-bar").classList.add("hidden");
             }
 
@@ -455,35 +703,43 @@
         }
 
         function switchView(name) {
-            // Oddiy ishchi bonus va boshqa bo'limlarga kira olmaydi
             if (!session && name !== "catalog") {
-                toast("Bu bo'lim faqat login qilganlar uchun!", true);
+                toast("Bu bo‘lim uchun tizimga kiring!");
                 return;
             }
-            if (session && session.role !== "admin" && ["restrictions", "history"].includes(name)) {
-                toast("Bu bo'lim faqat ADMIN uchun!", true);
+            if (session && session.role === "kassa" && name !== "given") {
+                toast("Kassa faqat 4 avtosalon berilganlarini ko‘radi!");
+                return;
+            }
+            if (session && session.role === "rop" && !["catalog", "ops", "sellers", "bonus"].includes(name)) {
+                toast("Ruxsat berilmagan bo‘lim!");
                 return;
             }
 
-            ["catalog", "ops", "sellers", "bonus", "restrictions", "history"].forEach(v => {
+            ["catalog", "ops", "sellers", "workers", "bonus", "given", "restrictions"].forEach(v => {
                 document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
             });
+
+            document.querySelectorAll("header .btn-raised, header .btn-light-raised").forEach(b => b.classList.remove("is-pressed"));
+            const mapBtn = { catalog: "nav-catalog", ops: "btn-ops-tab", sellers: "btn-sellers-tab", workers: "btn-workers-tab", bonus: "btn-bonus-tab", given: "btn-given-tab", restrictions: "btn-restrictions-tab" };
+            if (mapBtn[name]) document.getElementById(mapBtn[name])?.classList.add("is-pressed");
 
             if (name === "catalog") renderCatalog();
             if (name === "ops") prepareOps();
             if (name === "sellers") renderSellers();
+            if (name === "workers") renderWorkers();
             if (name === "bonus") renderBonus();
+            if (name === "given") renderGiven();
             if (name === "restrictions") renderRestrictions();
-            if (name === "history") renderHistory();
         }
 
         function setBrand(brand, btn) {
             if (session && session.role === "rop") return;
             activeBrandFilter = brand;
             document.querySelectorAll(".brand-btn").forEach(b => {
-                b.className = "brand-btn bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2 rounded-full text-sm";
+                b.className = "brand-btn btn-raised font-bold px-4 py-2 text-sm";
             });
-            btn.className = "brand-btn bg-sky-500 text-slate-950 font-bold px-4 py-2 rounded-full text-sm";
+            btn.className = "brand-btn btn-light-raised is-pressed font-bold px-4 py-2 text-sm";
             renderCatalog();
         }
 
@@ -501,35 +757,45 @@
 
             grid.innerHTML = list.map(p => {
                 const stClass = p.stock > 10 ? "stock-ok" : (p.stock > 0 ? "stock-low" : "stock-zero");
+                const safeName = p.name.replace(/'/g, "\\'");
+                const safeArt = p.artikul.replace(/'/g, "\\'");
                 return `
-                    <div class="card-box p-5 flex flex-col justify-between">
+                    <div class="store-card p-5 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="bg-blue-950 text-blue-300 border border-blue-700 font-extrabold px-3 py-1 rounded-lg text-sm">${p.brand}</span>
+                                <span class="bg-zinc-900 text-white border border-zinc-600 font-extrabold px-3 py-1 rounded-lg text-sm">${p.brand}</span>
                                 <span class="stock-badge-large ${stClass}">${p.stock} dona</span>
                             </div>
                             <h3 class="text-white font-bold text-base mb-3">${p.name}</h3>
-                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 mb-3 space-y-1">
-                                <div class="flex justify-between meta-row-large">
+                            <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 mb-3 space-y-1">
+                                <div class="flex justify-between meta-row-large border-b border-zinc-800/80 pb-1">
                                     <span class="meta-label-large">Artikul:</span>
                                     <span class="meta-value-large">${p.artikul}</span>
                                 </div>
-                                <div class="flex justify-between meta-row-large">
+                                <div class="flex justify-between meta-row-large pt-1">
                                     <span class="meta-label-large">Shtrix-kod:</span>
                                     <span class="meta-value-large">${p.barcode}</span>
                                 </div>
                             </div>
                         </div>
-                        ${isAdmin ? `
-                            <div class="flex gap-2 mt-2">
-                                <button onclick="adminEditStock(${p.id})" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-lg text-sm">
-                                    Ostatka tahrirlash
+
+                        <div>
+                            <div class="grid grid-cols-2 gap-2 mb-2.5">
+                                <button onclick="copyText('${safeName}', 'Nomi')" class="btn-raised font-bold py-2 px-3 text-xs">
+                                    <i class="fa-regular fa-copy mr-1"></i> Nomi
                                 </button>
-                                <button onclick="adminDeleteProduct(${p.id})" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-3 py-2 rounded-lg text-sm">
-                                    <i class="fa-solid fa-trash"></i>
+                                <button onclick="copyText('${safeArt}', 'Artikul')" class="btn-raised font-bold py-2 px-3 text-xs">
+                                    <i class="fa-regular fa-copy mr-1"></i> Artikul
                                 </button>
                             </div>
-                        ` : ""}
+
+                            ${isAdmin ? `
+                                <div class="flex gap-2">
+                                    <button onclick="adminEditStock(${p.id})" class="btn-light-raised flex-1 font-extrabold py-2 text-xs">Ostatka o‘zgartirish</button>
+                                    <button onclick="adminDeleteProduct(${p.id})" class="btn-raised font-bold px-3 py-2 text-xs"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            ` : ""}
+                        </div>
                     </div>
                 `;
             }).join("");
@@ -537,17 +803,17 @@
 
         function addProductModal() {
             if (!session || session.role !== "admin") return;
-            const brand = prompt("Brend kiriting (KIA / HAVAL / CHANGAN / CHERY):", "KIA")?.toUpperCase();
-            if (!["KIA", "HAVAL", "CHANGAN", "CHERY"].includes(brand)) return toast("Noto'g'ri brend!", true);
+            const brand = prompt("Brend (KIA / HAVAL / CHANGAN / CHERY):", "KIA")?.toUpperCase();
+            if (!["KIA", "HAVAL", "CHANGAN", "CHERY"].includes(brand)) return toast("Noto‘g‘ri brend!");
             const name = prompt("Mahsulot nomi:");
             if (!name) return;
             const artikul = prompt("Artikul:", "-") || "-";
             const barcode = prompt("Shtrix-kod:", "-") || "-";
-            const stock = Number(prompt("Boshlang'ich ostatka (dona):", "0") || 0);
+            const stock = Number(prompt("Ostatka (dona):", "0") || 0);
             products.unshift({ id: Date.now(), brand, name, artikul, barcode, stock });
-            saveAll();
+            saveAll("ADD_PRODUCT", { brand, name, stock });
             renderCatalog();
-            toast("Yangi tovar qo'shildi");
+            toast("Yangi tovar qo‘shildi va saqlandi");
         }
 
         function adminEditStock(id) {
@@ -556,38 +822,41 @@
             const val = prompt(`${p.brand} — ${p.name}\nYangi ostatka:`, p.stock);
             if (val !== null && !isNaN(val)) {
                 p.stock = Math.max(0, Number(val));
-                saveAll();
+                saveAll("EDIT_STOCK", { id: p.id, name: p.name, stock: p.stock });
                 renderCatalog();
                 toast("Ostatka yangilandi");
             }
         }
 
         function adminDeleteProduct(id) {
-            if (!confirm("Bu tovarni o'chirasizmi?")) return;
+            if (!confirm("Tovarni o‘chirasizmi?")) return;
             products = products.filter(x => x.id !== id);
-            saveAll();
+            saveAll("DELETE_PRODUCT", { id });
             renderCatalog();
-            toast("Tovar o'chirildi");
+            toast("Tovar o‘chirildi");
         }
 
-        // KIRIM / CHIQIM / SOTUVCHIGA BERISH
         function prepareOps() {
             const isAdmin = session.role === "admin";
             const blocked = !isAdmin && ropRestrictions[session.username]?.blockOps;
 
             document.getElementById("ops-brand-info").textContent = isAdmin
-                ? "Admin rejimi: barcha brendlar uchun amal bajarish mumkin"
-                : `Faqat ${session.brand} ostatkasi bilan ishlash`;
+                ? "Admin: barcha 4 avtosalon ombori"
+                : `${session.label} (${session.brand} ombori)`;
 
             document.getElementById("ops-blocked-banner").classList.toggle("hidden", !blocked);
             document.getElementById("ops-form").classList.toggle("hidden", blocked);
             document.getElementById("op-brand-wrap").classList.toggle("hidden", !isAdmin);
+            document.getElementById("op-worker-wrap").classList.toggle("hidden", !isAdmin);
 
-            if (!isAdmin) {
-                document.getElementById("op-brand").value = session.brand;
-            }
+            if (!isAdmin) document.getElementById("op-brand").value = session.brand;
+
+            const wSel = document.getElementById("op-worker");
+            wSel.innerHTML = `<option value="">— Ishchi tanlanmagan (ixtiyoriy) —</option>` +
+                workersList.map(w => `<option value="${w}">${w}</option>`).join("");
+
             populateOpProducts();
-            toggleRecipientField();
+            toggleRecipientFields();
         }
 
         function getActiveOpBrand() {
@@ -599,68 +868,69 @@
             const pSel = document.getElementById("op-product");
             const sSel = document.getElementById("op-seller");
 
-            const bProds = products.filter(p => p.brand === brand);
-            pSel.innerHTML = bProds.map(p => `<option value="${p.id}">${p.name} (${p.stock} dona)</option>`).join("");
+            pSel.innerHTML = products.filter(p => p.brand === brand)
+                .map(p => `<option value="${p.id}">${p.name} (${p.stock} dona)</option>`).join("");
 
-            const bSellers = sellersByBrand[brand] || [];
-            sSel.innerHTML = bSellers.length
-                ? bSellers.map(s => `<option value="${s}">${s}</option>`).join("")
-                : `<option value="">Avval sotuvchi qo'shing</option>`;
+            sSel.innerHTML = `<option value="">— Sotuvchi tanlanmagan (ixtiyoriy) —</option>` +
+                (sellersByBrand[brand] || []).map(s => `<option value="${s}">${s}</option>`).join("");
         }
 
-        function toggleRecipientField() {
+        function toggleRecipientFields() {
             const type = document.getElementById("op-type").value;
-            document.getElementById("op-recipient-wrap").classList.toggle("hidden", type !== "BERISH");
+            document.getElementById("op-seller-wrap").classList.toggle("hidden", type !== "BERISH");
+            if (session.role === "admin") {
+                document.getElementById("op-worker-wrap").classList.toggle("hidden", type !== "BERISH");
+            }
         }
 
         function executeOp() {
             const isAdmin = session.role === "admin";
-            if (!isAdmin && ropRestrictions[session.username]?.blockOps) {
-                return toast("Sizga kirim/chiqim taqiqlangan!", true);
-            }
+            if (!isAdmin && ropRestrictions[session.username]?.blockOps) return toast("Amal taqiqlangan!");
 
             const brand = getActiveOpBrand();
             const type = document.getElementById("op-type").value;
             const prodId = Number(document.getElementById("op-product").value);
             const qty = Number(document.getElementById("op-qty").value);
-            const seller = document.getElementById("op-seller").value;
-            const note = document.getElementById("op-note").value.trim();
+            const worker = isAdmin ? (document.getElementById("op-worker").value || "Tanlanmagan") : "—";
+            const seller = document.getElementById("op-seller").value || "Tanlanmagan";
+            const note = document.getElementById("op-note").value.trim() || "-";
 
             const prod = products.find(p => p.id === prodId);
-            if (!prod || !qty || qty <= 0) return toast("Mahsulot va miqdorni to'g'ri kiriting!", true);
-
-            if (type === "BERISH" && !seller) {
-                return toast("Sotuvchilar bo'limidan sotuvchi tanlang yoki qo'shing!", true);
-            }
+            if (!prod || !qty || qty <= 0) return toast("Mahsulot va miqdorni kiriting!");
 
             if ((type === "BERISH" || type === "CHIQIM") && prod.stock < qty) {
-                return toast(`Omborda yetarli ostatka yo'q (bor: ${prod.stock} dona)!`, true);
+                return toast(`Ostatka yetarli emas (bor: ${prod.stock} dona)!`);
             }
 
             if (type === "KIRIM") prod.stock += qty;
             else prod.stock -= qty;
 
-            const now = new Date().toISOString().slice(0, 16).replace("T", " ");
-            historyLog.unshift({
+            const dt = formatYearMonthDayHourMin();
+            const record = {
                 id: Date.now(),
-                date: now,
-                user: session.username,
+                timestamp: dt.full,
+                dateOnly: dt.dateStr,
+                actor: session.username,
                 brand,
                 type,
                 productName: prod.name,
                 qty,
+                worker,
                 recipient: type === "BERISH" ? seller : "-",
-                note: note || "-"
-            });
+                note
+            };
+
+            if (type === "BERISH") {
+                givenRecords.unshift(record);
+            }
 
             document.getElementById("op-qty").value = "";
             document.getElementById("op-note").value = "";
-            saveAll();
+            saveAll("STOCK_OP", record);
             populateOpProducts();
-            toast("Amal bajarildi!");
+            toast("Bajarildi va saqlandi!");
         }
 
-        // SOTUVCHILAR BOSHQARUVI
         function getActiveSellerBrand() {
             return session.role === "admin" ? document.getElementById("seller-brand-select").value : session.brand;
         }
@@ -672,65 +942,79 @@
 
             const brand = getActiveSellerBrand();
             const list = sellersByBrand[brand] || [];
-            document.getElementById("sellers-list").innerHTML = list.length
-                ? list.map((name, idx) => `
-                    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 px-4 py-3 rounded-xl">
-                        <span class="font-bold text-white">${name} <span class="text-xs text-sky-400 ml-2">(${brand})</span></span>
-                        <button onclick="deleteSeller('${brand}', ${idx})" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
-                            <i class="fa-solid fa-trash mr-1"></i> Udalit
-                        </button>
-                    </div>
-                `).join("")
-                : `<p class="text-slate-400">Hali sotuvchi kiritilmagan.</p>`;
+            document.getElementById("sellers-list").innerHTML = list.map((name, idx) => `
+                <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-xl">
+                    <span class="font-bold text-white">${name} <span class="text-xs text-zinc-400 ml-2">(${brand})</span></span>
+                    <button onclick="deleteSeller('${brand}', ${idx})" class="btn-raised font-bold px-3 py-1.5 text-xs">O‘chirish</button>
+                </div>
+            `).join("") || `<p class="text-zinc-400">Sotuvchilar yo‘q.</p>`;
         }
 
         function addSeller() {
             const brand = getActiveSellerBrand();
             const name = document.getElementById("new-seller-name").value.trim().toUpperCase();
-            if (!name) return toast("Sotuvchi ismini kiriting!", true);
-            if (!sellersByBrand[brand]) sellersByBrand[brand] = [];
-            if (sellersByBrand[brand].includes(name)) return toast("Bu sotuvchi allaqachon bor!", true);
-
-            sellersByBrand[brand].push(name);
+            if (!name) return toast("Sotuvchi ismini kiriting!");
+            if (!sellersByBrand[brand].includes(name)) sellersByBrand[brand].push(name);
             document.getElementById("new-seller-name").value = "";
-            saveAll();
+            saveAll("ADD_SELLER", { brand, name });
             renderSellers();
-            toast("Sotuvchi qo'shildi");
+            toast("Sotuvchi qo‘shildi");
         }
 
         function deleteSeller(brand, idx) {
-            if (!confirm("Sotuvchini o'chirasizmi?")) return;
+            if (!confirm("Sotuvchini o‘chirasizmi?")) return;
             sellersByBrand[brand].splice(idx, 1);
-            saveAll();
+            saveAll("DELETE_SELLER", { brand });
             renderSellers();
-            toast("Sotuvchi o'chirildi");
+            toast("O‘chirildi");
         }
 
-        // BONUSLAR (FAQAT ROP VA ADMIN)
+        function renderWorkers() {
+            document.getElementById("workers-list").innerHTML = workersList.map((w, idx) => `
+                <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-xl">
+                    <span class="font-bold text-white">${w}</span>
+                    <button onclick="deleteWorker(${idx})" class="btn-raised font-bold px-3 py-1.5 text-xs">O‘chirish</button>
+                </div>
+            `).join("");
+        }
+
+        function addWorker() {
+            const name = document.getElementById("new-worker-name").value.trim().toUpperCase();
+            if (!name) return toast("Ishchi ismini kiriting!");
+            if (!workersList.includes(name)) workersList.push(name);
+            document.getElementById("new-worker-name").value = "";
+            saveAll("ADD_WORKER", { name });
+            renderWorkers();
+            toast("Ishchi qo‘shildi");
+        }
+
+        function deleteWorker(idx) {
+            if (!confirm("Ishchini ro‘yxatdan o‘chirasizmi?")) return;
+            workersList.splice(idx, 1);
+            saveAll("DELETE_WORKER", {});
+            renderWorkers();
+        }
+
         function renderBonus() {
             const isAdmin = session.role === "admin";
             const hideBal = !isAdmin && ropRestrictions[session.username]?.hideBonusBalance;
-
-            document.getElementById("bonus-subtitle").textContent = isAdmin
-                ? "Barcha ROP bonuslari"
-                : `${session.label} shaxsiy bonuslari`;
-
+            document.getElementById("bonus-subtitle").textContent = isAdmin ? "Barcha ROP bonuslari" : `${session.label} bonuslari`;
             document.getElementById("bonus-balance-card").classList.toggle("hidden", hideBal);
             document.getElementById("bonus-hidden-banner").classList.toggle("hidden", !hideBal);
 
             const rows = isAdmin ? bonusLog : bonusLog.filter(b => b.owner === session.username);
             let bal = 0;
             rows.forEach(r => bal += (r.type === "KIRIM" ? Number(r.amount) : -Number(r.amount)));
-            document.getElementById("bonus-balance-val").textContent = bal.toLocaleString() + " so'm";
+            document.getElementById("bonus-balance-val").textContent = bal.toLocaleString() + " so‘m";
 
             document.getElementById("bonus-tbody").innerHTML = rows.map(r => `
                 <tr>
-                    <td class="p-3 text-slate-300">${r.date}</td>
+                    <td class="p-3 text-zinc-300">${r.date}</td>
                     <td class="p-3 font-bold text-white">${r.owner}</td>
-                    <td class="p-3 font-bold ${r.type === "KIRIM" ? "text-emerald-400" : "text-rose-400"}">${r.type}</td>
-                    <td class="p-3 font-extrabold ${r.type === "KIRIM" ? "text-emerald-400" : "text-rose-400"}">${r.type === "KIRIM" ? "+" : "-"}${Number(r.amount).toLocaleString()} so'm</td>
-                    <td class="p-3 text-slate-300">${r.note}</td>
-                    ${isAdmin ? `<td class="p-3"><button onclick="adminEditBonus(${r.id})" class="bg-amber-600 text-white px-2.5 py-1 rounded text-xs font-bold">Tahrir</button></td>` : ""}
+                    <td class="p-3 font-bold text-white">${r.type}</td>
+                    <td class="p-3 font-extrabold text-white">${r.type === "KIRIM" ? "+" : "-"}${Number(r.amount).toLocaleString()} so‘m</td>
+                    <td class="p-3 text-zinc-300">${r.note}</td>
+                    ${isAdmin ? `<td class="p-3"><button onclick="adminEditBonus(${r.id})" class="btn-raised px-2.5 py-1 text-xs font-bold">Tahrir</button></td>` : ""}
                 </tr>
             `).join("");
         }
@@ -750,21 +1034,11 @@
         function saveBonus() {
             const amount = Number(document.getElementById("bonus-amount").value);
             const note = document.getElementById("bonus-note").value.trim() || "-";
-            if (!amount || amount <= 0) return toast("Summani kiriting!", true);
-
-            const owner = session.role === "admin"
-                ? document.getElementById("bonus-target-user").value
-                : session.username;
-
-            bonusLog.unshift({
-                id: Date.now(),
-                date: new Date().toISOString().slice(0, 16).replace("T", " "),
-                owner,
-                type: currentBonusType,
-                amount,
-                note
-            });
-            saveAll();
+            if (!amount || amount <= 0) return toast("Summani kiriting!");
+            const owner = session.role === "admin" ? document.getElementById("bonus-target-user").value : session.username;
+            const rec = { id: Date.now(), date: formatYearMonthDayHourMin().full, owner, type: currentBonusType, amount, note };
+            bonusLog.unshift(rec);
+            saveAll("BONUS_TX", rec);
             closeBonusModal();
             renderBonus();
             toast("Bonus saqlandi");
@@ -773,87 +1047,90 @@
         function adminEditBonus(id) {
             const item = bonusLog.find(x => x.id === id);
             if (!item) return;
-            const newAmt = prompt("Yangi summa (so'm):", item.amount);
-            if (newAmt !== null && !isNaN(newAmt) && Number(newAmt) > 0) {
-                item.amount = Number(newAmt);
+            const amt = prompt("Yangi summa:", item.amount);
+            if (amt !== null && !isNaN(amt) && Number(amt) > 0) {
+                item.amount = Number(amt);
                 item.note = prompt("Yangi izoh:", item.note) ?? item.note;
-                saveAll();
+                saveAll("EDIT_BONUS", item);
                 renderBonus();
-                toast("Bonus tahrirlandi");
             }
         }
 
-        // HAR BIR ROP UCHUN ALOHIDA CHEKLOVLAR (FAQAT ADMIN)
+        function setDec1To10() {
+            document.getElementById("date-from").value = "2026-12-01";
+            document.getElementById("date-to").value = "2026-12-10";
+            renderGiven();
+        }
+
+        // Berilganlar tarixi: hech qachon o'chirib bo'lmaydi, admin faqat yozuv mazmunini aniqlashtirishi mumkin
+        function renderGiven() {
+            const from = document.getElementById("date-from").value;
+            const to = document.getElementById("date-to").value;
+            const br = document.getElementById("given-brand-filter").value;
+            const isAdmin = session && session.role === "admin";
+
+            const rows = givenRecords.filter(r => {
+                const dOk = (!from || r.dateOnly >= from) && (!to || r.dateOnly <= to);
+                const bOk = br === "ALL" || r.brand === br;
+                return dOk && bOk;
+            });
+
+            document.getElementById("given-tbody").innerHTML = rows.map(r => `
+                <tr>
+                    <td class="p-3 font-mono text-zinc-200">${r.timestamp}</td>
+                    <td class="p-3 font-bold text-white">${r.brand}</td>
+                    <td class="p-3 font-semibold text-white">${r.productName}</td>
+                    <td class="p-3 font-extrabold text-white">${r.qty} dona</td>
+                    <td class="p-3 text-zinc-300">${r.worker}</td>
+                    <td class="p-3 text-zinc-200">${r.recipient}</td>
+                    <td class="p-3 text-zinc-400">${r.note}</td>
+                    ${isAdmin ? `<td class="p-3"><button onclick="adminEditGiven(${r.id})" class="btn-raised px-2.5 py-1 text-xs font-bold">Tahrir</button></td>` : ""}
+                </tr>
+            `).join("") || `<tr><td colspan="8" class="p-4 text-center text-zinc-400">Tanlangan oraliqda yozuv topilmadi.</td></tr>`;
+        }
+
+        function adminEditGiven(id) {
+            const r = givenRecords.find(x => x.id === id);
+            if (!r) return;
+            r.recipient = prompt("Kimga berildi:", r.recipient) ?? r.recipient;
+            r.worker = prompt("Ishchi:", r.worker) ?? r.worker;
+            r.note = prompt("Izoh:", r.note) ?? r.note;
+            saveAll("EDIT_GIVEN", r);
+            renderGiven();
+            toast("Yozuv yangilandi (o‘chirilmaydi)");
+        }
+
         function renderRestrictions() {
-            const grid = document.getElementById("restrictions-grid");
-            grid.innerHTML = ROP_KEYS.map(key => {
+            document.getElementById("restrictions-grid").innerHTML = ROP_KEYS.map(key => {
                 const acc = ACCOUNTS[key];
                 const r = ropRestrictions[key];
                 return `
-                    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <span class="text-lg font-extrabold text-sky-400">${acc.label} (${key})</span>
-                            <span class="text-xs bg-slate-800 px-2.5 py-1 rounded text-slate-300">${acc.brand}</span>
+                    <div class="bg-zinc-900 border border-zinc-700 rounded-xl p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                            <span class="text-lg font-extrabold text-white">${acc.label} (${key})</span>
+                            <span class="text-xs bg-zinc-800 px-2.5 py-1 rounded text-zinc-300">${acc.brand}</span>
                         </div>
                         <label class="flex items-center justify-between cursor-pointer">
-                            <span class="text-sm text-slate-200">Saytga kirishga to'siq qo'yish</span>
-                            <input type="checkbox" ${r.blockLogin ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockLogin', this.checked)" class="w-5 h-5 accent-rose-500">
+                            <span class="text-sm text-zinc-200">Saytga kirishga to‘siq</span>
+                            <input type="checkbox" ${r.blockLogin ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockLogin', this.checked)" class="w-5 h-5 accent-white">
                         </label>
                         <label class="flex items-center justify-between cursor-pointer">
-                            <span class="text-sm text-slate-200">Kirim / Chiqim / Berishni taqiqlash</span>
-                            <input type="checkbox" ${r.blockOps ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockOps', this.checked)" class="w-5 h-5 accent-rose-500">
+                            <span class="text-sm text-zinc-200">Kirim / Chiqim / Berish taqiqi</span>
+                            <input type="checkbox" ${r.blockOps ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockOps', this.checked)" class="w-5 h-5 accent-white">
                         </label>
                         <label class="flex items-center justify-between cursor-pointer">
-                            <span class="text-sm text-slate-200">Bonus ostatkasini (balansini) yashirish</span>
-                            <input type="checkbox" ${r.hideBonusBalance ? "checked" : ""} onchange="toggleRopFlag('${key}', 'hideBonusBalance', this.checked)" class="w-5 h-5 accent-rose-500">
+                            <span class="text-sm text-zinc-200">Bonus ostatkasini yashirish</span>
+                            <input type="checkbox" ${r.hideBonusBalance ? "checked" : ""} onchange="toggleRopFlag('${key}', 'hideBonusBalance', this.checked)" class="w-5 h-5 accent-white">
                         </label>
                     </div>
                 `;
             }).join("");
         }
 
-        function toggleRopFlag(ropKey, prop, val) {
-            ropRestrictions[ropKey][prop] = val;
-            saveAll();
-            toast(`${ACCOUNTS[ropKey].label} uchun cheklov yangilandi`);
-        }
-
-        // BARCHA TARIX VA TAHRIRLASH (FAQAT ADMIN)
-        function renderHistory() {
-            document.getElementById("history-tbody").innerHTML = historyLog.map(h => `
-                <tr>
-                    <td class="p-3 text-slate-300">${h.date}</td>
-                    <td class="p-3 font-bold text-sky-400">${h.brand}</td>
-                    <td class="p-3 font-bold">${h.type}</td>
-                    <td class="p-3 text-white font-semibold">${h.productName}</td>
-                    <td class="p-3 font-extrabold text-amber-400">${h.qty} dona</td>
-                    <td class="p-3 text-slate-200">Kimga: <b>${h.recipient}</b> | ${h.note}</td>
-                    <td class="p-3 flex gap-1.5">
-                        <button onclick="adminEditHistory(${h.id})" class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-bold">Tahrir</button>
-                        <button onclick="adminDeleteHistory(${h.id})" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded text-xs font-bold">O'chir</button>
-                    </td>
-                </tr>
-            `).join("");
-        }
-
-        function adminEditHistory(id) {
-            const h = historyLog.find(x => x.id === id);
-            if (!h) return;
-            h.recipient = prompt("Kimga berilgan (sotuvchi):", h.recipient) ?? h.recipient;
-            h.note = prompt("Izoh:", h.note) ?? h.note;
-            const newQty = prompt("Soni:", h.qty);
-            if (newQty !== null && !isNaN(newQty) && Number(newQty) > 0) h.qty = Number(newQty);
-            saveAll();
-            renderHistory();
-            toast("Yozuv tahrirlandi");
-        }
-
-        function adminDeleteHistory(id) {
-            if (!confirm("Tarix yozuvini o'chirasizmi?")) return;
-            historyLog = historyLog.filter(x => x.id !== id);
-            saveAll();
-            renderHistory();
-            toast("O'chirildi");
+        function toggleRopFlag(key, prop, val) {
+            ropRestrictions[key][prop] = val;
+            saveAll("ROP_RESTRICTION", { key, prop, val });
+            toast(`${ACCOUNTS[key].label} uchun alohida cheklov o‘zgardi`);
         }
 
         function exportExcel() {
@@ -867,7 +1144,7 @@
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Ostatka");
-            XLSX.writeFile(wb, `Ombor_Ostatka_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            XLSX.writeFile(wb, `ZERO_THE_Ostatka_${formatYearMonthDayHourMin().dateStr}.xlsx`);
         }
 
         applyUI();
