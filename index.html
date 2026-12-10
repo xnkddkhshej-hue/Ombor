@@ -3,30 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZERO THE — AvtoZapchast Ombor</title>
+    <title>ZERO THE — Samuray Ombor & Kassa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --bg-main: #09090b;
-            --bg-card: #141417;
-            --border-subtle: #27272a;
-            --text-main: #fafafa;
-            --text-muted: #a1a1aa;
-            --accent: #e4e4e7;
-        }
-
         body {
-            background-color: var(--bg-main);
-            color: var(--text-main);
+            background-color: #070709;
+            color: #fafafa;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             position: relative;
             overflow-x: hidden;
         }
 
-        /* Yozuvlar orqasida tabiiy Zero The fon belgisi */
-        .zero-the-watermark {
+        /* Yorqin ko'rinadigan Samuray + ZERO THE fon logotipi */
+        .samurai-bg-layer {
             position: fixed;
             inset: 0;
             pointer-events: none;
@@ -34,7 +25,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0.045;
+            opacity: 0.22;
             user-select: none;
         }
 
@@ -43,81 +34,58 @@
             z-index: 1;
         }
 
-        /* Sayt ochilganda Zero The + Samuray ko'rinishi */
-        #splash-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: radial-gradient(circle at center, #18181b 0%, #050506 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
-
-        #splash-overlay.hidden-splash {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
         .store-card {
-            background: linear-gradient(180deg, #16161a 0%, #101013 100%);
-            border: 1px solid #2e2e36;
+            background: linear-gradient(180deg, rgba(22, 22, 27, 0.94) 0%, rgba(12, 12, 15, 0.96) 100%);
+            border: 1px solid #3f3f46;
             border-radius: 16px;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+            transition: transform 0.18s ease, border-color 0.18s ease;
         }
 
         .store-card:hover {
-            transform: translateY(-3px);
-            border-color: #71717a;
+            transform: translateY(-2px);
+            border-color: #ffffff;
         }
 
-        /* Yerdan bo'rtib chiqib turadigan va bosilganda rangi o'zgaradigan tugmalar */
-        .btn-raised {
-            background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+        /* Bo'rtib chiqadigan, shakli chiroyli, bosilganda rangi o'zgaradigan tugmalar */
+        .btn-samurai {
+            background: linear-gradient(180deg, #27272a 0%, #141417 100%);
             color: #ffffff;
-            border: 1px solid #52525b;
-            border-radius: 12px;
-            box-shadow: 0 5px 0 #09090b, 0 8px 16px rgba(0, 0, 0, 0.55);
-            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            border: 1px solid #71717a;
+            border-radius: 12px 4px 12px 4px;
+            box-shadow: 0 5px 0 #09090b, 0 8px 14px rgba(0, 0, 0, 0.65);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
             cursor: pointer;
         }
 
-        .btn-raised:hover {
-            background: linear-gradient(180deg, #323238 0%, #1f1f24 100%);
-            border-color: #a1a1aa;
+        .btn-samurai:hover {
+            background: linear-gradient(180deg, #3f3f46 0%, #27272a 100%);
+            border-color: #ffffff;
         }
 
-        .btn-raised:active,
-        .btn-raised.is-pressed {
+        .btn-samurai:active,
+        .btn-samurai.active-btn {
             transform: translateY(4px);
-            box-shadow: 0 1px 0 #09090b, 0 2px 6px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 1px 0 #09090b;
             background: #ffffff;
             color: #09090b;
             border-color: #ffffff;
         }
 
-        .btn-light-raised {
+        .btn-samurai-light {
             background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%);
             color: #09090b;
             border: 1px solid #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 5px 0 #52525b, 0 8px 16px rgba(0, 0, 0, 0.5);
+            border-radius: 12px 4px 12px 4px;
+            box-shadow: 0 5px 0 #52525b, 0 8px 14px rgba(0, 0, 0, 0.6);
             transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
             cursor: pointer;
         }
 
-        .btn-light-raised:hover {
-            background: linear-gradient(180deg, #f4f4f5 0%, #a1a1aa 100%);
-        }
-
-        .btn-light-raised:active,
-        .btn-light-raised.is-pressed {
+        .btn-samurai-light:active,
+        .btn-samurai-light.active-btn {
             transform: translateY(4px);
-            box-shadow: 0 1px 0 #3f3f46;
+            box-shadow: 0 1px 0 #27272a;
             background: #27272a;
             color: #ffffff;
         }
@@ -127,56 +95,48 @@
             font-weight: 800 !important;
             padding: 6px 14px !important;
             border-radius: 9999px;
-            letter-spacing: 0.3px;
         }
-        .stock-ok { background-color: #18181b; color: #ffffff; border: 1.5px solid #a1a1aa; }
-        .stock-low { background-color: #27272a; color: #e4e4e7; border: 1.5px dashed #d4d4d8; }
+        .stock-ok { background-color: #18181b; color: #ffffff; border: 1.5px solid #e4e4e7; }
+        .stock-low { background-color: #27272a; color: #f4f4f5; border: 1.5px dashed #ffffff; }
         .stock-zero { background-color: #09090b; color: #a1a1aa; border: 1.5px solid #52525b; }
 
-        .meta-row-large { font-size: 15.5px !important; line-height: 1.5; padding: 4px 0; }
+        .meta-row-large { font-size: 15.5px !important; line-height: 1.5; padding: 3px 0; }
         .meta-label-large { color: #a1a1aa !important; font-weight: 600; }
         .meta-value-large { color: #ffffff !important; font-weight: 700 !important; font-family: 'Consolas', 'Courier New', monospace; }
+
+        input[type="checkbox"].locked-check {
+            width: 20px;
+            height: 20px;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- ORQA FONDA ZERO THE LOGOTIPI -->
-    <div class="zero-the-watermark" aria-hidden="true">
-        <svg width="780" height="420" viewBox="0 0 780 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Samuray dubulg'asi silueti -->
-            <path d="M390 42C270 42 182 108 150 205L102 252L134 276L176 238C214 166 292 122 390 122C488 122 566 166 604 238L646 276L678 252L630 205C598 108 510 42 390 42Z" stroke="white" stroke-width="5"/>
-            <path d="M390 56V122M368 88L390 64L412 88" stroke="white" stroke-width="4"/>
-            <path d="M225 225C275 182 505 182 555 225L512 288H268L225 225Z" stroke="white" stroke-width="4"/>
-            <text x="390" y="352" text-anchor="middle" fill="white" font-size="64" font-weight="900" letter-spacing="14">ZERO THE</text>
+    <!-- YORQIN SAMURAY + ZERO THE FON LOGOTIPI -->
+    <div class="samurai-bg-layer" aria-hidden="true">
+        <svg width="860" height="520" viewBox="0 0 860 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Samuray qalqoni va dubulg'asi -->
+            <circle cx="430" cy="210" r="165" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 8"/>
+            <path d="M430 58C305 58 214 128 180 230L128 282L162 308L206 266C246 190 328 144 430 144C532 144 614 190 654 266L698 308L732 282L680 230C646 128 555 58 430 58Z" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="6"/>
+            <path d="M430 74L414 142H446L430 74Z" fill="#ffffff"/>
+            <path d="M250 250C305 202 555 202 610 250L562 320H298L250 250Z" stroke="#ffffff" stroke-width="5"/>
+            <path d="M320 265H540M345 290H515" stroke="#ffffff" stroke-width="4"/>
+            <!-- Kesishgan ikki samuray qilichi -->
+            <path d="M210 385L650 115" stroke="#ffffff" stroke-width="5"/>
+            <path d="M650 385L210 115" stroke="#ffffff" stroke-width="5"/>
+            <!-- ZERO THE yozuvi -->
+            <text x="430" y="455" text-anchor="middle" fill="#ffffff" font-size="76" font-weight="900" letter-spacing="18">ZERO THE</text>
         </svg>
     </div>
 
-    <!-- SAYT OCHILGANDA CHIQADIGAN ZERO THE + SAMURAY EKRANI -->
-    <div id="splash-overlay" onclick="dismissSplash()">
-        <div class="max-w-lg w-full bg-[#111114] border border-zinc-700 rounded-2xl p-8 text-center shadow-2xl">
-            <div class="flex justify-center mb-4">
-                <svg width="150" height="110" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M110 14C62 14 26 42 12 84L0 104L16 116L36 96C52 64 78 46 110 46C142 46 168 64 184 96L204 116L220 104L208 84C194 42 158 14 110 14Z" fill="#ffffff"/>
-                    <path d="M110 20L102 44H118L110 20Z" fill="#09090b"/>
-                    <path d="M54 92C78 72 142 72 166 92L146 128H74L54 92Z" stroke="#ffffff" stroke-width="4"/>
-                    <path d="M84 102H136M92 114H128" stroke="#ffffff" stroke-width="3.5"/>
-                </svg>
-            </div>
-            <div class="text-xs uppercase tracking-[0.35em] text-zinc-400 font-bold mb-1">SAMURAY OQ-QORA TIZIMI</div>
-            <h1 class="text-4xl font-black tracking-[0.22em] text-white mb-3">ZERO THE</h1>
-            <p class="text-zinc-400 text-sm mb-6">4 Avtosalon Ombori • Ostatka, Berilganlar & Bonuslar</p>
-            <button onclick="dismissSplash()" class="btn-light-raised font-extrabold px-8 py-3 text-sm tracking-wider uppercase">
-                Tizimga o‘tish
-            </button>
-        </div>
-    </div>
-
     <!-- YUQORI PANEL -->
-    <header class="content-layer bg-[#0d0d10]/95 border-b border-zinc-800 sticky top-0 z-40 px-4 py-3">
-        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Doimiy Zero The logotipi -->
-                <div onclick="switchView('catalog')" class="btn-raised flex items-center gap-2.5 px-3.5 py-2 mr-1">
+    <header class="content-layer bg-[#0c0c0f]/95 border-b border-zinc-800 sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-[1650px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Doimiy Samuray + Zero The logotipi -->
+                <div onclick="switchView('catalog')" class="btn-samurai flex items-center gap-2 px-3.5 py-2 mr-1">
                     <svg width="24" height="24" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M110 14C62 14 26 42 12 84L0 104L16 116L36 96C52 64 78 46 110 46C142 46 168 64 184 96L204 116L220 104L208 84C194 42 158 14 110 14Z" fill="currentColor"/>
                         <path d="M54 92C78 72 142 72 166 92L146 128H74L54 92Z" stroke="currentColor" stroke-width="6"/>
@@ -184,67 +144,75 @@
                     <span class="font-black tracking-[0.14em] text-sm">ZERO THE</span>
                 </div>
 
-                <button id="nav-catalog" onclick="switchView('catalog')" class="btn-raised is-pressed font-bold px-3.5 py-2 text-sm">
+                <button id="tab-catalog" onclick="switchView('catalog')" class="tab-btn btn-samurai-light active-btn font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-boxes-stacked mr-1"></i> Katalog
                 </button>
 
-                <button id="btn-ops-tab" onclick="switchView('ops')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
-                    <i class="fa-solid fa-people-carry-box mr-1"></i> Kirim / Chiqim / Berish
+                <button id="tab-kassa" onclick="switchView('kassa')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-cash-register mr-1"></i> Kassa
                 </button>
 
-                <button id="btn-sellers-tab" onclick="switchView('sellers')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                <button id="tab-unpaid" onclick="switchView('unpaid')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-clock mr-1"></i> To‘lanmaganlar
+                </button>
+
+                <button id="tab-debt" onclick="switchView('debt')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-file-invoice-dollar mr-1"></i> Qarz
+                </button>
+
+                <button id="tab-ops" onclick="switchView('ops')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-people-carry-box mr-1"></i> Kirim/Chiqim/Berish
+                </button>
+
+                <button id="tab-sellers" onclick="switchView('sellers')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-users mr-1"></i> Sotuvchilar
                 </button>
 
-                <button id="btn-workers-tab" onclick="switchView('workers')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                <button id="tab-workers" onclick="switchView('workers')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-user-plus mr-1"></i> Ishchilar
                 </button>
 
-                <button id="btn-bonus-tab" onclick="switchView('bonus')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                <button id="tab-bonus" onclick="switchView('bonus')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-coins mr-1"></i> Bonuslar
                 </button>
 
-                <button id="btn-given-tab" onclick="switchView('given')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
-                    <i class="fa-solid fa-receipt mr-1"></i> Berilganlar (Sana)
-                </button>
-
-                <button id="btn-restrictions-tab" onclick="switchView('restrictions')" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                <button id="tab-restrictions" onclick="switchView('restrictions')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-shield-halved mr-1"></i> ROP Cheklov
                 </button>
 
-                <button id="btn-export-excel" onclick="exportExcel()" class="hidden btn-raised font-bold px-3.5 py-2 text-sm">
+                <button id="btn-export-excel" onclick="exportExcel()" class="hidden btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-file-excel mr-1"></i> Excel
                 </button>
             </div>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
                 <span id="role-badge" class="bg-zinc-900 border border-zinc-700 text-zinc-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold">
                     Oddiy ishchi
                 </span>
-                <button id="btn-login" onclick="openLogin()" class="btn-light-raised font-extrabold px-4 py-2 text-sm">
+                <button id="btn-login" onclick="openLogin()" class="btn-samurai-light font-extrabold px-4 py-2 text-sm">
                     <i class="fa-solid fa-right-to-bracket mr-1"></i> Kirish
                 </button>
-                <button id="btn-logout" onclick="logout()" class="hidden btn-raised font-bold px-4 py-2 text-sm">
+                <button id="btn-logout" onclick="logout()" class="hidden btn-samurai font-bold px-4 py-2 text-sm">
                     <i class="fa-solid fa-right-from-bracket mr-1"></i> Chiqish
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- 1. KATALOG (OSTATKA) -->
-    <main id="view-catalog" class="content-layer max-w-[1600px] w-full mx-auto px-4 py-5 flex-1">
+    <!-- 1. KATALOG (OSTATKA + SHTRIX-KOD & QR KOD) -->
+    <main id="view-catalog" class="content-layer max-w-[1650px] w-full mx-auto px-4 py-5 flex-1">
         <div id="brand-bar" class="flex flex-wrap items-center gap-2 mb-4">
-            <button onclick="setBrand('ALL', this)" class="brand-btn btn-light-raised is-pressed font-bold px-4 py-2 text-sm">Barchasi (4 ombor)</button>
-            <button onclick="setBrand('KIA', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">KIA</button>
-            <button onclick="setBrand('HAVAL', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">HAVAL</button>
-            <button onclick="setBrand('CHANGAN', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">CHANGAN</button>
-            <button onclick="setBrand('CHERY', this)" class="brand-btn btn-raised font-bold px-4 py-2 text-sm">CHERY</button>
+            <button onclick="setBrand('ALL', this)" class="brand-btn btn-samurai-light active-btn font-bold px-4 py-2 text-sm">Barchasi (4 ombor)</button>
+            <button onclick="setBrand('KIA', this)" class="brand-btn btn-samurai font-bold px-4 py-2 text-sm">KIA</button>
+            <button onclick="setBrand('HAVAL', this)" class="brand-btn btn-samurai font-bold px-4 py-2 text-sm">HAVAL</button>
+            <button onclick="setBrand('CHANGAN', this)" class="brand-btn btn-samurai font-bold px-4 py-2 text-sm">CHANGAN</button>
+            <button onclick="setBrand('CHERY', this)" class="brand-btn btn-samurai font-bold px-4 py-2 text-sm">CHERY</button>
         </div>
 
         <div class="flex flex-wrap gap-3 mb-6">
-            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Mahsulot nomi, artikul yoki shtrix-kod..."
-                class="flex-1 min-w-[240px] bg-[#141417] border border-zinc-700 focus:border-white rounded-xl px-4 py-3 text-white outline-none">
-            <button id="btn-add-product" onclick="addProductModal()" class="hidden btn-light-raised font-extrabold px-5 py-3 text-sm">
+            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Nomi, artikul, shtrix-kod yoki QR kod bo‘yicha qidirish..."
+                class="flex-1 min-w-[240px] bg-[#141418] border border-zinc-700 focus:border-white rounded-xl px-4 py-3 text-white outline-none">
+            <button id="btn-add-product" onclick="addProductModal()" class="hidden btn-samurai-light font-extrabold px-5 py-3 text-sm">
                 <i class="fa-solid fa-plus mr-1"></i> Yangi Tovar
             </button>
         </div>
@@ -252,26 +220,129 @@
         <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
     </main>
 
-    <!-- 2. KIRIM / CHIQIM / BERISH -->
+    <!-- 2. KASSA BO'LIMI -->
+    <section id="view-kassa" class="content-layer hidden max-w-[1600px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
+                <div>
+                    <h2 class="text-2xl font-black text-white">Kassa — Berilgan Tovarlar & To‘lov Nazorati</h2>
+                    <p class="text-zinc-400 text-sm">Har bir tovar yoniga alohida galichka qo‘ying yoki o‘sha odam o‘sha vaqtda olgan barcha tovarga bitta galichka bosing (o‘chib ketmaydi)</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="kassa-brand-filter" onchange="renderKassa()" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
+                        <option value="ALL">4 avtosalon</option>
+                        <option value="KIA">KIA</option>
+                        <option value="HAVAL">HAVAL</option>
+                        <option value="CHANGAN">CHANGAN</option>
+                        <option value="CHERY">CHERY</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="kassa-groups" class="space-y-5"></div>
+        </div>
+    </section>
+
+    <!-- 3. TO'LANMAGANLAR BO'LIMI -->
+    <section id="view-unpaid" class="content-layer hidden max-w-[1600px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
+                <div>
+                    <h2 class="text-2xl font-black text-white">To‘lanmagan Tovarlar Ro‘yxati</h2>
+                    <p class="text-zinc-400 text-sm">Summa va qachon berish sanasini kiriting; galichka qo‘yib to‘lansa, avtomatik To‘langanlar qatoriga o‘tadi</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-zinc-800 mb-8">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-900 text-zinc-200 text-xs uppercase">
+                            <th class="p-3">Galichka</th>
+                            <th class="p-3">Kim / Qachon berilgan</th>
+                            <th class="p-3">Brend</th>
+                            <th class="p-3">Tovar nomi</th>
+                            <th class="p-3">Artikul</th>
+                            <th class="p-3">Soni</th>
+                            <th class="p-3">Summa (so‘m)</th>
+                            <th class="p-3">Qachon berish</th>
+                            <th class="p-3">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="unpaid-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
+                </table>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-white mb-3">To‘langanlar Qatori (Avtomatik o‘tganlar)</h3>
+            <div class="overflow-x-auto rounded-xl border border-zinc-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-900 text-zinc-300 text-xs uppercase">
+                            <th class="p-3">Holat</th>
+                            <th class="p-3">Kim / Berilgan vaqt</th>
+                            <th class="p-3">Brend</th>
+                            <th class="p-3">Tovar nomi</th>
+                            <th class="p-3">Artikul</th>
+                            <th class="p-3">Soni</th>
+                            <th class="p-3">Summa</th>
+                            <th class="p-3">Qachon berish</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paid-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. QARZ BO'LIMI -->
+    <section id="view-debt" class="content-layer hidden max-w-[1600px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
+                <div>
+                    <h2 class="text-2xl font-black text-white">Qarzlar Nazorati</h2>
+                    <p class="text-zinc-400 text-sm">Qaysi brendda, kim nima olgan, qachon olgan, qancha olgan va qarz summasi • To‘langan tovar yoniga galichka qo‘yib Qarz to‘lash tugmasini bosing</p>
+                </div>
+                <button onclick="addDebtModal()" class="btn-samurai-light font-extrabold px-4 py-2.5 text-sm">
+                    <i class="fa-solid fa-plus mr-1"></i> Yangi Qarz Yozish
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-zinc-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-900 text-zinc-200 text-xs uppercase">
+                            <th class="p-3">Galichka</th>
+                            <th class="p-3">Brend</th>
+                            <th class="p-3">Kim</th>
+                            <th class="p-3">Nima olgan</th>
+                            <th class="p-3">Qachon olgan</th>
+                            <th class="p-3">Qancha olgan</th>
+                            <th class="p-3">Qarz summasi</th>
+                            <th class="p-3">Holat / Qarz to‘lash</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debt-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. KIRIM / CHIQIM / BERISH -->
     <section id="view-ops" class="content-layer hidden max-w-[1100px] w-full mx-auto px-4 py-6 flex-1">
         <div class="store-card p-6">
             <h2 class="text-2xl font-bold text-white mb-1">Kirim, Chiqim va Berish</h2>
             <p id="ops-brand-info" class="text-zinc-400 text-sm mb-5"></p>
-
             <div id="ops-blocked-banner" class="hidden bg-zinc-900 border border-white text-white p-4 rounded-xl mb-5 font-bold">
                 Siz uchun kirim/chiqim va berish amaliyoti ADMIN tomonidan cheklangan.
             </div>
-
             <div id="ops-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm text-zinc-300 mb-1">Amal turi</label>
                     <select id="op-type" onchange="toggleRecipientFields()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
-                        <option value="BERISH">Berish (Ostatkadan ayiriladi)</option>
+                        <option value="BERISH">Berish (Kassaga va To‘lanmaganlarga tushadi)</option>
                         <option value="KIRIM">Kirim (Ostatkaga qo‘shiladi)</option>
                         <option value="CHIQIM">Chiqim (Ostatkadan ayiriladi)</option>
                     </select>
                 </div>
-
                 <div id="op-brand-wrap" class="hidden">
                     <label class="block text-sm text-zinc-300 mb-1">Brend (Admin uchun)</label>
                     <select id="op-brand" onchange="populateOpProducts()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
@@ -281,38 +352,40 @@
                         <option value="CHERY">CHERY</option>
                     </select>
                 </div>
-
                 <div>
                     <label class="block text-sm text-zinc-300 mb-1">Mahsulot</label>
                     <select id="op-product" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white"></select>
                 </div>
-
                 <div>
                     <label class="block text-sm text-zinc-300 mb-1">Miqdori (dona)</label>
                     <input type="number" id="op-qty" min="1" placeholder="Masalan: 2" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                 </div>
-
                 <div id="op-worker-wrap" class="hidden">
                     <label class="block text-sm text-zinc-300 mb-1">Ishchi (Majburiy emas)</label>
                     <select id="op-worker" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                         <option value="">— Ishchi tanlanmagan (ixtiyoriy) —</option>
                     </select>
                 </div>
-
                 <div id="op-seller-wrap">
-                    <label class="block text-sm text-zinc-300 mb-1">Sotuvchi / Kimga (Majburiy emas)</label>
+                    <label class="block text-sm text-zinc-300 mb-1">Kimga / Sotuvchi (Majburiy emas)</label>
                     <select id="op-seller" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                         <option value="">— Tanlanmagan —</option>
                     </select>
                 </div>
-
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Summa (so‘m, ixtiyoriy)</label>
+                    <input type="number" id="op-amount" placeholder="Masalan: 150000" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Qachon berish sanasi (ixtiyoriy)</label>
+                    <input type="date" id="op-due-date" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                </div>
                 <div class="md:col-span-2">
                     <label class="block text-sm text-zinc-300 mb-1">Izoh</label>
                     <input type="text" id="op-note" placeholder="Qo‘shimcha izoh..." class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
                 </div>
-
                 <div class="md:col-span-2 pt-2">
-                    <button onclick="executeOp()" class="btn-light-raised w-full font-extrabold py-3.5 text-base">
+                    <button onclick="executeOp()" class="btn-samurai-light w-full font-extrabold py-3.5 text-base">
                         Amalni Tasdiqlash
                     </button>
                 </div>
@@ -320,7 +393,7 @@
         </div>
     </section>
 
-    <!-- 3. SOTUVCHILAR (ROP & ADMIN) -->
+    <!-- 6. SOTUVCHILAR -->
     <section id="view-sellers" class="content-layer hidden max-w-[1000px] w-full mx-auto px-4 py-6 flex-1">
         <div class="store-card p-6">
             <h2 class="text-2xl font-bold text-white mb-4">Sotuvchilar Ro‘yxati</h2>
@@ -332,25 +405,25 @@
                     <option value="CHERY">CHERY</option>
                 </select>
                 <input type="text" id="new-seller-name" placeholder="Yangi sotuvchi ismi..." class="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
-                <button onclick="addSeller()" class="btn-light-raised font-bold px-5 py-2.5 text-sm">Qo‘shish</button>
+                <button onclick="addSeller()" class="btn-samurai-light font-bold px-5 py-2.5 text-sm">Qo‘shish</button>
             </div>
             <div id="sellers-list" class="space-y-2.5"></div>
         </div>
     </section>
 
-    <!-- 4. ISHCHILAR QO'SHISH (ADMIN) -->
+    <!-- 7. ISHCHILAR (ADMIN) -->
     <section id="view-workers" class="content-layer hidden max-w-[1000px] w-full mx-auto px-4 py-6 flex-1">
         <div class="store-card p-6">
             <h2 class="text-2xl font-bold text-white mb-4">Ishchilar Ro‘yxati (Admin)</h2>
             <div class="flex flex-wrap gap-3 mb-6">
-                <input type="text" id="new-worker-name" placeholder="Yangi ishchi ismini kiriting..." class="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
-                <button onclick="addWorker()" class="btn-light-raised font-bold px-5 py-2.5 text-sm">Ishchi Qo‘shish</button>
+                <input type="text" id="new-worker-name" placeholder="Yangi ishchi ismi..." class="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
+                <button onclick="addWorker()" class="btn-samurai-light font-bold px-5 py-2.5 text-sm">Ishchi Qo‘shish</button>
             </div>
             <div id="workers-list" class="space-y-2.5"></div>
         </div>
     </section>
 
-    <!-- 5. BONUSLAR (ROP & ADMIN) -->
+    <!-- 8. BONUSLAR -->
     <section id="view-bonus" class="content-layer hidden max-w-[1200px] w-full mx-auto px-4 py-6 flex-1">
         <div class="store-card p-6">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
@@ -359,11 +432,10 @@
                     <p id="bonus-subtitle" class="text-zinc-400 text-sm mt-1"></p>
                 </div>
                 <div class="flex gap-2.5">
-                    <button onclick="openBonusModal('KIRIM')" class="btn-light-raised font-bold px-4 py-2.5 text-sm">+ Bonus Kirim</button>
-                    <button onclick="openBonusModal('CHIQIM')" class="btn-raised font-bold px-4 py-2.5 text-sm">- Bonus Chiqim</button>
+                    <button onclick="openBonusModal('KIRIM')" class="btn-samurai-light font-bold px-4 py-2.5 text-sm">+ Bonus Kirim</button>
+                    <button onclick="openBonusModal('CHIQIM')" class="btn-samurai font-bold px-4 py-2.5 text-sm">- Bonus Chiqim</button>
                 </div>
             </div>
-
             <div id="bonus-balance-card" class="bg-zinc-900 border border-zinc-700 rounded-xl p-4 mb-5">
                 <div class="text-zinc-400 text-sm">Qoldiq Bonus Balansi</div>
                 <div id="bonus-balance-val" class="text-3xl font-extrabold text-white mt-1">0 so‘m</div>
@@ -371,7 +443,6 @@
             <div id="bonus-hidden-banner" class="hidden bg-zinc-900 border border-zinc-500 text-zinc-200 rounded-xl p-4 mb-5 font-semibold">
                 Bonus balansi ADMIN tomonidan yashirilgan.
             </div>
-
             <div class="overflow-x-auto rounded-xl border border-zinc-800">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -381,7 +452,6 @@
                             <th class="p-3">Turi</th>
                             <th class="p-3">Summa</th>
                             <th class="p-3">Izoh</th>
-                            <th id="bonus-actions-th" class="hidden p-3">Tahrir</th>
                         </tr>
                     </thead>
                     <tbody id="bonus-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
@@ -390,63 +460,11 @@
         </div>
     </section>
 
-    <!-- 6. BERILGANLAR TARIXI (1-DEKABRDAN 10-DEKABRGACHA FILTR, O'CHMAYDI, KASSA VA ADMIN) -->
-    <section id="view-given" class="content-layer hidden max-w-[1400px] w-full mx-auto px-4 py-6 flex-1">
-        <div class="store-card p-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-                <div>
-                    <h2 class="text-2xl font-bold text-white">Kimga Nima Berilgani (Sana bo‘yicha)</h2>
-                    <p class="text-zinc-400 text-sm">Yil, oy, kun, soat va daqiqasi bilan saqlanadi • Hech qachon o‘chirilmaydi</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-end gap-3 bg-zinc-900/90 border border-zinc-800 p-4 rounded-xl mb-5">
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Boshlanish sanasi</label>
-                    <input type="date" id="date-from" value="2026-12-01" onchange="renderGiven()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Tugash sanasi</label>
-                    <input type="date" id="date-to" value="2026-12-10" onchange="renderGiven()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Avtosalon</label>
-                    <select id="given-brand-filter" onchange="renderGiven()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm">
-                        <option value="ALL">4 ta avtosalon</option>
-                        <option value="KIA">KIA</option>
-                        <option value="HAVAL">HAVAL</option>
-                        <option value="CHANGAN">CHANGAN</option>
-                        <option value="CHERY">CHERY</option>
-                    </select>
-                </div>
-                <button onclick="setDec1To10()" class="btn-raised font-bold px-4 py-2 text-xs">1–10 Dekabr</button>
-            </div>
-
-            <div class="overflow-x-auto rounded-xl border border-zinc-800">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-zinc-900 text-zinc-200 text-sm">
-                            <th class="p-3">Yil-Oy-Kun Soat:Daqiqa</th>
-                            <th class="p-3">Avtosalon</th>
-                            <th class="p-3">Mahsulot</th>
-                            <th class="p-3">Nechta</th>
-                            <th class="p-3">Ishchi</th>
-                            <th class="p-3">Kimga berildi</th>
-                            <th class="p-3">Izoh</th>
-                            <th id="given-edit-th" class="hidden p-3">Tahrir</th>
-                        </tr>
-                    </thead>
-                    <tbody id="given-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- 7. HAR BIR ROP UCHUN ALOHIDA CHEKLOVLAR (ADMIN) -->
+    <!-- 9. ROP CHEKLOVLAR (ADMIN) -->
     <section id="view-restrictions" class="content-layer hidden max-w-[1200px] w-full mx-auto px-4 py-6 flex-1">
         <div class="store-card p-6">
             <h2 class="text-2xl font-bold text-white mb-2">Har bir ROP uchun alohida cheklovlar</h2>
-            <p class="text-zinc-400 text-sm mb-6">Har bir ROP mustaqil boshqariladi — bittasiga qo‘yilgan cheklov boshqasiga o‘tmaydi.</p>
+            <p class="text-zinc-400 text-sm mb-6">Har bir ROP mustaqil boshqariladi.</p>
             <div id="restrictions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
         </div>
     </section>
@@ -456,7 +474,7 @@
         <div class="store-card max-w-md w-full p-6">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-xl font-bold text-white">ZERO THE — Kirish</h3>
-                <button onclick="closeLogin()" class="btn-raised px-3 py-1 text-lg">&times;</button>
+                <button onclick="closeLogin()" class="btn-samurai px-3 py-1 text-lg">&times;</button>
             </div>
             <div class="space-y-4">
                 <div>
@@ -468,7 +486,7 @@
                     <input type="password" id="login-pass" placeholder="Parol" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white outline-none">
                 </div>
                 <p id="login-msg" class="hidden text-zinc-200 bg-zinc-800 border border-zinc-500 rounded-lg px-3 py-2 text-sm font-semibold"></p>
-                <button onclick="doLogin()" class="btn-light-raised w-full font-extrabold py-3 text-sm">Kirish</button>
+                <button onclick="doLogin()" class="btn-samurai-light w-full font-extrabold py-3 text-sm">Kirish</button>
             </div>
         </div>
     </div>
@@ -478,7 +496,7 @@
         <div class="store-card max-w-md w-full p-6">
             <div class="flex justify-between items-center mb-4">
                 <h3 id="bonus-modal-title" class="text-xl font-bold text-white">Bonus</h3>
-                <button onclick="closeBonusModal()" class="btn-raised px-3 py-1 text-lg">&times;</button>
+                <button onclick="closeBonusModal()" class="btn-samurai px-3 py-1 text-lg">&times;</button>
             </div>
             <div class="space-y-4">
                 <div id="bonus-target-wrap" class="hidden">
@@ -498,7 +516,7 @@
                     <label class="block text-sm text-zinc-300 mb-1">Izoh</label>
                     <input type="text" id="bonus-note" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white">
                 </div>
-                <button onclick="saveBonus()" class="btn-light-raised w-full font-bold py-3 text-sm">Saqlash</button>
+                <button onclick="saveBonus()" class="btn-samurai-light w-full font-bold py-3 text-sm">Saqlash</button>
             </div>
         </div>
     </div>
@@ -506,7 +524,6 @@
     <div id="toast" class="hidden fixed bottom-5 right-5 bg-white text-zinc-950 border border-zinc-400 font-bold px-5 py-3 rounded-xl shadow-2xl z-50"></div>
 
     <script>
-        // Google Apps Script Web App URL manzilingizni shu yerga qo'ying
         const SCRIPT_URL = "SIZNING_GOOGLE_APPS_SCRIPT_URL_MANZILINGIZ";
 
         const ACCOUNTS = {
@@ -520,68 +537,63 @@
 
         const ROP_KEYS = ["kiarop", "havalrop", "changanrop", "cheryrop"];
 
-        let ropRestrictions = JSON.parse(localStorage.getItem("zt_rop_restrictions")) || {
+        let ropRestrictions = JSON.parse(localStorage.getItem("zt2_restrictions")) || {
             kiarop:     { blockLogin: false, blockOps: false, hideBonusBalance: false },
             havalrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false },
             changanrop: { blockLogin: false, blockOps: false, hideBonusBalance: false },
             cheryrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false }
         };
 
-        let sellersByBrand = JSON.parse(localStorage.getItem("zt_sellers")) || {
+        let sellersByBrand = JSON.parse(localStorage.getItem("zt2_sellers")) || {
             KIA:     ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "HAYITBOY"],
             HAVAL:   ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "HAYITBOY"],
             CHANGAN: ["UMIRBEK", "FERUZ", "XASANBOY", "AKBAR", "HAYITBOY"],
             CHERY:   ["ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR", "FERUZ", "UMIRBEK", "HAYITBOY"]
         };
 
-        let workersList = JSON.parse(localStorage.getItem("zt_workers")) || [
+        let workersList = JSON.parse(localStorage.getItem("zt2_workers")) || [
             "UMIRBEK", "FERUZ", "HAYITBOY", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "XASANBOY", "AKBAR", "ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR"
         ];
 
-        // Boshlang'ich to'liq ostatkalar
-        let products = JSON.parse(localStorage.getItem("zt_products")) || [
-            { id: 1,  brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-",           barcode: "-", stock: 9 },
-            { id: 2,  brand: "KIA",     name: "CVTF SP-CVT1 1L",                    artikul: "04500-00A61", barcode: "-", stock: 53 },
-            { id: 3,  brand: "KIA",     name: "LSD GEAR OIL SYN PLUS GL-5 1L",      artikul: "02100-00121", barcode: "-", stock: 12 },
-            { id: 4,  brand: "KIA",     name: "ATF SP-IV RR 8(SPEED) 1L",           artikul: "04500-00117", barcode: "-", stock: 23 },
-            { id: 5,  brand: "KIA",     name: "FILTER ASSY-ENGINE OIL",             artikul: "26300 35505", barcode: "-", stock: 54 },
-            { id: 6,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2J001", barcode: "-", stock: 128 },
-            { id: 7,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2S001", barcode: "-", stock: 212 },
-            { id: 8,  brand: "KIA",     name: "CARTRIDGE-FUEL",                     artikul: "0K60C 23570", barcode: "-", stock: 10 },
-            { id: 9,  brand: "HAVAL",   name: "ENGINE OIL 5W-30 SN 4L",             artikul: "HV-5W30-4L",  barcode: "-", stock: 34 },
-            { id: 10, brand: "HAVAL",   name: "OIL FILTER ASSY HAVAL",              artikul: "HV-OF-01",    barcode: "-", stock: 48 },
-            { id: 11, brand: "CHANGAN", name: "AIR FILTER ELEMENT CHANGAN",         artikul: "CH-AF-01",    barcode: "-", stock: 29 },
-            { id: 12, brand: "CHANGAN", name: "DCT TRANSMISSION FLUID 1L",          artikul: "CH-DCT-1L",   barcode: "-", stock: 41 },
-            { id: 13, brand: "CHERY",   name: "OIL FILTER ELEMENT CHERY",           artikul: "CR-OF-01",    barcode: "-", stock: 38 },
-            { id: 14, brand: "CHERY",   name: "CABIN AIR FILTER CHERY",             artikul: "CR-CAF-01",   barcode: "-", stock: 27 }
+        let products = JSON.parse(localStorage.getItem("zt2_products")) || [
+            { id: 1,  brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-",           barcode: "-", qrCode: "-", stock: 9 },
+            { id: 2,  brand: "KIA",     name: "CVTF SP-CVT1 1L",                    artikul: "04500-00A61", barcode: "-", qrCode: "-", stock: 53 },
+            { id: 3,  brand: "KIA",     name: "LSD GEAR OIL SYN PLUS GL-5 1L",      artikul: "02100-00121", barcode: "-", qrCode: "-", stock: 12 },
+            { id: 4,  brand: "KIA",     name: "ATF SP-IV RR 8(SPEED) 1L",           artikul: "04500-00117", barcode: "-", qrCode: "-", stock: 23 },
+            { id: 5,  brand: "KIA",     name: "FILTER ASSY-ENGINE OIL",             artikul: "26300 35505", barcode: "-", qrCode: "-", stock: 54 },
+            { id: 6,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2J001", barcode: "-", qrCode: "-", stock: 128 },
+            { id: 7,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2S001", barcode: "-", qrCode: "-", stock: 212 },
+            { id: 8,  brand: "KIA",     name: "CARTRIDGE-FUEL",                     artikul: "0K60C 23570", barcode: "-", qrCode: "-", stock: 10 },
+            { id: 9,  brand: "HAVAL",   name: "ENGINE OIL 5W-30 SN 4L",             artikul: "HV-5W30-4L",  barcode: "-", qrCode: "-", stock: 34 },
+            { id: 10, brand: "HAVAL",   name: "OIL FILTER ASSY HAVAL",              artikul: "HV-OF-01",    barcode: "-", qrCode: "-", stock: 48 },
+            { id: 11, brand: "CHANGAN", name: "AIR FILTER ELEMENT CHANGAN",         artikul: "CH-AF-01",    barcode: "-", qrCode: "-", stock: 29 },
+            { id: 12, brand: "CHANGAN", name: "DCT TRANSMISSION FLUID 1L",          artikul: "CH-DCT-1L",   barcode: "-", qrCode: "-", stock: 41 },
+            { id: 13, brand: "CHERY",   name: "OIL FILTER ELEMENT CHERY",           artikul: "CR-OF-01",    barcode: "-", qrCode: "-", stock: 38 },
+            { id: 14, brand: "CHERY",   name: "CABIN AIR FILTER CHERY",             artikul: "CR-CAF-01",   barcode: "-", qrCode: "-", stock: 27 }
         ];
 
-        // Berilgan mahsulotlar (hech qachon o'chirilmaydi)
-        let givenRecords = JSON.parse(localStorage.getItem("zt_given_records")) || [];
-        let bonusLog = JSON.parse(localStorage.getItem("zt_bonus_log")) || [];
-        let session = JSON.parse(localStorage.getItem("zt_session")) || null;
+        // Berilgan yozuvlar: har bir tovar alohida va batchId (bir vaqtda bitta odamga berilgan guruh) bilan saqlanadi
+        let givenRecords = JSON.parse(localStorage.getItem("zt2_given")) || [];
+        let debtRecords = JSON.parse(localStorage.getItem("zt2_debts")) || [];
+        let bonusLog = JSON.parse(localStorage.getItem("zt2_bonus")) || [];
+        let session = JSON.parse(localStorage.getItem("zt2_session")) || null;
         let activeBrandFilter = "ALL";
         let currentBonusType = "KIRIM";
 
-        function dismissSplash() {
-            document.getElementById("splash-overlay").classList.add("hidden-splash");
-        }
-
-        function formatYearMonthDayHourMin() {
+        function nowStamp() {
             const d = new Date();
-            const pad = n => String(n).padStart(2, "0");
-            const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-            const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-            return { full: `${dateStr} ${timeStr}`, dateStr, timeStr };
+            const p = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
         }
 
-        function saveAll(eventType = "SYNC", payload = {}) {
-            localStorage.setItem("zt_rop_restrictions", JSON.stringify(ropRestrictions));
-            localStorage.setItem("zt_sellers", JSON.stringify(sellersByBrand));
-            localStorage.setItem("zt_workers", JSON.stringify(workersList));
-            localStorage.setItem("zt_products", JSON.stringify(products));
-            localStorage.setItem("zt_given_records", JSON.stringify(givenRecords));
-            localStorage.setItem("zt_bonus_log", JSON.stringify(bonusLog));
+        function saveAll(action = "syncAll", extra = {}) {
+            localStorage.setItem("zt2_restrictions", JSON.stringify(ropRestrictions));
+            localStorage.setItem("zt2_sellers", JSON.stringify(sellersByBrand));
+            localStorage.setItem("zt2_workers", JSON.stringify(workersList));
+            localStorage.setItem("zt2_products", JSON.stringify(products));
+            localStorage.setItem("zt2_given", JSON.stringify(givenRecords));
+            localStorage.setItem("zt2_debts", JSON.stringify(debtRecords));
+            localStorage.setItem("zt2_bonus", JSON.stringify(bonusLog));
 
             if (SCRIPT_URL && !SCRIPT_URL.includes("SIZNING_GOOGLE_APPS_SCRIPT_URL")) {
                 fetch(SCRIPT_URL, {
@@ -589,14 +601,16 @@
                     mode: "no-cors",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        eventType,
-                        updatedAt: formatYearMonthDayHourMin().full,
-                        payload,
+                        action,
+                        role: session ? session.role : "worker",
+                        updatedAt: nowStamp(),
                         products,
                         givenRecords,
+                        debtRecords,
                         bonusLog,
                         workersList,
-                        sellersByBrand
+                        sellersByBrand,
+                        ...extra
                     })
                 }).catch(() => {});
             }
@@ -633,35 +647,33 @@
                 msg.classList.remove("hidden");
                 return;
             }
-
             if (ACCOUNTS[u].role === "rop" && ropRestrictions[u]?.blockLogin) {
-                msg.textContent = `${ACCOUNTS[u].label} saytga kirishi ADMIN tomonidan cheklangan!`;
+                msg.textContent = `${ACCOUNTS[u].label} kirishi ADMIN tomonidan cheklangan!`;
                 msg.classList.remove("hidden");
                 return;
             }
 
             session = { username: u, ...ACCOUNTS[u] };
-            localStorage.setItem("zt_session", JSON.stringify(session));
+            localStorage.setItem("zt2_session", JSON.stringify(session));
             closeLogin();
             applyUI();
-            if (session.role === "kassa") switchView("given");
+            if (session.role === "kassa") switchView("kassa");
             else switchView("catalog");
             toast(`Xush kelibsiz, ${session.label}`);
         }
 
         function logout() {
             session = null;
-            localStorage.removeItem("zt_session");
+            localStorage.removeItem("zt2_session");
             activeBrandFilter = "ALL";
             applyUI();
             switchView("catalog");
-            toast("Tizimdan chiqildi");
+            toast("Chiqildi");
         }
 
         function applyUI() {
             const isAdmin = session && session.role === "admin";
             const isRop = session && session.role === "rop";
-            const isKassa = session && session.role === "kassa";
 
             if (isRop && ropRestrictions[session.username]?.blockLogin) {
                 logout();
@@ -671,27 +683,23 @@
             document.getElementById("btn-login").classList.toggle("hidden", !!session);
             document.getElementById("btn-logout").classList.toggle("hidden", !session);
 
-            document.getElementById("btn-ops-tab").classList.toggle("hidden", !(isAdmin || isRop));
-            document.getElementById("btn-sellers-tab").classList.toggle("hidden", !(isAdmin || isRop));
-            document.getElementById("btn-workers-tab").classList.toggle("hidden", !isAdmin);
-            document.getElementById("btn-bonus-tab").classList.toggle("hidden", !(isAdmin || isRop));
-            document.getElementById("btn-given-tab").classList.toggle("hidden", !(isAdmin || isKassa));
-            document.getElementById("btn-restrictions-tab").classList.toggle("hidden", !isAdmin);
+            document.getElementById("tab-ops").classList.toggle("hidden", !(isAdmin || isRop));
+            document.getElementById("tab-sellers").classList.toggle("hidden", !(isAdmin || isRop));
+            document.getElementById("tab-workers").classList.toggle("hidden", !isAdmin);
+            document.getElementById("tab-bonus").classList.toggle("hidden", !(isAdmin || isRop));
+            document.getElementById("tab-restrictions").classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-export-excel").classList.toggle("hidden", !isAdmin);
             document.getElementById("btn-add-product").classList.toggle("hidden", !isAdmin);
-            document.getElementById("bonus-actions-th").classList.toggle("hidden", !isAdmin);
-            document.getElementById("bonus-target-wrap").classList.toggle("hidden", !isAdmin);
-            document.getElementById("given-edit-th").classList.toggle("hidden", !isAdmin);
 
             const badge = document.getElementById("role-badge");
             if (!session) {
-                badge.textContent = "Oddiy ishchi (Ostatka ko‘rish)";
+                badge.textContent = "Oddiy ishchi";
                 document.getElementById("brand-bar").classList.remove("hidden");
             } else if (isAdmin) {
                 badge.textContent = "ADMIN";
                 document.getElementById("brand-bar").classList.remove("hidden");
-            } else if (isKassa) {
-                badge.textContent = "KASSA (Berilganlar ko‘rish)";
+            } else if (session.role === "kassa") {
+                badge.textContent = "KASSA";
                 document.getElementById("brand-bar").classList.add("hidden");
             } else {
                 activeBrandFilter = session.brand;
@@ -703,33 +711,42 @@
         }
 
         function switchView(name) {
-            if (!session && name !== "catalog") {
-                toast("Bu bo‘lim uchun tizimga kiring!");
+            // Kassa tugmasi hamma uchun ko'rinadi; agar kassa bo'lmasa va boshqa rol bo'lsa ham tekshiramiz
+            if (name === "kassa" && session && !["kassa", "admin"].includes(session.role)) {
+                toast("Kassa bo‘limiga faqat Kassa yoki Admin kiradi!");
                 return;
             }
-            if (session && session.role === "kassa" && name !== "given") {
-                toast("Kassa faqat 4 avtosalon berilganlarini ko‘radi!");
+            if (["ops", "sellers", "bonus"].includes(name) && (!session || !["admin", "rop"].includes(session.role))) {
+                toast("Bu bo‘lim faqat ROP va Admin uchun!");
                 return;
             }
-            if (session && session.role === "rop" && !["catalog", "ops", "sellers", "bonus"].includes(name)) {
-                toast("Ruxsat berilmagan bo‘lim!");
+            if (["workers", "restrictions"].includes(name) && (!session || session.role !== "admin")) {
+                toast("Bu bo‘lim faqat Admin uchun!");
                 return;
             }
 
-            ["catalog", "ops", "sellers", "workers", "bonus", "given", "restrictions"].forEach(v => {
+            ["catalog", "kassa", "unpaid", "debt", "ops", "sellers", "workers", "bonus", "restrictions"].forEach(v => {
                 document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
             });
 
-            document.querySelectorAll("header .btn-raised, header .btn-light-raised").forEach(b => b.classList.remove("is-pressed"));
-            const mapBtn = { catalog: "nav-catalog", ops: "btn-ops-tab", sellers: "btn-sellers-tab", workers: "btn-workers-tab", bonus: "btn-bonus-tab", given: "btn-given-tab", restrictions: "btn-restrictions-tab" };
-            if (mapBtn[name]) document.getElementById(mapBtn[name])?.classList.add("is-pressed");
+            document.querySelectorAll("header .tab-btn").forEach(b => {
+                b.classList.remove("btn-samurai-light", "active-btn");
+                b.classList.add("btn-samurai");
+            });
+            const activeTabBtn = document.getElementById("tab-" + name);
+            if (activeTabBtn) {
+                activeTabBtn.classList.remove("btn-samurai");
+                activeTabBtn.classList.add("btn-samurai-light", "active-btn");
+            }
 
             if (name === "catalog") renderCatalog();
+            if (name === "kassa") renderKassa();
+            if (name === "unpaid") renderUnpaidAndPaid();
+            if (name === "debt") renderDebts();
             if (name === "ops") prepareOps();
             if (name === "sellers") renderSellers();
             if (name === "workers") renderWorkers();
             if (name === "bonus") renderBonus();
-            if (name === "given") renderGiven();
             if (name === "restrictions") renderRestrictions();
         }
 
@@ -737,12 +754,13 @@
             if (session && session.role === "rop") return;
             activeBrandFilter = brand;
             document.querySelectorAll(".brand-btn").forEach(b => {
-                b.className = "brand-btn btn-raised font-bold px-4 py-2 text-sm";
+                b.className = "brand-btn btn-samurai font-bold px-4 py-2 text-sm";
             });
-            btn.className = "brand-btn btn-light-raised is-pressed font-bold px-4 py-2 text-sm";
+            btn.className = "brand-btn btn-samurai-light active-btn font-bold px-4 py-2 text-sm";
             renderCatalog();
         }
 
+        // KATALOG + SHTRIX-KOD & QR KOD QO'SHISH / QAYTA KIRITISH / O'CHIRISH
         function renderCatalog() {
             const grid = document.getElementById("catalog-grid");
             const q = document.getElementById("search-input").value.toLowerCase().trim();
@@ -751,7 +769,11 @@
 
             const list = products.filter(p => {
                 const bOk = allowedBrand === "ALL" || p.brand === allowedBrand;
-                const sOk = p.name.toLowerCase().includes(q) || p.artikul.toLowerCase().includes(q) || p.barcode.toLowerCase().includes(q);
+                const sOk =
+                    p.name.toLowerCase().includes(q) ||
+                    p.artikul.toLowerCase().includes(q) ||
+                    String(p.barcode || "").toLowerCase().includes(q) ||
+                    String(p.qrCode || "").toLowerCase().includes(q);
                 return bOk && sOk;
             });
 
@@ -767,38 +789,84 @@
                                 <span class="stock-badge-large ${stClass}">${p.stock} dona</span>
                             </div>
                             <h3 class="text-white font-bold text-base mb-3">${p.name}</h3>
-                            <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 mb-3 space-y-1">
+                            <div class="bg-zinc-950/95 border border-zinc-800 rounded-xl p-3 mb-3 space-y-1">
                                 <div class="flex justify-between meta-row-large border-b border-zinc-800/80 pb-1">
                                     <span class="meta-label-large">Artikul:</span>
                                     <span class="meta-value-large">${p.artikul}</span>
                                 </div>
-                                <div class="flex justify-between meta-row-large pt-1">
+                                <div class="flex justify-between meta-row-large border-b border-zinc-800/80 pb-1">
                                     <span class="meta-label-large">Shtrix-kod:</span>
-                                    <span class="meta-value-large">${p.barcode}</span>
+                                    <span class="meta-value-large">${p.barcode || "-"}</span>
+                                </div>
+                                <div class="flex justify-between meta-row-large pt-1">
+                                    <span class="meta-label-large">QR kod:</span>
+                                    <span class="meta-value-large">${p.qrCode || "-"}</span>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <div class="grid grid-cols-2 gap-2 mb-2.5">
-                                <button onclick="copyText('${safeName}', 'Nomi')" class="btn-raised font-bold py-2 px-3 text-xs">
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <button onclick="copyText('${safeName}', 'Nomi')" class="btn-samurai font-bold py-2 px-3 text-xs">
                                     <i class="fa-regular fa-copy mr-1"></i> Nomi
                                 </button>
-                                <button onclick="copyText('${safeArt}', 'Artikul')" class="btn-raised font-bold py-2 px-3 text-xs">
+                                <button onclick="copyText('${safeArt}', 'Artikul')" class="btn-samurai font-bold py-2 px-3 text-xs">
                                     <i class="fa-regular fa-copy mr-1"></i> Artikul
                                 </button>
                             </div>
 
+                            <!-- Shtrix-kod va QR kod qo'shish / qayta kiritish / o'chirish -->
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <button onclick="setCode(${p.id}, 'barcode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
+                                    Shtrix (+/Qayta)
+                                </button>
+                                <button onclick="clearCode(${p.id}, 'barcode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
+                                    Shtrix o‘chirish
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <button onclick="setCode(${p.id}, 'qrCode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
+                                    QR (+/Qayta)
+                                </button>
+                                <button onclick="clearCode(${p.id}, 'qrCode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
+                                    QR o‘chirish
+                                </button>
+                            </div>
+
                             ${isAdmin ? `
-                                <div class="flex gap-2">
-                                    <button onclick="adminEditStock(${p.id})" class="btn-light-raised flex-1 font-extrabold py-2 text-xs">Ostatka o‘zgartirish</button>
-                                    <button onclick="adminDeleteProduct(${p.id})" class="btn-raised font-bold px-3 py-2 text-xs"><i class="fa-solid fa-trash"></i></button>
+                                <div class="flex gap-2 mt-2">
+                                    <button onclick="adminEditStock(${p.id})" class="btn-samurai-light flex-1 font-extrabold py-2 text-xs">Ostatka o‘zgartirish</button>
+                                    <button onclick="adminDeleteProduct(${p.id})" class="btn-samurai font-bold px-3 py-2 text-xs"><i class="fa-solid fa-trash"></i></button>
                                 </div>
                             ` : ""}
                         </div>
                     </div>
                 `;
             }).join("");
+        }
+
+        function setCode(id, field) {
+            if (session && session.role === "kassa") return toast("Kassada kod o‘zgartirilmaydi!");
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            const label = field === "barcode" ? "Shtrix-kod" : "QR kod";
+            const val = prompt(`${p.name}\n${label} kiriting (yangi yoki qayta):`, p[field] && p[field] !== "-" ? p[field] : "");
+            if (val !== null) {
+                p[field] = val.trim() || "-";
+                saveAll("updateCode", { id: p.id, field, value: p[field] });
+                renderCatalog();
+                toast(`${label} saqlandi`);
+            }
+        }
+
+        function clearCode(id, field) {
+            if (session && session.role === "kassa") return toast("Kassada kod o‘chirilmaydi!");
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            p[field] = "-";
+            saveAll("clearCode", { id: p.id, field });
+            renderCatalog();
+            toast("Kod o‘chirildi");
         }
 
         function addProductModal() {
@@ -809,11 +877,12 @@
             if (!name) return;
             const artikul = prompt("Artikul:", "-") || "-";
             const barcode = prompt("Shtrix-kod:", "-") || "-";
-            const stock = Number(prompt("Ostatka (dona):", "0") || 0);
-            products.unshift({ id: Date.now(), brand, name, artikul, barcode, stock });
-            saveAll("ADD_PRODUCT", { brand, name, stock });
+            const qrCode = prompt("QR kod:", "-") || "-";
+            const stock = Math.max(0, Number(prompt("Ostatka:", "0") || 0));
+            products.unshift({ id: Date.now(), brand, name, artikul, barcode, qrCode, stock });
+            saveAll("addProduct");
             renderCatalog();
-            toast("Yangi tovar qo‘shildi va saqlandi");
+            toast("Tovar qo‘shildi");
         }
 
         function adminEditStock(id) {
@@ -822,27 +891,351 @@
             const val = prompt(`${p.brand} — ${p.name}\nYangi ostatka:`, p.stock);
             if (val !== null && !isNaN(val)) {
                 p.stock = Math.max(0, Number(val));
-                saveAll("EDIT_STOCK", { id: p.id, name: p.name, stock: p.stock });
+                saveAll("processAction");
                 renderCatalog();
-                toast("Ostatka yangilandi");
+                toast("Ostatka o‘zgartirildi");
             }
         }
 
         function adminDeleteProduct(id) {
             if (!confirm("Tovarni o‘chirasizmi?")) return;
             products = products.filter(x => x.id !== id);
-            saveAll("DELETE_PRODUCT", { id });
+            saveAll("deleteProduct");
             renderCatalog();
             toast("Tovar o‘chirildi");
         }
 
+        // KASSA BO'LIMI: har bir tovar yonida galichka + bir vaqtda bitta odam olgan barcha tovarga bitta galichka
+        function renderKassa() {
+            const container = document.getElementById("kassa-groups");
+            const brFilter = document.getElementById("kassa-brand-filter").value;
+            const canCheck = session && ["kassa", "admin"].includes(session.role);
+            const isAdmin = session && session.role === "admin";
+
+            const filtered = givenRecords.filter(r => brFilter === "ALL" || r.brand === brFilter);
+            if (!filtered.length) {
+                container.innerHTML = `<div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 text-center text-zinc-400">Hali berilgan tovarlar yo‘q.</div>`;
+                return;
+            }
+
+            // batchId bo'yicha guruhlash (bir odam o'sha vaqtda olgan barcha narsalar)
+            const groups = [];
+            const map = new Map();
+            filtered.forEach(rec => {
+                const gid = rec.batchId || `${rec.time}_${rec.person}`;
+                if (!map.has(gid)) {
+                    const grp = {
+                        gid,
+                        time: rec.time,
+                        person: rec.person,
+                        brand: rec.brand,
+                        items: []
+                    };
+                    map.set(gid, grp);
+                    groups.push(grp);
+                }
+                map.get(gid).items.push(rec);
+            });
+
+            container.innerHTML = groups.map(grp => {
+                const allChecked = grp.items.length > 0 && grp.items.every(it => it.paid === true);
+                return `
+                    <div class="bg-zinc-950/90 border border-zinc-800 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3 mb-3">
+                            <div>
+                                <span class="text-xs font-extrabold bg-zinc-800 text-white px-2.5 py-1 rounded mr-2">${grp.brand}</span>
+                                <span class="font-bold text-white">${grp.person}</span>
+                                <span class="text-xs text-zinc-400 ml-2 font-mono">${grp.time}</span>
+                            </div>
+
+                            <label class="flex items-center gap-2 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-xl cursor-pointer">
+                                <input type="checkbox" ${allChecked ? "checked" : ""} ${!canCheck ? "disabled" : ""}
+                                    onchange="toggleGroupPaid('${grp.gid}', this.checked)" class="locked-check">
+                                <span class="text-xs font-extrabold text-white">Barchasiga galichka (shu vaqtdagi hammasi)</span>
+                            </label>
+                        </div>
+
+                        <div class="divide-y divide-zinc-800/80">
+                            ${grp.items.map(it => `
+                                <div class="py-2.5 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" ${it.paid ? "checked" : ""} ${!canCheck ? "disabled" : ""}
+                                            onchange="toggleSinglePaid(${it.id}, this.checked)" class="locked-check">
+                                        <div>
+                                            <div class="font-bold text-white text-sm">${it.productName} <span class="text-zinc-300">(${it.qty} dona)</span></div>
+                                            <div class="text-xs text-zinc-400">Artikul: ${it.artikul} • ${it.paid ? "TO‘LANGAN (doimiy)" : "TO‘LANMAGAN"}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold px-2.5 py-1 rounded ${it.paid ? "bg-white text-zinc-950" : "bg-zinc-900 text-zinc-300 border border-zinc-700"}">
+                                            ${it.paid ? "☑ To‘langan" : "☐ Kutilmoqda"}
+                                        </span>
+                                        ${isAdmin ? `<button onclick="adminEditGiven(${it.id})" class="btn-samurai px-2.5 py-1 text-xs font-bold">Tahrir</button>` : ""}
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Galichka qo'yilganda o'chib ketmaydi va o'zgarib qolmaydi (qayta olishni bloklaymiz)
+        function toggleSinglePaid(id, checked) {
+            if (!session || !["kassa", "admin"].includes(session.role)) {
+                toast("Galichka qo‘yish uchun Kassa yoki Admin huquqi kerak!");
+                renderKassa();
+                return;
+            }
+            const item = givenRecords.find(r => r.id === id);
+            if (!item) return;
+
+            if (item.paid === true && !checked && session.role !== "admin") {
+                toast("Qo‘yilgan galichka o‘chib ketmaydi (faqat Admin o‘zgartira oladi)!");
+                renderKassa();
+                return;
+            }
+
+            item.paid = Boolean(checked);
+            if (item.paid) item.paidAt = nowStamp();
+            saveAll("kassaCheck", { id, paid: item.paid });
+            renderKassa();
+            renderUnpaidAndPaid();
+            toast(item.paid ? "Galichka qo‘yildi va saqlandi" : "Holat yangilandi");
+        }
+
+        function toggleGroupPaid(gid, checked) {
+            if (!session || !["kassa", "admin"].includes(session.role)) {
+                toast("Galichka qo‘yish uchun Kassa yoki Admin huquqi kerak!");
+                renderKassa();
+                return;
+            }
+            const targets = givenRecords.filter(r => (r.batchId || `${r.time}_${r.person}`) === gid);
+            if (!checked && session.role !== "admin" && targets.some(t => t.paid)) {
+                toast("Qo‘yilgan galichkalar o‘chib ketmaydi!");
+                renderKassa();
+                return;
+            }
+            const stamp = nowStamp();
+            targets.forEach(t => {
+                t.paid = Boolean(checked);
+                if (t.paid) t.paidAt = stamp;
+            });
+            saveAll("kassaGroupCheck", { gid, paid: Boolean(checked) });
+            renderKassa();
+            renderUnpaidAndPaid();
+            toast("Shu vaqtdagi barcha tovarlarga galichka qo‘yildi");
+        }
+
+        // TO'LANMAGANLAR VA AVTOMATIK TO'LANGANLAR QATORI
+        function renderUnpaidAndPaid() {
+            const unpaidList = givenRecords.filter(r => !r.paid);
+            const paidList = givenRecords.filter(r => r.paid);
+            const canEdit = session && ["kassa", "admin"].includes(session.role);
+
+            document.getElementById("unpaid-tbody").innerHTML = unpaidList.map(r => `
+                <tr>
+                    <td class="p-3">
+                        <input type="checkbox" ${!canEdit ? "disabled" : ""} onchange="markUnpaidPaid(${r.id}, this.checked)" class="locked-check">
+                    </td>
+                    <td class="p-3">
+                        <div class="font-bold text-white">${r.person}</div>
+                        <div class="text-xs font-mono text-zinc-400">${r.time}</div>
+                    </td>
+                    <td class="p-3 font-bold text-white">${r.brand}</td>
+                    <td class="p-3 font-semibold text-white">${r.productName}</td>
+                    <td class="p-3 font-mono text-zinc-300">${r.artikul}</td>
+                    <td class="p-3 font-extrabold text-white">${r.qty} dona</td>
+                    <td class="p-3">
+                        <input type="number" value="${r.amount || ""}" ${!canEdit ? "disabled" : ""}
+                            onchange="updateUnpaidField(${r.id}, 'amount', Number(this.value))"
+                            placeholder="Summa..." class="w-28 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white text-xs">
+                    </td>
+                    <td class="p-3">
+                        <input type="date" value="${r.dueDate || ""}" ${!canEdit ? "disabled" : ""}
+                            onchange="updateUnpaidField(${r.id}, 'dueDate', this.value)"
+                            class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white text-xs">
+                    </td>
+                    <td class="p-3">
+                        <button onclick="markUnpaidPaid(${r.id}, true)" ${!canEdit ? "disabled" : ""} class="btn-samurai-light px-3 py-1.5 text-xs font-extrabold">
+                            To‘landi
+                        </button>
+                    </td>
+                </tr>
+            `).join("") || `<tr><td colspan="9" class="p-4 text-center text-zinc-400">To‘lanmagan tovarlar yo‘q.</td></tr>`;
+
+            document.getElementById("paid-tbody").innerHTML = paidList.map(r => `
+                <tr>
+                    <td class="p-3 font-bold text-white">☑ To‘langan</td>
+                    <td class="p-3">
+                        <div class="font-bold text-white">${r.person}</div>
+                        <div class="text-xs font-mono text-zinc-400">${r.time}</div>
+                    </td>
+                    <td class="p-3 font-bold text-white">${r.brand}</td>
+                    <td class="p-3 font-semibold text-white">${r.productName}</td>
+                    <td class="p-3 font-mono text-zinc-300">${r.artikul}</td>
+                    <td class="p-3 font-extrabold text-white">${r.qty} dona</td>
+                    <td class="p-3 font-bold text-white">${Number(r.amount || 0).toLocaleString()} so‘m</td>
+                    <td class="p-3 font-mono text-zinc-300">${r.dueDate || "-"}</td>
+                </tr>
+            `).join("") || `<tr><td colspan="8" class="p-4 text-center text-zinc-400">Hali to‘langanlar yo‘q.</td></tr>`;
+        }
+
+        function updateUnpaidField(id, field, val) {
+            if (!session || !["kassa", "admin"].includes(session.role)) return;
+            const r = givenRecords.find(x => x.id === id);
+            if (!r) return;
+            r[field] = val;
+            saveAll("updateUnpaid", { id, field, val });
+            toast("Saqlandi");
+        }
+
+        function markUnpaidPaid(id, checked) {
+            if (!checked) return;
+            if (!session || !["kassa", "admin"].includes(session.role)) {
+                return toast("To‘langan deb belgilash uchun Kassa yoki Admin huquqi kerak!");
+            }
+            const r = givenRecords.find(x => x.id === id);
+            if (!r) return;
+            r.paid = true;
+            r.paidAt = nowStamp();
+            saveAll("markPaid", { id });
+            renderUnpaidAndPaid();
+            renderKassa();
+            toast("To‘langanlar qatoriga o‘tkazildi");
+        }
+
+        // QARZ BO'LIMI: brend, kim, nima, qachon, qancha, qarz summasi + galichka + Qarz to'lash
+        let selectedDebtCheckIds = new Set();
+
+        function addDebtModal() {
+            if (session && session.role === "kassa") return toast("Kassa yangi qarz yoza olmaydi!");
+            const brand = prompt("Brend (KIA / HAVAL / CHANGAN / CHERY):", session?.brand || "KIA")?.toUpperCase();
+            if (!["KIA", "HAVAL", "CHANGAN", "CHERY"].includes(brand)) return toast("Noto‘g‘ri brend!");
+            const person = prompt("Kim (qarzdor ismi):");
+            if (!person) return;
+            const itemName = prompt("Nima olgan (tovar nomi):");
+            if (!itemName) return;
+            const qty = prompt("Qancha olgan (miqdor/dona):", "1") || "1";
+            const debtAmount = Number(prompt("Qarz summasi (so‘m):", "0") || 0);
+
+            debtRecords.unshift({
+                id: Date.now(),
+                brand,
+                person: person.trim().toUpperCase(),
+                itemName: itemName.trim(),
+                takenAt: nowStamp(),
+                qtyTaken: qty,
+                debtAmount: Math.max(0, debtAmount),
+                paidOff: false
+            });
+            saveAll("addDebt");
+            renderDebts();
+            toast("Qarz yozildi");
+        }
+
+        function toggleDebtRowCheck(id, checked) {
+            if (checked) selectedDebtCheckIds.add(id);
+            else selectedDebtCheckIds.delete(id);
+        }
+
+        function payCheckedDebts() {
+            if (!session || !["kassa", "admin"].includes(session.role)) {
+                return toast("Qarz to‘lash uchun Kassa yoki Admin huquqi kerak!");
+            }
+            if (!selectedDebtCheckIds.size) {
+                return toast("Avval to‘langan tovar yoniga galichka qo‘ying!");
+            }
+            const stamp = nowStamp();
+            debtRecords.forEach(d => {
+                if (selectedDebtCheckIds.has(d.id)) {
+                    d.paidOff = true;
+                    d.paidAt = stamp;
+                }
+            });
+            selectedDebtCheckIds.clear();
+            saveAll("payDebt");
+            renderDebts();
+            toast("Galichka qo‘yilgan qarz to‘landi va saqlandi");
+        }
+
+        function renderDebts() {
+            const canPay = session && ["kassa", "admin"].includes(session.role);
+            const isAdmin = session && session.role === "admin";
+
+            document.getElementById("debt-tbody").innerHTML = debtRecords.map(d => `
+                <tr>
+                    <td class="p-3">
+                        <input type="checkbox" ${d.paidOff ? "checked disabled" : ""} ${!canPay ? "disabled" : ""}
+                            onchange="toggleDebtRowCheck(${d.id}, this.checked)" class="locked-check">
+                    </td>
+                    <td class="p-3 font-bold text-white">${d.brand}</td>
+                    <td class="p-3 font-bold text-white">${d.person}</td>
+                    <td class="p-3 text-white">${d.itemName}</td>
+                    <td class="p-3 font-mono text-zinc-300">${d.takenAt}</td>
+                    <td class="p-3 font-bold text-white">${d.qtyTaken}</td>
+                    <td class="p-3 font-extrabold text-white">${Number(d.debtAmount || 0).toLocaleString()} so‘m</td>
+                    <td class="p-3 flex items-center gap-2">
+                        ${d.paidOff
+                            ? `<span class="bg-white text-zinc-950 font-extrabold px-2.5 py-1 rounded text-xs">☑ To‘langan (${d.paidAt || ""})</span>`
+                            : `<button onclick="paySingleDebt(${d.id})" ${!canPay ? "disabled" : ""} class="btn-samurai-light px-3 py-1.5 text-xs font-extrabold">Qarz to‘lash</button>`
+                        }
+                        ${isAdmin ? `<button onclick="adminEditDebt(${d.id})" class="btn-samurai px-2.5 py-1 text-xs font-bold">Tahrir</button>` : ""}
+                    </td>
+                </tr>
+            `).join("") || `<tr><td colspan="8" class="p-4 text-center text-zinc-400">Qarzlar yo‘q.</td></tr>`;
+        }
+
+        function paySingleDebt(id) {
+            if (!session || !["kassa", "admin"].includes(session.role)) {
+                return toast("Qarz to‘lash uchun Kassa yoki Admin huquqi kerak!");
+            }
+            const d = debtRecords.find(x => x.id === id);
+            if (!d) return;
+            d.paidOff = true;
+            d.paidAt = nowStamp();
+            selectedDebtCheckIds.delete(id);
+            saveAll("payDebt", { id });
+            renderDebts();
+            toast("Qarz to‘landi (o‘chmaydi)");
+        }
+
+        function adminEditDebt(id) {
+            const d = debtRecords.find(x => x.id === id);
+            if (!d) return;
+            d.person = prompt("Kim:", d.person) ?? d.person;
+            d.itemName = prompt("Nima olgan:", d.itemName) ?? d.itemName;
+            d.qtyTaken = prompt("Qancha olgan:", d.qtyTaken) ?? d.qtyTaken;
+            const amt = prompt("Qarz summasi:", d.debtAmount);
+            if (amt !== null && !isNaN(amt)) d.debtAmount = Number(amt);
+            saveAll("editDebt", d);
+            renderDebts();
+            toast("Qarz tahrirlandi");
+        }
+
+        function adminEditGiven(id) {
+            if (!session || session.role !== "admin") return;
+            const r = givenRecords.find(x => x.id === id);
+            if (!r) return;
+            r.person = prompt("Kimga / Ishchi:", r.person) ?? r.person;
+            const q = prompt("Miqdori:", r.qty);
+            if (q !== null && !isNaN(q) && Number(q) > 0) r.qty = Number(q);
+            const a = prompt("Summa (so‘m):", r.amount || 0);
+            if (a !== null && !isNaN(a)) r.amount = Number(a);
+            saveAll("editGiven", r);
+            renderKassa();
+            renderUnpaidAndPaid();
+            toast("Admin tomonidan tahrirlandi");
+        }
+
+        // KIRIM / CHIQIM / BERISH
         function prepareOps() {
             const isAdmin = session.role === "admin";
             const blocked = !isAdmin && ropRestrictions[session.username]?.blockOps;
 
             document.getElementById("ops-brand-info").textContent = isAdmin
-                ? "Admin: barcha 4 avtosalon ombori"
-                : `${session.label} (${session.brand} ombori)`;
+                ? "Admin: barcha 4 avtosalon"
+                : `${session.label} (${session.brand})`;
 
             document.getElementById("ops-blocked-banner").classList.toggle("hidden", !blocked);
             document.getElementById("ops-form").classList.toggle("hidden", blocked);
@@ -851,8 +1244,8 @@
 
             if (!isAdmin) document.getElementById("op-brand").value = session.brand;
 
-            const wSel = document.getElementById("op-worker");
-            wSel.innerHTML = `<option value="">— Ishchi tanlanmagan (ixtiyoriy) —</option>` +
+            document.getElementById("op-worker").innerHTML =
+                `<option value="">— Ishchi tanlanmagan (ixtiyoriy) —</option>` +
                 workersList.map(w => `<option value="${w}">${w}</option>`).join("");
 
             populateOpProducts();
@@ -865,13 +1258,12 @@
 
         function populateOpProducts() {
             const brand = getActiveOpBrand();
-            const pSel = document.getElementById("op-product");
-            const sSel = document.getElementById("op-seller");
-
-            pSel.innerHTML = products.filter(p => p.brand === brand)
+            document.getElementById("op-product").innerHTML = products
+                .filter(p => p.brand === brand)
                 .map(p => `<option value="${p.id}">${p.name} (${p.stock} dona)</option>`).join("");
 
-            sSel.innerHTML = `<option value="">— Sotuvchi tanlanmagan (ixtiyoriy) —</option>` +
+            document.getElementById("op-seller").innerHTML =
+                `<option value="">— Tanlanmagan (ixtiyoriy) —</option>` +
                 (sellersByBrand[brand] || []).map(s => `<option value="${s}">${s}</option>`).join("");
         }
 
@@ -891,46 +1283,52 @@
             const type = document.getElementById("op-type").value;
             const prodId = Number(document.getElementById("op-product").value);
             const qty = Number(document.getElementById("op-qty").value);
-            const worker = isAdmin ? (document.getElementById("op-worker").value || "Tanlanmagan") : "—";
-            const seller = document.getElementById("op-seller").value || "Tanlanmagan";
+            const worker = isAdmin ? document.getElementById("op-worker").value : "";
+            const seller = document.getElementById("op-seller").value;
+            const amount = Number(document.getElementById("op-amount").value || 0);
+            const dueDate = document.getElementById("op-due-date").value || "";
             const note = document.getElementById("op-note").value.trim() || "-";
 
             const prod = products.find(p => p.id === prodId);
             if (!prod || !qty || qty <= 0) return toast("Mahsulot va miqdorni kiriting!");
 
             if ((type === "BERISH" || type === "CHIQIM") && prod.stock < qty) {
-                return toast(`Ostatka yetarli emas (bor: ${prod.stock} dona)!`);
+                return toast(`Ostatka yetarli emas (bor: ${prod.stock})!`);
             }
 
             if (type === "KIRIM") prod.stock += qty;
             else prod.stock -= qty;
 
-            const dt = formatYearMonthDayHourMin();
-            const record = {
-                id: Date.now(),
-                timestamp: dt.full,
-                dateOnly: dt.dateStr,
-                actor: session.username,
-                brand,
-                type,
-                productName: prod.name,
-                qty,
-                worker,
-                recipient: type === "BERISH" ? seller : "-",
-                note
-            };
+            const stamp = nowStamp();
+            const batchId = `${session.username}_${stamp}`;
+            const personLabel = seller || worker || "Ko‘rsatilmagan";
 
             if (type === "BERISH") {
-                givenRecords.unshift(record);
+                givenRecords.unshift({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    batchId,
+                    time: stamp,
+                    brand,
+                    productName: prod.name,
+                    artikul: prod.artikul,
+                    qty,
+                    person: personLabel,
+                    amount,
+                    dueDate,
+                    note,
+                    paid: false
+                });
             }
 
             document.getElementById("op-qty").value = "";
+            document.getElementById("op-amount").value = "";
             document.getElementById("op-note").value = "";
-            saveAll("STOCK_OP", record);
+            saveAll("issueToWorker");
             populateOpProducts();
             toast("Bajarildi va saqlandi!");
         }
 
+        // SOTUVCHILAR & ISHCHILAR
         function getActiveSellerBrand() {
             return session.role === "admin" ? document.getElementById("seller-brand-select").value : session.brand;
         }
@@ -939,13 +1337,12 @@
             const isAdmin = session.role === "admin";
             document.getElementById("seller-brand-select").classList.toggle("hidden", !isAdmin);
             if (!isAdmin) document.getElementById("seller-brand-select").value = session.brand;
-
             const brand = getActiveSellerBrand();
             const list = sellersByBrand[brand] || [];
             document.getElementById("sellers-list").innerHTML = list.map((name, idx) => `
                 <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-xl">
                     <span class="font-bold text-white">${name} <span class="text-xs text-zinc-400 ml-2">(${brand})</span></span>
-                    <button onclick="deleteSeller('${brand}', ${idx})" class="btn-raised font-bold px-3 py-1.5 text-xs">O‘chirish</button>
+                    <button onclick="deleteSeller('${brand}', ${idx})" class="btn-samurai font-bold px-3 py-1.5 text-xs">O‘chirish</button>
                 </div>
             `).join("") || `<p class="text-zinc-400">Sotuvchilar yo‘q.</p>`;
         }
@@ -956,7 +1353,7 @@
             if (!name) return toast("Sotuvchi ismini kiriting!");
             if (!sellersByBrand[brand].includes(name)) sellersByBrand[brand].push(name);
             document.getElementById("new-seller-name").value = "";
-            saveAll("ADD_SELLER", { brand, name });
+            saveAll("addSeller");
             renderSellers();
             toast("Sotuvchi qo‘shildi");
         }
@@ -964,16 +1361,15 @@
         function deleteSeller(brand, idx) {
             if (!confirm("Sotuvchini o‘chirasizmi?")) return;
             sellersByBrand[brand].splice(idx, 1);
-            saveAll("DELETE_SELLER", { brand });
+            saveAll("deleteSeller");
             renderSellers();
-            toast("O‘chirildi");
         }
 
         function renderWorkers() {
             document.getElementById("workers-list").innerHTML = workersList.map((w, idx) => `
                 <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-xl">
                     <span class="font-bold text-white">${w}</span>
-                    <button onclick="deleteWorker(${idx})" class="btn-raised font-bold px-3 py-1.5 text-xs">O‘chirish</button>
+                    <button onclick="deleteWorker(${idx})" class="btn-samurai font-bold px-3 py-1.5 text-xs">O‘chirish</button>
                 </div>
             `).join("");
         }
@@ -983,18 +1379,19 @@
             if (!name) return toast("Ishchi ismini kiriting!");
             if (!workersList.includes(name)) workersList.push(name);
             document.getElementById("new-worker-name").value = "";
-            saveAll("ADD_WORKER", { name });
+            saveAll("addWorker", { name });
             renderWorkers();
             toast("Ishchi qo‘shildi");
         }
 
         function deleteWorker(idx) {
-            if (!confirm("Ishchini ro‘yxatdan o‘chirasizmi?")) return;
+            if (!confirm("Ishchini o‘chirasizmi?")) return;
             workersList.splice(idx, 1);
-            saveAll("DELETE_WORKER", {});
+            saveAll("deleteWorker");
             renderWorkers();
         }
 
+        // BONUSLAR
         function renderBonus() {
             const isAdmin = session.role === "admin";
             const hideBal = !isAdmin && ropRestrictions[session.username]?.hideBonusBalance;
@@ -1014,7 +1411,6 @@
                     <td class="p-3 font-bold text-white">${r.type}</td>
                     <td class="p-3 font-extrabold text-white">${r.type === "KIRIM" ? "+" : "-"}${Number(r.amount).toLocaleString()} so‘m</td>
                     <td class="p-3 text-zinc-300">${r.note}</td>
-                    ${isAdmin ? `<td class="p-3"><button onclick="adminEditBonus(${r.id})" class="btn-raised px-2.5 py-1 text-xs font-bold">Tahrir</button></td>` : ""}
                 </tr>
             `).join("");
         }
@@ -1036,70 +1432,14 @@
             const note = document.getElementById("bonus-note").value.trim() || "-";
             if (!amount || amount <= 0) return toast("Summani kiriting!");
             const owner = session.role === "admin" ? document.getElementById("bonus-target-user").value : session.username;
-            const rec = { id: Date.now(), date: formatYearMonthDayHourMin().full, owner, type: currentBonusType, amount, note };
-            bonusLog.unshift(rec);
-            saveAll("BONUS_TX", rec);
+            bonusLog.unshift({ id: Date.now(), date: nowStamp(), owner, type: currentBonusType, amount, note });
+            saveAll("issueBonus");
             closeBonusModal();
             renderBonus();
             toast("Bonus saqlandi");
         }
 
-        function adminEditBonus(id) {
-            const item = bonusLog.find(x => x.id === id);
-            if (!item) return;
-            const amt = prompt("Yangi summa:", item.amount);
-            if (amt !== null && !isNaN(amt) && Number(amt) > 0) {
-                item.amount = Number(amt);
-                item.note = prompt("Yangi izoh:", item.note) ?? item.note;
-                saveAll("EDIT_BONUS", item);
-                renderBonus();
-            }
-        }
-
-        function setDec1To10() {
-            document.getElementById("date-from").value = "2026-12-01";
-            document.getElementById("date-to").value = "2026-12-10";
-            renderGiven();
-        }
-
-        // Berilganlar tarixi: hech qachon o'chirib bo'lmaydi, admin faqat yozuv mazmunini aniqlashtirishi mumkin
-        function renderGiven() {
-            const from = document.getElementById("date-from").value;
-            const to = document.getElementById("date-to").value;
-            const br = document.getElementById("given-brand-filter").value;
-            const isAdmin = session && session.role === "admin";
-
-            const rows = givenRecords.filter(r => {
-                const dOk = (!from || r.dateOnly >= from) && (!to || r.dateOnly <= to);
-                const bOk = br === "ALL" || r.brand === br;
-                return dOk && bOk;
-            });
-
-            document.getElementById("given-tbody").innerHTML = rows.map(r => `
-                <tr>
-                    <td class="p-3 font-mono text-zinc-200">${r.timestamp}</td>
-                    <td class="p-3 font-bold text-white">${r.brand}</td>
-                    <td class="p-3 font-semibold text-white">${r.productName}</td>
-                    <td class="p-3 font-extrabold text-white">${r.qty} dona</td>
-                    <td class="p-3 text-zinc-300">${r.worker}</td>
-                    <td class="p-3 text-zinc-200">${r.recipient}</td>
-                    <td class="p-3 text-zinc-400">${r.note}</td>
-                    ${isAdmin ? `<td class="p-3"><button onclick="adminEditGiven(${r.id})" class="btn-raised px-2.5 py-1 text-xs font-bold">Tahrir</button></td>` : ""}
-                </tr>
-            `).join("") || `<tr><td colspan="8" class="p-4 text-center text-zinc-400">Tanlangan oraliqda yozuv topilmadi.</td></tr>`;
-        }
-
-        function adminEditGiven(id) {
-            const r = givenRecords.find(x => x.id === id);
-            if (!r) return;
-            r.recipient = prompt("Kimga berildi:", r.recipient) ?? r.recipient;
-            r.worker = prompt("Ishchi:", r.worker) ?? r.worker;
-            r.note = prompt("Izoh:", r.note) ?? r.note;
-            saveAll("EDIT_GIVEN", r);
-            renderGiven();
-            toast("Yozuv yangilandi (o‘chirilmaydi)");
-        }
-
+        // ROP CHEKLOVLAR
         function renderRestrictions() {
             document.getElementById("restrictions-grid").innerHTML = ROP_KEYS.map(key => {
                 const acc = ACCOUNTS[key];
@@ -1112,15 +1452,15 @@
                         </div>
                         <label class="flex items-center justify-between cursor-pointer">
                             <span class="text-sm text-zinc-200">Saytga kirishga to‘siq</span>
-                            <input type="checkbox" ${r.blockLogin ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockLogin', this.checked)" class="w-5 h-5 accent-white">
+                            <input type="checkbox" ${r.blockLogin ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockLogin', this.checked)" class="locked-check">
                         </label>
                         <label class="flex items-center justify-between cursor-pointer">
                             <span class="text-sm text-zinc-200">Kirim / Chiqim / Berish taqiqi</span>
-                            <input type="checkbox" ${r.blockOps ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockOps', this.checked)" class="w-5 h-5 accent-white">
+                            <input type="checkbox" ${r.blockOps ? "checked" : ""} onchange="toggleRopFlag('${key}', 'blockOps', this.checked)" class="locked-check">
                         </label>
                         <label class="flex items-center justify-between cursor-pointer">
                             <span class="text-sm text-zinc-200">Bonus ostatkasini yashirish</span>
-                            <input type="checkbox" ${r.hideBonusBalance ? "checked" : ""} onchange="toggleRopFlag('${key}', 'hideBonusBalance', this.checked)" class="w-5 h-5 accent-white">
+                            <input type="checkbox" ${r.hideBonusBalance ? "checked" : ""} onchange="toggleRopFlag('${key}', 'hideBonusBalance', this.checked)" class="locked-check">
                         </label>
                     </div>
                 `;
@@ -1129,7 +1469,7 @@
 
         function toggleRopFlag(key, prop, val) {
             ropRestrictions[key][prop] = val;
-            saveAll("ROP_RESTRICTION", { key, prop, val });
+            saveAll("ropRestriction");
             toast(`${ACCOUNTS[key].label} uchun alohida cheklov o‘zgardi`);
         }
 
@@ -1138,13 +1478,14 @@
                 Brend: p.brand,
                 Nomi: p.name,
                 Artikul: p.artikul,
-                ShtrixKod: p.barcode,
+                ShtrixKod: p.barcode || "-",
+                QRKod: p.qrCode || "-",
                 Ostatka: p.stock
             }));
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Ostatka");
-            XLSX.writeFile(wb, `ZERO_THE_Ostatka_${formatYearMonthDayHourMin().dateStr}.xlsx`);
+            XLSX.writeFile(wb, `ZERO_THE_Ostatka_${nowStamp().slice(0, 10)}.xlsx`);
         }
 
         applyUI();
