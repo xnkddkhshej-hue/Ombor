@@ -126,6 +126,9 @@
                 <button id="tab-catalog" onclick="switchView('catalog')" class="tab-btn btn-samurai-light active-btn font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-boxes-stacked mr-1"></i> Katalog
                 </button>
+                <button id="tab-quickgive" onclick="switchView('quickgive')" class="hidden tab-btn btn-samurai font-extrabold px-3.5 py-2 text-sm">
+                    <i class="fa-solid fa-bolt mr-1"></i> Tezkor Berish
+                </button>
                 <button id="tab-kassa" onclick="switchView('kassa')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-cash-register mr-1"></i> Kassa
                 </button>
@@ -169,7 +172,7 @@
         </div>
     </header>
 
-    <!-- 1. KATALOG (OSTATKA + AVTO-ANIQLANADIGAN SHTRIX/QR KOD) -->
+    <!-- 1. KATALOG -->
     <main id="view-catalog" class="content-layer max-w-[1650px] w-full mx-auto px-4 py-5 flex-1">
         <div id="brand-bar" class="flex flex-wrap items-center gap-2 mb-4">
             <button onclick="setBrand('ALL', this)" class="brand-btn btn-samurai-light active-btn font-bold px-4 py-2 text-sm">Barchasi (4 ombor)</button>
@@ -189,6 +192,98 @@
 
         <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
     </main>
+
+    <!-- TEZKOR BERISH (FAQAT ADMIN) -->
+    <section id="view-quickgive" class="content-layer hidden max-w-[1400px] w-full mx-auto px-4 py-6 flex-1">
+        <div class="store-card p-6">
+            <div class="border-b border-zinc-800 pb-4 mb-5">
+                <h2 class="text-2xl font-black text-white">Tezkor Berish (Admin)</h2>
+                <p class="text-zinc-400 text-sm">Kimga berishni tanlang yoki yozing • Shtrix-kod / QR kod o‘qitilganda avtomatik qo‘shiladi • Qo‘lda yozish yoki + / - tugmalari</p>
+            </div>
+
+            <!-- Kimga berish: tanlash yoki qo'lda yozish -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Kimga berish (ro‘yxatdan tanlash)</label>
+                    <select id="qg-select-person" onchange="document.getElementById('qg-custom-person').value = this.value"
+                        class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                        <option value="">— Tanlang (yoki yoniga yozing) —</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Kimga berish (qo‘lda yozish mumkin)</label>
+                    <input type="text" id="qg-custom-person" placeholder="Ism yoki oluvchi nomini yozing..."
+                        class="w-full bg-zinc-900 border border-zinc-700 focus:border-white rounded-xl px-4 py-3 text-white outline-none">
+                </div>
+            </div>
+
+            <!-- Shtrix-kod / QR kod skaner (avtomatik qo'shadi) + Qidirish / Qo'shish -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Shtrix-kod / QR kod o‘qitish (Avtomatik qo‘shiladi)</label>
+                    <input type="text" id="qg-scan-input"
+                        oninput="handleAutoScanInput()"
+                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); processScanCode(this.value); this.value=''; }"
+                        placeholder="Shtrix-kod yoki QR kodni o‘qiting yoki yozib Enter bosing..."
+                        class="w-full bg-zinc-950 border-2 border-white rounded-xl px-4 py-3 text-white font-mono outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Nomi, artikul yoki kod bo‘yicha qidirish va qo‘shish</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="qg-search-input" oninput="renderQuickSearchList()"
+                            placeholder="Tovar nomi, artikul yoki kod..."
+                            class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-white rounded-xl px-4 py-3 text-white outline-none">
+                        <button onclick="addSelectedSearchProductToCart()" class="btn-samurai-light font-extrabold px-4 py-3 text-sm">
+                            Qo‘shish
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Qidiruv natijalari (bir bosishda ro'yxatga qo'shish) -->
+            <div id="qg-search-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-6"></div>
+
+            <!-- Tanlangan tovarlar ro'yxati (+ / - va qo'lda son yozish) -->
+            <h3 class="text-lg font-extrabold text-white mb-3">Beriladigan Tovarlar Ro‘yxati</h3>
+            <div class="overflow-x-auto rounded-xl border border-zinc-800 mb-5">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-zinc-900 text-zinc-200 text-xs uppercase">
+                            <th class="p-3">Brend</th>
+                            <th class="p-3">Tovar nomi</th>
+                            <th class="p-3">Artikul / Kod</th>
+                            <th class="p-3">Ostatka</th>
+                            <th class="p-3">Miqdor (- / qo‘lda / +)</th>
+                            <th class="p-3">O‘chirish</th>
+                        </tr>
+                    </thead>
+                    <tbody id="qg-cart-tbody" class="divide-y divide-zinc-800 text-sm"></tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Summa (so‘m, ixtiyoriy)</label>
+                    <input type="number" id="qg-amount" placeholder="Masalan: 250000"
+                        class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Qachon berish sanasi (ixtiyoriy)</label>
+                    <input type="date" id="qg-due-date"
+                        class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <div>
+                    <label class="block text-sm text-zinc-300 mb-1">Izoh (ixtiyoriy)</label>
+                    <input type="text" id="qg-note" placeholder="Izoh..."
+                        class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white">
+                </div>
+            </div>
+
+            <button onclick="confirmQuickGive()" class="btn-samurai-light w-full font-black py-4 text-base">
+                <i class="fa-solid fa-check mr-1"></i> Tezkor Berishni Tasdiqlash
+            </button>
+        </div>
+    </section>
 
     <!-- 2. KASSA BO'LIMI -->
     <section id="view-kassa" class="content-layer hidden max-w-[1600px] w-full mx-auto px-4 py-6 flex-1">
@@ -507,26 +602,25 @@
 
         const ROP_KEYS = ["kiarop", "havalrop", "changanrop", "cheryrop"];
 
-        let ropRestrictions = JSON.parse(localStorage.getItem("zt3_restrictions")) || {
+        let ropRestrictions = JSON.parse(localStorage.getItem("zt4_restrictions")) || {
             kiarop:     { blockLogin: false, blockOps: false, hideBonusBalance: false },
             havalrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false },
             changanrop: { blockLogin: false, blockOps: false, hideBonusBalance: false },
             cheryrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false }
         };
 
-        let sellersByBrand = JSON.parse(localStorage.getItem("zt3_sellers")) || {
+        let sellersByBrand = JSON.parse(localStorage.getItem("zt4_sellers")) || {
             KIA:     ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "HAYITBOY"],
             HAVAL:   ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "HAYITBOY"],
             CHANGAN: ["UMIRBEK", "FERUZ", "XASANBOY", "AKBAR", "HAYITBOY"],
             CHERY:   ["ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR", "FERUZ", "UMIRBEK", "HAYITBOY"]
         };
 
-        let workersList = JSON.parse(localStorage.getItem("zt3_workers")) || [
+        let workersList = JSON.parse(localStorage.getItem("zt4_workers")) || [
             "UMIRBEK", "FERUZ", "HAYITBOY", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "XASANBOY", "AKBAR", "ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR"
         ];
 
-        // Har bir mahsulotda bitta kod maydoni (code) va sayt/tizim aniqlagan turi (codeType: "QR kod" | "Shtrix-kod" | "-")
-        let products = JSON.parse(localStorage.getItem("zt3_products")) || [
+        let products = JSON.parse(localStorage.getItem("zt4_products")) || [
             { id: 1,  brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-",           code: "-", codeType: "-", stock: 9 },
             { id: 2,  brand: "KIA",     name: "CVTF SP-CVT1 1L",                    artikul: "04500-00A61", code: "-", codeType: "-", stock: 53 },
             { id: 3,  brand: "KIA",     name: "LSD GEAR OIL SYN PLUS GL-5 1L",      artikul: "02100-00121", code: "-", codeType: "-", stock: 12 },
@@ -543,21 +637,20 @@
             { id: 14, brand: "CHERY",   name: "CABIN AIR FILTER CHERY",             artikul: "CR-CAF-01",   code: "-", codeType: "-", stock: 27 }
         ];
 
-        let givenRecords = JSON.parse(localStorage.getItem("zt3_given")) || [];
-        let debtRecords = JSON.parse(localStorage.getItem("zt3_debts")) || [];
-        let bonusLog = JSON.parse(localStorage.getItem("zt3_bonus")) || [];
-        let session = JSON.parse(localStorage.getItem("zt3_session")) || null;
+        let givenRecords = JSON.parse(localStorage.getItem("zt4_given")) || [];
+        let debtRecords = JSON.parse(localStorage.getItem("zt4_debts")) || [];
+        let bonusLog = JSON.parse(localStorage.getItem("zt4_bonus")) || [];
+        let session = JSON.parse(localStorage.getItem("zt4_session")) || null;
         let activeBrandFilter = "ALL";
         let currentBonusType = "KIRIM";
         let selectedDebtCheckIds = new Set();
+        let quickCart = []; // Tezkor berish savatchasi: { productId, qty }
+        let autoScanTimer = null;
 
-        // Kiritilgan kodning QR kod yoki Shtrix-kod ekanini sayt/tizim avtomatik aniqlaydi
         function detectCodeKind(rawVal) {
             const val = String(rawVal || "").trim();
             if (!val || val === "-") return { code: "-", codeType: "-" };
-
             const upper = val.toUpperCase();
-            // QR kod belgilari: QR/QRCODE prefiksi, URL/havola, JSON/matn yoki harf/maxsus belgi aralashmasi
             const isQr =
                 upper.startsWith("QR:") ||
                 upper.startsWith("QR-") ||
@@ -565,13 +658,8 @@
                 /^https?:\/\//i.test(val) ||
                 (val.startsWith("{") && val.endsWith("}")) ||
                 /[a-zA-Zа-яА-ЯёЁ]/.test(val);
-
-            // Shtrix-kod (1D barcode): odatda faqat raqamlar (8..14 belgili EAN/UPC/ITF) yoki qisqa alfanumerik SKU/Code128
-            const isBarcode = !isQr && /^[0-9A-Z\-_.]{4,24}$/.test(upper);
-
             if (isQr) return { code: val, codeType: "QR kod" };
-            if (isBarcode) return { code: val, codeType: "Shtrix-kod" };
-            return { code: val, codeType: "QR kod" };
+            return { code: val, codeType: "Shtrix-kod" };
         }
 
         function nowStamp() {
@@ -581,13 +669,13 @@
         }
 
         function saveAll(action = "syncAll", extra = {}) {
-            localStorage.setItem("zt3_restrictions", JSON.stringify(ropRestrictions));
-            localStorage.setItem("zt3_sellers", JSON.stringify(sellersByBrand));
-            localStorage.setItem("zt3_workers", JSON.stringify(workersList));
-            localStorage.setItem("zt3_products", JSON.stringify(products));
-            localStorage.setItem("zt3_given", JSON.stringify(givenRecords));
-            localStorage.setItem("zt3_debts", JSON.stringify(debtRecords));
-            localStorage.setItem("zt3_bonus", JSON.stringify(bonusLog));
+            localStorage.setItem("zt4_restrictions", JSON.stringify(ropRestrictions));
+            localStorage.setItem("zt4_sellers", JSON.stringify(sellersByBrand));
+            localStorage.setItem("zt4_workers", JSON.stringify(workersList));
+            localStorage.setItem("zt4_products", JSON.stringify(products));
+            localStorage.setItem("zt4_given", JSON.stringify(givenRecords));
+            localStorage.setItem("zt4_debts", JSON.stringify(debtRecords));
+            localStorage.setItem("zt4_bonus", JSON.stringify(bonusLog));
 
             if (SCRIPT_URL && !SCRIPT_URL.includes("SIZNING_GOOGLE_APPS_SCRIPT_URL")) {
                 fetch(SCRIPT_URL, {
@@ -645,17 +733,18 @@
             }
 
             session = { username: u, ...ACCOUNTS[u] };
-            localStorage.setItem("zt3_session", JSON.stringify(session));
+            localStorage.setItem("zt4_session", JSON.stringify(session));
             closeLogin();
             applyUI();
-            if (session.role === "kassa") switchView("kassa");
+            if (session.role === "admin") switchView("quickgive");
+            else if (session.role === "kassa") switchView("kassa");
             else switchView("catalog");
             toast(`Xush kelibsiz, ${session.label}`);
         }
 
         function logout() {
             session = null;
-            localStorage.removeItem("zt3_session");
+            localStorage.removeItem("zt4_session");
             activeBrandFilter = "ALL";
             applyUI();
             switchView("catalog");
@@ -673,6 +762,9 @@
 
             document.getElementById("btn-login").classList.toggle("hidden", !!session);
             document.getElementById("btn-logout").classList.toggle("hidden", !session);
+
+            // Tezkor Berish tugmasi faqat ADMIN kirganda ko'rinadi
+            document.getElementById("tab-quickgive").classList.toggle("hidden", !isAdmin);
 
             document.getElementById("tab-ops").classList.toggle("hidden", !(isAdmin || isRop));
             document.getElementById("tab-sellers").classList.toggle("hidden", !(isAdmin || isRop));
@@ -702,6 +794,9 @@
         }
 
         function switchView(name) {
+            if (name === "quickgive" && (!session || session.role !== "admin")) {
+                return toast("Tezkor Berish faqat ADMIN uchun!");
+            }
             if (name === "kassa" && session && !["kassa", "admin"].includes(session.role)) {
                 return toast("Kassa bo‘limiga faqat Kassa yoki Admin kiradi!");
             }
@@ -712,7 +807,7 @@
                 return toast("Bu bo‘lim faqat Admin uchun!");
             }
 
-            ["catalog", "kassa", "unpaid", "debt", "ops", "sellers", "workers", "bonus", "restrictions"].forEach(v => {
+            ["catalog", "quickgive", "kassa", "unpaid", "debt", "ops", "sellers", "workers", "bonus", "restrictions"].forEach(v => {
                 document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
             });
 
@@ -727,6 +822,7 @@
             }
 
             if (name === "catalog") renderCatalog();
+            if (name === "quickgive") prepareQuickGive();
             if (name === "kassa") renderKassa();
             if (name === "unpaid") renderUnpaidAndPaid();
             if (name === "debt") renderDebts();
@@ -747,7 +843,226 @@
             renderCatalog();
         }
 
-        // KATALOG: oddiy ishchi, ROP va kassaga kod/ostatka o'zgartirish berilmaydi (faqat ADMIN)
+        // TEZKOR BERISH (ADMIN)
+        function prepareQuickGive() {
+            const allSellers = Object.values(sellersByBrand).flat();
+            const combinedNames = Array.from(new Set([...workersList, ...allSellers]));
+            document.getElementById("qg-select-person").innerHTML =
+                `<option value="">— Tanlang (yoki yoniga yozing) —</option>` +
+                combinedNames.map(n => `<option value="${n}">${n}</option>`).join("");
+
+            renderQuickSearchList();
+            renderQuickCart();
+            setTimeout(() => {
+                const scanEl = document.getElementById("qg-scan-input");
+                if (scanEl) scanEl.focus();
+            }, 60);
+        }
+
+        // Shtrix-kod / QR kod skanerda o'qitilganda avtomatik savatchaga qo'shish
+        function handleAutoScanInput() {
+            clearTimeout(autoScanTimer);
+            const inp = document.getElementById("qg-scan-input");
+            const val = inp.value.trim();
+            if (!val) return;
+            autoScanTimer = setTimeout(() => {
+                if (inp.value.trim().length >= 3) {
+                    processScanCode(inp.value.trim());
+                    inp.value = "";
+                }
+            }, 140);
+        }
+
+        function processScanCode(rawCode) {
+            const needle = String(rawCode || "").trim().toLowerCase();
+            if (!needle) return;
+            const found = products.find(p =>
+                (p.code && p.code !== "-" && String(p.code).toLowerCase() === needle) ||
+                (p.artikul && p.artikul !== "-" && String(p.artikul).toLowerCase() === needle) ||
+                String(p.name).toLowerCase().includes(needle)
+            );
+            if (!found) {
+                return toast(`Kod bo‘yicha tovar topilmadi: ${rawCode}`);
+            }
+            addProductToQuickCart(found.id, 1);
+            toast(`Avtomatik qo‘shildi: ${found.name} (+1)`);
+        }
+
+        function renderQuickSearchList() {
+            const q = document.getElementById("qg-search-input").value.toLowerCase().trim();
+            const resBox = document.getElementById("qg-search-results");
+            if (!q) {
+                resBox.innerHTML = "";
+                return;
+            }
+            const matches = products.filter(p =>
+                p.name.toLowerCase().includes(q) ||
+                p.artikul.toLowerCase().includes(q) ||
+                String(p.code || "").toLowerCase().includes(q) ||
+                p.brand.toLowerCase().includes(q)
+            ).slice(0, 6);
+
+            resBox.innerHTML = matches.map(p => `
+                <div class="bg-zinc-900 border border-zinc-700 rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-extrabold text-zinc-300">${p.brand} • ${p.stock} dona</div>
+                        <div class="text-sm font-bold text-white">${p.name}</div>
+                        <div class="text-xs font-mono text-zinc-400">Art: ${p.artikul} | Kod: ${p.code || "-"}</div>
+                    </div>
+                    <button onclick="addProductToQuickCart(${p.id}, 1)" class="btn-samurai-light px-3 py-2 text-xs font-extrabold">
+                        + Qo‘shish
+                    </button>
+                </div>
+            `).join("") || `<div class="text-zinc-400 text-sm">Mos tovar topilmadi.</div>`;
+        }
+
+        function addSelectedSearchProductToCart() {
+            const q = document.getElementById("qg-search-input").value.toLowerCase().trim();
+            if (!q) return toast("Avval qidiruvga nom, artikul yoki kod yozing!");
+            const found = products.find(p =>
+                p.name.toLowerCase().includes(q) ||
+                p.artikul.toLowerCase().includes(q) ||
+                String(p.code || "").toLowerCase().includes(q)
+            );
+            if (!found) return toast("Tovar topilmadi!");
+            addProductToQuickCart(found.id, 1);
+            toast(`Qo‘shildi: ${found.name}`);
+        }
+
+        function addProductToQuickCart(productId, addQty = 1) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+            if (prod.stock <= 0) return toast(`${prod.name} ostatkasi 0 dona!`);
+
+            const existing = quickCart.find(x => x.productId === productId);
+            if (existing) {
+                existing.qty = Math.min(prod.stock, existing.qty + addQty);
+            } else {
+                quickCart.push({ productId, qty: Math.min(prod.stock, addQty) });
+            }
+            renderQuickCart();
+        }
+
+        function changeQuickCartQty(productId, delta) {
+            const prod = products.find(p => p.id === productId);
+            const item = quickCart.find(x => x.productId === productId);
+            if (!prod || !item) return;
+            const next = item.qty + delta;
+            if (next <= 0) {
+                quickCart = quickCart.filter(x => x.productId !== productId);
+            } else {
+                item.qty = Math.min(prod.stock, next);
+            }
+            renderQuickCart();
+        }
+
+        function setQuickCartManualQty(productId, val) {
+            const prod = products.find(p => p.id === productId);
+            const item = quickCart.find(x => x.productId === productId);
+            if (!prod || !item) return;
+            const num = Number(val);
+            if (isNaN(num) || num <= 0) {
+                quickCart = quickCart.filter(x => x.productId !== productId);
+            } else {
+                item.qty = Math.min(prod.stock, Math.floor(num));
+            }
+            renderQuickCart();
+        }
+
+        function removeQuickCartItem(productId) {
+            quickCart = quickCart.filter(x => x.productId !== productId);
+            renderQuickCart();
+        }
+
+        function renderQuickCart() {
+            const tbody = document.getElementById("qg-cart-tbody");
+            if (!quickCart.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-zinc-400">Hali tovar qo‘shilmagan. Shtrix-kod/QR o‘qiting yoki qidirib qo‘shing.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = quickCart.map(row => {
+                const p = products.find(x => x.id === row.productId);
+                if (!p) return "";
+                return `
+                    <tr>
+                        <td class="p-3 font-extrabold text-white">${p.brand}</td>
+                        <td class="p-3 font-bold text-white">${p.name}</td>
+                        <td class="p-3 font-mono text-zinc-300">${p.artikul} / ${p.code || "-"}</td>
+                        <td class="p-3 font-bold text-zinc-200">${p.stock} dona</td>
+                        <td class="p-3">
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeQuickCartQty(${p.id}, -1)" class="btn-samurai px-3 py-1.5 font-black text-sm">-</button>
+                                <input type="number" min="1" max="${p.stock}" value="${row.qty}"
+                                    onchange="setQuickCartManualQty(${p.id}, this.value)"
+                                    class="w-20 text-center bg-zinc-950 border border-zinc-600 rounded-lg px-2 py-1.5 text-white font-extrabold">
+                                <button onclick="changeQuickCartQty(${p.id}, 1)" class="btn-samurai px-3 py-1.5 font-black text-sm">+</button>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <button onclick="removeQuickCartItem(${p.id})" class="btn-samurai px-3 py-1.5 text-xs font-bold">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function confirmQuickGive() {
+            if (!session || session.role !== "admin") return toast("Faqat ADMIN tezkor berish qila oladi!");
+            if (!quickCart.length) return toast("Avval kamida bitta tovar qo‘shing!");
+
+            const customPerson = document.getElementById("qg-custom-person").value.trim().toUpperCase();
+            const selectedPerson = document.getElementById("qg-select-person").value.trim().toUpperCase();
+            const personLabel = customPerson || selectedPerson || "Ko‘rsatilmagan";
+            const amount = Number(document.getElementById("qg-amount").value || 0);
+            const dueDate = document.getElementById("qg-due-date").value || "";
+            const note = document.getElementById("qg-note").value.trim() || "Tezkor berish";
+
+            const stamp = nowStamp();
+            const batchId = `admin_quick_${stamp}_${Date.now()}`;
+
+            for (const row of quickCart) {
+                const p = products.find(x => x.id === row.productId);
+                if (!p || row.qty <= 0) continue;
+                if (row.qty > p.stock) return toast(`${p.name} uchun ostatka yetarli emas!`);
+            }
+
+            quickCart.forEach(row => {
+                const p = products.find(x => x.id === row.productId);
+                if (!p || row.qty <= 0) return;
+                p.stock -= row.qty;
+                givenRecords.unshift({
+                    id: Date.now() + Math.floor(Math.random() * 10000),
+                    batchId,
+                    time: stamp,
+                    brand: p.brand,
+                    productName: p.name,
+                    artikul: p.artikul,
+                    qty: row.qty,
+                    person: personLabel,
+                    amount,
+                    dueDate,
+                    note,
+                    paid: false
+                });
+            });
+
+            quickCart = [];
+            document.getElementById("qg-custom-person").value = "";
+            document.getElementById("qg-select-person").value = "";
+            document.getElementById("qg-amount").value = "";
+            document.getElementById("qg-due-date").value = "";
+            document.getElementById("qg-note").value = "";
+
+            saveAll("quickGive");
+            renderQuickCart();
+            renderCatalog();
+            toast("Tezkor berish bajarildi, ostatka ayrildi va Kassaga yozildi!");
+        }
+
+        // KATALOG
         function renderCatalog() {
             const grid = document.getElementById("catalog-grid");
             const q = document.getElementById("search-input").value.toLowerCase().trim();
