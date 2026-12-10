@@ -16,7 +16,6 @@
             overflow-x: hidden;
         }
 
-        /* Yorqin ko'rinadigan Samuray + ZERO THE fon logotipi */
         .samurai-bg-layer {
             position: fixed;
             inset: 0;
@@ -29,10 +28,7 @@
             user-select: none;
         }
 
-        .content-layer {
-            position: relative;
-            z-index: 1;
-        }
+        .content-layer { position: relative; z-index: 1; }
 
         .store-card {
             background: linear-gradient(180deg, rgba(22, 22, 27, 0.94) 0%, rgba(12, 12, 15, 0.96) 100%);
@@ -41,13 +37,8 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
             transition: transform 0.18s ease, border-color 0.18s ease;
         }
+        .store-card:hover { transform: translateY(-2px); border-color: #ffffff; }
 
-        .store-card:hover {
-            transform: translateY(-2px);
-            border-color: #ffffff;
-        }
-
-        /* Bo'rtib chiqadigan, shakli chiroyli, bosilganda rangi o'zgaradigan tugmalar */
         .btn-samurai {
             background: linear-gradient(180deg, #27272a 0%, #141417 100%);
             color: #ffffff;
@@ -57,14 +48,8 @@
             transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
             cursor: pointer;
         }
-
-        .btn-samurai:hover {
-            background: linear-gradient(180deg, #3f3f46 0%, #27272a 100%);
-            border-color: #ffffff;
-        }
-
-        .btn-samurai:active,
-        .btn-samurai.active-btn {
+        .btn-samurai:hover { background: linear-gradient(180deg, #3f3f46 0%, #27272a 100%); border-color: #ffffff; }
+        .btn-samurai:active, .btn-samurai.active-btn {
             transform: translateY(4px);
             box-shadow: 0 1px 0 #09090b;
             background: #ffffff;
@@ -81,9 +66,7 @@
             transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
             cursor: pointer;
         }
-
-        .btn-samurai-light:active,
-        .btn-samurai-light.active-btn {
+        .btn-samurai-light:active, .btn-samurai-light.active-btn {
             transform: translateY(4px);
             box-shadow: 0 1px 0 #27272a;
             background: #27272a;
@@ -117,16 +100,13 @@
     <!-- YORQIN SAMURAY + ZERO THE FON LOGOTIPI -->
     <div class="samurai-bg-layer" aria-hidden="true">
         <svg width="860" height="520" viewBox="0 0 860 520" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Samuray qalqoni va dubulg'asi -->
             <circle cx="430" cy="210" r="165" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 8"/>
             <path d="M430 58C305 58 214 128 180 230L128 282L162 308L206 266C246 190 328 144 430 144C532 144 614 190 654 266L698 308L732 282L680 230C646 128 555 58 430 58Z" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="6"/>
             <path d="M430 74L414 142H446L430 74Z" fill="#ffffff"/>
             <path d="M250 250C305 202 555 202 610 250L562 320H298L250 250Z" stroke="#ffffff" stroke-width="5"/>
             <path d="M320 265H540M345 290H515" stroke="#ffffff" stroke-width="4"/>
-            <!-- Kesishgan ikki samuray qilichi -->
             <path d="M210 385L650 115" stroke="#ffffff" stroke-width="5"/>
             <path d="M650 385L210 115" stroke="#ffffff" stroke-width="5"/>
-            <!-- ZERO THE yozuvi -->
             <text x="430" y="455" text-anchor="middle" fill="#ffffff" font-size="76" font-weight="900" letter-spacing="18">ZERO THE</text>
         </svg>
     </div>
@@ -135,7 +115,6 @@
     <header class="content-layer bg-[#0c0c0f]/95 border-b border-zinc-800 sticky top-0 z-40 px-4 py-3">
         <div class="max-w-[1650px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Doimiy Samuray + Zero The logotipi -->
                 <div onclick="switchView('catalog')" class="btn-samurai flex items-center gap-2 px-3.5 py-2 mr-1">
                     <svg width="24" height="24" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M110 14C62 14 26 42 12 84L0 104L16 116L36 96C52 64 78 46 110 46C142 46 168 64 184 96L204 116L220 104L208 84C194 42 158 14 110 14Z" fill="currentColor"/>
@@ -147,39 +126,30 @@
                 <button id="tab-catalog" onclick="switchView('catalog')" class="tab-btn btn-samurai-light active-btn font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-boxes-stacked mr-1"></i> Katalog
                 </button>
-
                 <button id="tab-kassa" onclick="switchView('kassa')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-cash-register mr-1"></i> Kassa
                 </button>
-
                 <button id="tab-unpaid" onclick="switchView('unpaid')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-clock mr-1"></i> To‘lanmaganlar
                 </button>
-
                 <button id="tab-debt" onclick="switchView('debt')" class="tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-file-invoice-dollar mr-1"></i> Qarz
                 </button>
-
                 <button id="tab-ops" onclick="switchView('ops')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-people-carry-box mr-1"></i> Kirim/Chiqim/Berish
                 </button>
-
                 <button id="tab-sellers" onclick="switchView('sellers')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-users mr-1"></i> Sotuvchilar
                 </button>
-
                 <button id="tab-workers" onclick="switchView('workers')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-user-plus mr-1"></i> Ishchilar
                 </button>
-
                 <button id="tab-bonus" onclick="switchView('bonus')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-coins mr-1"></i> Bonuslar
                 </button>
-
                 <button id="tab-restrictions" onclick="switchView('restrictions')" class="hidden tab-btn btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-shield-halved mr-1"></i> ROP Cheklov
                 </button>
-
                 <button id="btn-export-excel" onclick="exportExcel()" class="hidden btn-samurai font-bold px-3.5 py-2 text-sm">
                     <i class="fa-solid fa-file-excel mr-1"></i> Excel
                 </button>
@@ -199,7 +169,7 @@
         </div>
     </header>
 
-    <!-- 1. KATALOG (OSTATKA + SHTRIX-KOD & QR KOD) -->
+    <!-- 1. KATALOG (OSTATKA + AVTO-ANIQLANADIGAN SHTRIX/QR KOD) -->
     <main id="view-catalog" class="content-layer max-w-[1650px] w-full mx-auto px-4 py-5 flex-1">
         <div id="brand-bar" class="flex flex-wrap items-center gap-2 mb-4">
             <button onclick="setBrand('ALL', this)" class="brand-btn btn-samurai-light active-btn font-bold px-4 py-2 text-sm">Barchasi (4 ombor)</button>
@@ -210,7 +180,7 @@
         </div>
 
         <div class="flex flex-wrap gap-3 mb-6">
-            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Nomi, artikul, shtrix-kod yoki QR kod bo‘yicha qidirish..."
+            <input type="text" id="search-input" oninput="renderCatalog()" placeholder="Nomi, artikul yoki shtrix/QR kod bo‘yicha qidirish..."
                 class="flex-1 min-w-[240px] bg-[#141418] border border-zinc-700 focus:border-white rounded-xl px-4 py-3 text-white outline-none">
             <button id="btn-add-product" onclick="addProductModal()" class="hidden btn-samurai-light font-extrabold px-5 py-3 text-sm">
                 <i class="fa-solid fa-plus mr-1"></i> Yangi Tovar
@@ -228,17 +198,14 @@
                     <h2 class="text-2xl font-black text-white">Kassa — Berilgan Tovarlar & To‘lov Nazorati</h2>
                     <p class="text-zinc-400 text-sm">Har bir tovar yoniga alohida galichka qo‘ying yoki o‘sha odam o‘sha vaqtda olgan barcha tovarga bitta galichka bosing (o‘chib ketmaydi)</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <select id="kassa-brand-filter" onchange="renderKassa()" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
-                        <option value="ALL">4 avtosalon</option>
-                        <option value="KIA">KIA</option>
-                        <option value="HAVAL">HAVAL</option>
-                        <option value="CHANGAN">CHANGAN</option>
-                        <option value="CHERY">CHERY</option>
-                    </select>
-                </div>
+                <select id="kassa-brand-filter" onchange="renderKassa()" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white">
+                    <option value="ALL">4 avtosalon</option>
+                    <option value="KIA">KIA</option>
+                    <option value="HAVAL">HAVAL</option>
+                    <option value="CHANGAN">CHANGAN</option>
+                    <option value="CHERY">CHERY</option>
+                </select>
             </div>
-
             <div id="kassa-groups" class="space-y-5"></div>
         </div>
     </section>
@@ -246,11 +213,9 @@
     <!-- 3. TO'LANMAGANLAR BO'LIMI -->
     <section id="view-unpaid" class="content-layer hidden max-w-[1600px] w-full mx-auto px-4 py-6 flex-1">
         <div class="store-card p-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
-                <div>
-                    <h2 class="text-2xl font-black text-white">To‘lanmagan Tovarlar Ro‘yxati</h2>
-                    <p class="text-zinc-400 text-sm">Summa va qachon berish sanasini kiriting; galichka qo‘yib to‘lansa, avtomatik To‘langanlar qatoriga o‘tadi</p>
-                </div>
+            <div class="border-b border-zinc-800 pb-4 mb-5">
+                <h2 class="text-2xl font-black text-white">To‘lanmagan Tovarlar Ro‘yxati</h2>
+                <p class="text-zinc-400 text-sm">Summa va qachon berish sanasini kiriting; galichka qo‘yib to‘lansa, avtomatik To‘langanlar qatoriga o‘tadi</p>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-zinc-800 mb-8">
@@ -299,11 +264,16 @@
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-4 mb-5">
                 <div>
                     <h2 class="text-2xl font-black text-white">Qarzlar Nazorati</h2>
-                    <p class="text-zinc-400 text-sm">Qaysi brendda, kim nima olgan, qachon olgan, qancha olgan va qarz summasi • To‘langan tovar yoniga galichka qo‘yib Qarz to‘lash tugmasini bosing</p>
+                    <p class="text-zinc-400 text-sm">Qaysi brendda, kim nima olgan, qachon olgan, qancha olgan va qarz summasi • Galichka qo‘yib Qarz to‘lash tugmasini bosing</p>
                 </div>
-                <button onclick="addDebtModal()" class="btn-samurai-light font-extrabold px-4 py-2.5 text-sm">
-                    <i class="fa-solid fa-plus mr-1"></i> Yangi Qarz Yozish
-                </button>
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="payCheckedDebts()" class="btn-samurai font-extrabold px-4 py-2.5 text-sm">
+                        <i class="fa-solid fa-check-double mr-1"></i> Galichkalarni To‘lash
+                    </button>
+                    <button onclick="addDebtModal()" class="btn-samurai-light font-extrabold px-4 py-2.5 text-sm">
+                        <i class="fa-solid fa-plus mr-1"></i> Yangi Qarz Yozish
+                    </button>
+                </div>
             </div>
 
             <div class="overflow-x-auto rounded-xl border border-zinc-800">
@@ -537,48 +507,72 @@
 
         const ROP_KEYS = ["kiarop", "havalrop", "changanrop", "cheryrop"];
 
-        let ropRestrictions = JSON.parse(localStorage.getItem("zt2_restrictions")) || {
+        let ropRestrictions = JSON.parse(localStorage.getItem("zt3_restrictions")) || {
             kiarop:     { blockLogin: false, blockOps: false, hideBonusBalance: false },
             havalrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false },
             changanrop: { blockLogin: false, blockOps: false, hideBonusBalance: false },
             cheryrop:   { blockLogin: false, blockOps: false, hideBonusBalance: false }
         };
 
-        let sellersByBrand = JSON.parse(localStorage.getItem("zt2_sellers")) || {
+        let sellersByBrand = JSON.parse(localStorage.getItem("zt3_sellers")) || {
             KIA:     ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "HAYITBOY"],
             HAVAL:   ["UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "HAYITBOY"],
             CHANGAN: ["UMIRBEK", "FERUZ", "XASANBOY", "AKBAR", "HAYITBOY"],
             CHERY:   ["ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR", "FERUZ", "UMIRBEK", "HAYITBOY"]
         };
 
-        let workersList = JSON.parse(localStorage.getItem("zt2_workers")) || [
+        let workersList = JSON.parse(localStorage.getItem("zt3_workers")) || [
             "UMIRBEK", "FERUZ", "HAYITBOY", "JAVLON", "SHERALI", "SUXROB", "JAMSHID", "XASANBOY", "AKBAR", "ELYOR", "SAID", "SHOXRUX", "YUNUS", "ELDOR"
         ];
 
-        let products = JSON.parse(localStorage.getItem("zt2_products")) || [
-            { id: 1,  brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-",           barcode: "-", qrCode: "-", stock: 9 },
-            { id: 2,  brand: "KIA",     name: "CVTF SP-CVT1 1L",                    artikul: "04500-00A61", barcode: "-", qrCode: "-", stock: 53 },
-            { id: 3,  brand: "KIA",     name: "LSD GEAR OIL SYN PLUS GL-5 1L",      artikul: "02100-00121", barcode: "-", qrCode: "-", stock: 12 },
-            { id: 4,  brand: "KIA",     name: "ATF SP-IV RR 8(SPEED) 1L",           artikul: "04500-00117", barcode: "-", qrCode: "-", stock: 23 },
-            { id: 5,  brand: "KIA",     name: "FILTER ASSY-ENGINE OIL",             artikul: "26300 35505", barcode: "-", qrCode: "-", stock: 54 },
-            { id: 6,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2J001", barcode: "-", qrCode: "-", stock: 128 },
-            { id: 7,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2S001", barcode: "-", qrCode: "-", stock: 212 },
-            { id: 8,  brand: "KIA",     name: "CARTRIDGE-FUEL",                     artikul: "0K60C 23570", barcode: "-", qrCode: "-", stock: 10 },
-            { id: 9,  brand: "HAVAL",   name: "ENGINE OIL 5W-30 SN 4L",             artikul: "HV-5W30-4L",  barcode: "-", qrCode: "-", stock: 34 },
-            { id: 10, brand: "HAVAL",   name: "OIL FILTER ASSY HAVAL",              artikul: "HV-OF-01",    barcode: "-", qrCode: "-", stock: 48 },
-            { id: 11, brand: "CHANGAN", name: "AIR FILTER ELEMENT CHANGAN",         artikul: "CH-AF-01",    barcode: "-", qrCode: "-", stock: 29 },
-            { id: 12, brand: "CHANGAN", name: "DCT TRANSMISSION FLUID 1L",          artikul: "CH-DCT-1L",   barcode: "-", qrCode: "-", stock: 41 },
-            { id: 13, brand: "CHERY",   name: "OIL FILTER ELEMENT CHERY",           artikul: "CR-OF-01",    barcode: "-", qrCode: "-", stock: 38 },
-            { id: 14, brand: "CHERY",   name: "CABIN AIR FILTER CHERY",             artikul: "CR-CAF-01",   barcode: "-", qrCode: "-", stock: 27 }
+        // Har bir mahsulotda bitta kod maydoni (code) va sayt/tizim aniqlagan turi (codeType: "QR kod" | "Shtrix-kod" | "-")
+        let products = JSON.parse(localStorage.getItem("zt3_products")) || [
+            { id: 1,  brand: "KIA",     name: "S-OIL SEVEN BRAKE FLUID DOT-4 0.5L", artikul: "-",           code: "-", codeType: "-", stock: 9 },
+            { id: 2,  brand: "KIA",     name: "CVTF SP-CVT1 1L",                    artikul: "04500-00A61", code: "-", codeType: "-", stock: 53 },
+            { id: 3,  brand: "KIA",     name: "LSD GEAR OIL SYN PLUS GL-5 1L",      artikul: "02100-00121", code: "-", codeType: "-", stock: 12 },
+            { id: 4,  brand: "KIA",     name: "ATF SP-IV RR 8(SPEED) 1L",           artikul: "04500-00117", code: "-", codeType: "-", stock: 23 },
+            { id: 5,  brand: "KIA",     name: "FILTER ASSY-ENGINE OIL",             artikul: "26300 35505", code: "-", codeType: "-", stock: 54 },
+            { id: 6,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2J001", code: "-", codeType: "-", stock: 128 },
+            { id: 7,  brand: "KIA",     name: "SERVIVE KIT OIL FILTER",             artikul: "26350 2S001", code: "-", codeType: "-", stock: 212 },
+            { id: 8,  brand: "KIA",     name: "CARTRIDGE-FUEL",                     artikul: "0K60C 23570", code: "-", codeType: "-", stock: 10 },
+            { id: 9,  brand: "HAVAL",   name: "ENGINE OIL 5W-30 SN 4L",             artikul: "HV-5W30-4L",  code: "-", codeType: "-", stock: 34 },
+            { id: 10, brand: "HAVAL",   name: "OIL FILTER ASSY HAVAL",              artikul: "HV-OF-01",    code: "-", codeType: "-", stock: 48 },
+            { id: 11, brand: "CHANGAN", name: "AIR FILTER ELEMENT CHANGAN",         artikul: "CH-AF-01",    code: "-", codeType: "-", stock: 29 },
+            { id: 12, brand: "CHANGAN", name: "DCT TRANSMISSION FLUID 1L",          artikul: "CH-DCT-1L",   code: "-", codeType: "-", stock: 41 },
+            { id: 13, brand: "CHERY",   name: "OIL FILTER ELEMENT CHERY",           artikul: "CR-OF-01",    code: "-", codeType: "-", stock: 38 },
+            { id: 14, brand: "CHERY",   name: "CABIN AIR FILTER CHERY",             artikul: "CR-CAF-01",   code: "-", codeType: "-", stock: 27 }
         ];
 
-        // Berilgan yozuvlar: har bir tovar alohida va batchId (bir vaqtda bitta odamga berilgan guruh) bilan saqlanadi
-        let givenRecords = JSON.parse(localStorage.getItem("zt2_given")) || [];
-        let debtRecords = JSON.parse(localStorage.getItem("zt2_debts")) || [];
-        let bonusLog = JSON.parse(localStorage.getItem("zt2_bonus")) || [];
-        let session = JSON.parse(localStorage.getItem("zt2_session")) || null;
+        let givenRecords = JSON.parse(localStorage.getItem("zt3_given")) || [];
+        let debtRecords = JSON.parse(localStorage.getItem("zt3_debts")) || [];
+        let bonusLog = JSON.parse(localStorage.getItem("zt3_bonus")) || [];
+        let session = JSON.parse(localStorage.getItem("zt3_session")) || null;
         let activeBrandFilter = "ALL";
         let currentBonusType = "KIRIM";
+        let selectedDebtCheckIds = new Set();
+
+        // Kiritilgan kodning QR kod yoki Shtrix-kod ekanini sayt/tizim avtomatik aniqlaydi
+        function detectCodeKind(rawVal) {
+            const val = String(rawVal || "").trim();
+            if (!val || val === "-") return { code: "-", codeType: "-" };
+
+            const upper = val.toUpperCase();
+            // QR kod belgilari: QR/QRCODE prefiksi, URL/havola, JSON/matn yoki harf/maxsus belgi aralashmasi
+            const isQr =
+                upper.startsWith("QR:") ||
+                upper.startsWith("QR-") ||
+                upper.startsWith("QRCODE:") ||
+                /^https?:\/\//i.test(val) ||
+                (val.startsWith("{") && val.endsWith("}")) ||
+                /[a-zA-Zа-яА-ЯёЁ]/.test(val);
+
+            // Shtrix-kod (1D barcode): odatda faqat raqamlar (8..14 belgili EAN/UPC/ITF) yoki qisqa alfanumerik SKU/Code128
+            const isBarcode = !isQr && /^[0-9A-Z\-_.]{4,24}$/.test(upper);
+
+            if (isQr) return { code: val, codeType: "QR kod" };
+            if (isBarcode) return { code: val, codeType: "Shtrix-kod" };
+            return { code: val, codeType: "QR kod" };
+        }
 
         function nowStamp() {
             const d = new Date();
@@ -587,13 +581,13 @@
         }
 
         function saveAll(action = "syncAll", extra = {}) {
-            localStorage.setItem("zt2_restrictions", JSON.stringify(ropRestrictions));
-            localStorage.setItem("zt2_sellers", JSON.stringify(sellersByBrand));
-            localStorage.setItem("zt2_workers", JSON.stringify(workersList));
-            localStorage.setItem("zt2_products", JSON.stringify(products));
-            localStorage.setItem("zt2_given", JSON.stringify(givenRecords));
-            localStorage.setItem("zt2_debts", JSON.stringify(debtRecords));
-            localStorage.setItem("zt2_bonus", JSON.stringify(bonusLog));
+            localStorage.setItem("zt3_restrictions", JSON.stringify(ropRestrictions));
+            localStorage.setItem("zt3_sellers", JSON.stringify(sellersByBrand));
+            localStorage.setItem("zt3_workers", JSON.stringify(workersList));
+            localStorage.setItem("zt3_products", JSON.stringify(products));
+            localStorage.setItem("zt3_given", JSON.stringify(givenRecords));
+            localStorage.setItem("zt3_debts", JSON.stringify(debtRecords));
+            localStorage.setItem("zt3_bonus", JSON.stringify(bonusLog));
 
             if (SCRIPT_URL && !SCRIPT_URL.includes("SIZNING_GOOGLE_APPS_SCRIPT_URL")) {
                 fetch(SCRIPT_URL, {
@@ -632,10 +626,7 @@
             document.getElementById("login-modal").classList.remove("hidden");
             document.getElementById("login-msg").classList.add("hidden");
         }
-
-        function closeLogin() {
-            document.getElementById("login-modal").classList.add("hidden");
-        }
+        function closeLogin() { document.getElementById("login-modal").classList.add("hidden"); }
 
         function doLogin() {
             const u = document.getElementById("login-user").value.trim().toLowerCase();
@@ -654,7 +645,7 @@
             }
 
             session = { username: u, ...ACCOUNTS[u] };
-            localStorage.setItem("zt2_session", JSON.stringify(session));
+            localStorage.setItem("zt3_session", JSON.stringify(session));
             closeLogin();
             applyUI();
             if (session.role === "kassa") switchView("kassa");
@@ -664,7 +655,7 @@
 
         function logout() {
             session = null;
-            localStorage.removeItem("zt2_session");
+            localStorage.removeItem("zt3_session");
             activeBrandFilter = "ALL";
             applyUI();
             switchView("catalog");
@@ -711,18 +702,14 @@
         }
 
         function switchView(name) {
-            // Kassa tugmasi hamma uchun ko'rinadi; agar kassa bo'lmasa va boshqa rol bo'lsa ham tekshiramiz
             if (name === "kassa" && session && !["kassa", "admin"].includes(session.role)) {
-                toast("Kassa bo‘limiga faqat Kassa yoki Admin kiradi!");
-                return;
+                return toast("Kassa bo‘limiga faqat Kassa yoki Admin kiradi!");
             }
             if (["ops", "sellers", "bonus"].includes(name) && (!session || !["admin", "rop"].includes(session.role))) {
-                toast("Bu bo‘lim faqat ROP va Admin uchun!");
-                return;
+                return toast("Bu bo‘lim faqat ROP va Admin uchun!");
             }
             if (["workers", "restrictions"].includes(name) && (!session || session.role !== "admin")) {
-                toast("Bu bo‘lim faqat Admin uchun!");
-                return;
+                return toast("Bu bo‘lim faqat Admin uchun!");
             }
 
             ["catalog", "kassa", "unpaid", "debt", "ops", "sellers", "workers", "bonus", "restrictions"].forEach(v => {
@@ -760,7 +747,7 @@
             renderCatalog();
         }
 
-        // KATALOG + SHTRIX-KOD & QR KOD QO'SHISH / QAYTA KIRITISH / O'CHIRISH
+        // KATALOG: oddiy ishchi, ROP va kassaga kod/ostatka o'zgartirish berilmaydi (faqat ADMIN)
         function renderCatalog() {
             const grid = document.getElementById("catalog-grid");
             const q = document.getElementById("search-input").value.toLowerCase().trim();
@@ -772,8 +759,8 @@
                 const sOk =
                     p.name.toLowerCase().includes(q) ||
                     p.artikul.toLowerCase().includes(q) ||
-                    String(p.barcode || "").toLowerCase().includes(q) ||
-                    String(p.qrCode || "").toLowerCase().includes(q);
+                    String(p.code || "").toLowerCase().includes(q) ||
+                    String(p.codeType || "").toLowerCase().includes(q);
                 return bOk && sOk;
             });
 
@@ -781,6 +768,8 @@
                 const stClass = p.stock > 10 ? "stock-ok" : (p.stock > 0 ? "stock-low" : "stock-zero");
                 const safeName = p.name.replace(/'/g, "\\'");
                 const safeArt = p.artikul.replace(/'/g, "\\'");
+                const codeLabel = p.code && p.code !== "-" ? `${p.code} (${p.codeType || "Kod"})` : "-";
+
                 return `
                     <div class="store-card p-5 flex flex-col justify-between">
                         <div>
@@ -794,13 +783,9 @@
                                     <span class="meta-label-large">Artikul:</span>
                                     <span class="meta-value-large">${p.artikul}</span>
                                 </div>
-                                <div class="flex justify-between meta-row-large border-b border-zinc-800/80 pb-1">
-                                    <span class="meta-label-large">Shtrix-kod:</span>
-                                    <span class="meta-value-large">${p.barcode || "-"}</span>
-                                </div>
                                 <div class="flex justify-between meta-row-large pt-1">
-                                    <span class="meta-label-large">QR kod:</span>
-                                    <span class="meta-value-large">${p.qrCode || "-"}</span>
+                                    <span class="meta-label-large">${p.codeType && p.codeType !== "-" ? p.codeType : "Shtrix / QR"}:</span>
+                                    <span class="meta-value-large">${codeLabel}</span>
                                 </div>
                             </div>
                         </div>
@@ -815,25 +800,15 @@
                                 </button>
                             </div>
 
-                            <!-- Shtrix-kod va QR kod qo'shish / qayta kiritish / o'chirish -->
-                            <div class="grid grid-cols-2 gap-2 mb-2">
-                                <button onclick="setCode(${p.id}, 'barcode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
-                                    Shtrix (+/Qayta)
-                                </button>
-                                <button onclick="clearCode(${p.id}, 'barcode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
-                                    Shtrix o‘chirish
-                                </button>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2 mb-2">
-                                <button onclick="setCode(${p.id}, 'qrCode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
-                                    QR (+/Qayta)
-                                </button>
-                                <button onclick="clearCode(${p.id}, 'qrCode')" class="btn-samurai font-bold py-1.5 px-2 text-xs">
-                                    QR o‘chirish
-                                </button>
-                            </div>
-
                             ${isAdmin ? `
+                                <div class="grid grid-cols-2 gap-2 mb-2">
+                                    <button onclick="adminSetCode(${p.id})" class="btn-samurai font-bold py-2 px-2 text-xs">
+                                        Shtrix / QR kod
+                                    </button>
+                                    <button onclick="adminClearCode(${p.id})" class="btn-samurai font-bold py-2 px-2 text-xs">
+                                        Kodni o‘chirish
+                                    </button>
+                                </div>
                                 <div class="flex gap-2 mt-2">
                                     <button onclick="adminEditStock(${p.id})" class="btn-samurai-light flex-1 font-extrabold py-2 text-xs">Ostatka o‘zgartirish</button>
                                     <button onclick="adminDeleteProduct(${p.id})" class="btn-samurai font-bold px-3 py-2 text-xs"><i class="fa-solid fa-trash"></i></button>
@@ -845,26 +820,27 @@
             }).join("");
         }
 
-        function setCode(id, field) {
-            if (session && session.role === "kassa") return toast("Kassada kod o‘zgartirilmaydi!");
+        function adminSetCode(id) {
+            if (!session || session.role !== "admin") return toast("Faqat ADMIN kodni o‘zgartira oladi!");
             const p = products.find(x => x.id === id);
             if (!p) return;
-            const label = field === "barcode" ? "Shtrix-kod" : "QR kod";
-            const val = prompt(`${p.name}\n${label} kiriting (yangi yoki qayta):`, p[field] && p[field] !== "-" ? p[field] : "");
-            if (val !== null) {
-                p[field] = val.trim() || "-";
-                saveAll("updateCode", { id: p.id, field, value: p[field] });
-                renderCatalog();
-                toast(`${label} saqlandi`);
-            }
+            const input = prompt(`${p.name}\nShtrix-kod yoki QR kodni kiriting (tizim o‘zi aniqlaydi):`, p.code && p.code !== "-" ? p.code : "");
+            if (input === null) return;
+            const detected = detectCodeKind(input);
+            p.code = detected.code;
+            p.codeType = detected.codeType;
+            saveAll("updateCode", { id: p.id, code: p.code, codeType: p.codeType });
+            renderCatalog();
+            toast(detected.code === "-" ? "Kod tozalandi" : `${detected.codeType} sifatida aniqlandi va saqlandi`);
         }
 
-        function clearCode(id, field) {
-            if (session && session.role === "kassa") return toast("Kassada kod o‘chirilmaydi!");
+        function adminClearCode(id) {
+            if (!session || session.role !== "admin") return toast("Faqat ADMIN kodni o‘chira oladi!");
             const p = products.find(x => x.id === id);
             if (!p) return;
-            p[field] = "-";
-            saveAll("clearCode", { id: p.id, field });
+            p.code = "-";
+            p.codeType = "-";
+            saveAll("clearCode", { id: p.id });
             renderCatalog();
             toast("Kod o‘chirildi");
         }
@@ -876,16 +852,17 @@
             const name = prompt("Mahsulot nomi:");
             if (!name) return;
             const artikul = prompt("Artikul:", "-") || "-";
-            const barcode = prompt("Shtrix-kod:", "-") || "-";
-            const qrCode = prompt("QR kod:", "-") || "-";
+            const rawCode = prompt("Shtrix-kod yoki QR kod (ixtiyoriy, o‘zi aniqlaydi):", "-") || "-";
+            const detected = detectCodeKind(rawCode);
             const stock = Math.max(0, Number(prompt("Ostatka:", "0") || 0));
-            products.unshift({ id: Date.now(), brand, name, artikul, barcode, qrCode, stock });
+            products.unshift({ id: Date.now(), brand, name, artikul, code: detected.code, codeType: detected.codeType, stock });
             saveAll("addProduct");
             renderCatalog();
             toast("Tovar qo‘shildi");
         }
 
         function adminEditStock(id) {
+            if (!session || session.role !== "admin") return toast("Faqat ADMIN ostatkani o‘zgartira oladi!");
             const p = products.find(x => x.id === id);
             if (!p) return;
             const val = prompt(`${p.brand} — ${p.name}\nYangi ostatka:`, p.stock);
@@ -898,6 +875,7 @@
         }
 
         function adminDeleteProduct(id) {
+            if (!session || session.role !== "admin") return;
             if (!confirm("Tovarni o‘chirasizmi?")) return;
             products = products.filter(x => x.id !== id);
             saveAll("deleteProduct");
@@ -905,7 +883,7 @@
             toast("Tovar o‘chirildi");
         }
 
-        // KASSA BO'LIMI: har bir tovar yonida galichka + bir vaqtda bitta odam olgan barcha tovarga bitta galichka
+        // KASSA BO'LIMI
         function renderKassa() {
             const container = document.getElementById("kassa-groups");
             const brFilter = document.getElementById("kassa-brand-filter").value;
@@ -918,19 +896,12 @@
                 return;
             }
 
-            // batchId bo'yicha guruhlash (bir odam o'sha vaqtda olgan barcha narsalar)
             const groups = [];
             const map = new Map();
             filtered.forEach(rec => {
                 const gid = rec.batchId || `${rec.time}_${rec.person}`;
                 if (!map.has(gid)) {
-                    const grp = {
-                        gid,
-                        time: rec.time,
-                        person: rec.person,
-                        brand: rec.brand,
-                        items: []
-                    };
+                    const grp = { gid, time: rec.time, person: rec.person, brand: rec.brand, items: [] };
                     map.set(gid, grp);
                     groups.push(grp);
                 }
@@ -980,7 +951,6 @@
             }).join("");
         }
 
-        // Galichka qo'yilganda o'chib ketmaydi va o'zgarib qolmaydi (qayta olishni bloklaymiz)
         function toggleSinglePaid(id, checked) {
             if (!session || !["kassa", "admin"].includes(session.role)) {
                 toast("Galichka qo‘yish uchun Kassa yoki Admin huquqi kerak!");
@@ -991,7 +961,7 @@
             if (!item) return;
 
             if (item.paid === true && !checked && session.role !== "admin") {
-                toast("Qo‘yilgan galichka o‘chib ketmaydi (faqat Admin o‘zgartira oladi)!");
+                toast("Qo‘yilgan galichka o‘chib ketmaydi!");
                 renderKassa();
                 return;
             }
@@ -1027,7 +997,6 @@
             toast("Shu vaqtdagi barcha tovarlarga galichka qo‘yildi");
         }
 
-        // TO'LANMAGANLAR VA AVTOMATIK TO'LANGANLAR QATORI
         function renderUnpaidAndPaid() {
             const unpaidList = givenRecords.filter(r => !r.paid);
             const paidList = givenRecords.filter(r => r.paid);
@@ -1105,9 +1074,7 @@
             toast("To‘langanlar qatoriga o‘tkazildi");
         }
 
-        // QARZ BO'LIMI: brend, kim, nima, qachon, qancha, qarz summasi + galichka + Qarz to'lash
-        let selectedDebtCheckIds = new Set();
-
+        // QARZ BO'LIMI
         function addDebtModal() {
             if (session && session.role === "kassa") return toast("Kassa yangi qarz yoza olmaydi!");
             const brand = prompt("Brend (KIA / HAVAL / CHANGAN / CHERY):", session?.brand || "KIA")?.toUpperCase();
@@ -1201,6 +1168,7 @@
         }
 
         function adminEditDebt(id) {
+            if (!session || session.role !== "admin") return;
             const d = debtRecords.find(x => x.id === id);
             if (!d) return;
             d.person = prompt("Kim:", d.person) ?? d.person;
@@ -1422,10 +1390,7 @@
             document.getElementById("bonus-note").value = "";
             document.getElementById("bonus-modal").classList.remove("hidden");
         }
-
-        function closeBonusModal() {
-            document.getElementById("bonus-modal").classList.add("hidden");
-        }
+        function closeBonusModal() { document.getElementById("bonus-modal").classList.add("hidden"); }
 
         function saveBonus() {
             const amount = Number(document.getElementById("bonus-amount").value);
@@ -1478,8 +1443,8 @@
                 Brend: p.brand,
                 Nomi: p.name,
                 Artikul: p.artikul,
-                ShtrixKod: p.barcode || "-",
-                QRKod: p.qrCode || "-",
+                Kod: p.code || "-",
+                KodTuri: p.codeType || "-",
                 Ostatka: p.stock
             }));
             const ws = XLSX.utils.json_to_sheet(rows);
