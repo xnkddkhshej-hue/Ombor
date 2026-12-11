@@ -82,22 +82,26 @@
           <span id="sync-status" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300 border border-slate-700">
             Tayyor
           </span>
+          <button type="button" onclick="openStocksView()" class="btn-accent px-3.5 py-1.5 text-xs">Qoldiqlarni ko‘rish</button>
           <button type="button" onclick="syncFromSheets()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
           <button type="button" onclick="exportToExcel()" class="btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
           <button type="button" id="auth-btn" onclick="openLoginModal()" class="btn-light px-4 py-1.5 text-xs">Kirish (Admin / Kassa)</button>
         </div>
       </div>
 
-      <!-- SCHOTCHIKLAR -->
-      <div id="counters-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      <!-- SCHOTCHIKLAR (JAMI QOLDIQ OLIB TASHLANDI) -->
+      <div id="counters-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
     </header>
 
-    <!-- QIDIRUV, SKANER PULT REJIMI VA KAMERA -->
-    <section class="panel-box p-4 space-y-3">
+    <!-- QIDIRUV (ARTIKUL/NOMI + YONIDA ALOHIDA SHTRIX-KOD / QR QIDIRISH TUGMASI) -->
+    <section id="search-section" class="panel-box p-4 space-y-3">
       <div class="flex flex-wrap items-center gap-2.5">
         <input id="search-input" type="text" oninput="renderAll()"
-               placeholder="Nomi, artikul, shtrix-kod yoki QR bo‘yicha tez qidirish..."
+               placeholder="Artikul yoki nomi bilan qidirish..."
                class="flex-1 min-w-[220px] bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        <button type="button" onclick="openCameraScanner('search')" class="btn-accent px-4 py-2.5 text-xs md:text-sm whitespace-nowrap">
+          Shtrix-kod / QR qidirish
+        </button>
         <select id="brand-filter" onchange="renderAll()"
                 class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
           <option value="ALL">Barcha 4 salon</option>
@@ -106,9 +110,6 @@
           <option value="CHANGAN">CHANGAN</option>
           <option value="CHERY">CHERY</option>
         </select>
-        <button type="button" onclick="openCameraScanner('search')" class="btn-accent px-4 py-2.5 text-xs md:text-sm">
-          Kamera Skaner
-        </button>
         <button type="button" onclick="connectBluetoothPrinter()" class="btn-dark px-3.5 py-2.5 text-xs md:text-sm font-bold">
           Bluetooth Printer
         </button>
@@ -141,33 +142,12 @@
       </div>
     </section>
 
-    <!-- 4 TA ALOHIDA AVTOSALON QOLDIG'I (HAR BIRI ALOHIDA BLOKDA) -->
-    <section class="space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-black text-white">4 ta Avtosalon Qoldig‘i (Alohida bo‘limlar)</h2>
-        <span class="text-xs text-slate-400">Tovar nomi va artikulini nusxalash barcha foydalanuvchiga ochiq</span>
-      </div>
-
+    <!-- CHANGAN VA CHERY QOLDIQ BLOKLARI -->
+    <section id="stocks-section" class="space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="panel-box brand-kia p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-black text-red-400">1. KIA OMBORI</h3>
-            <span id="count-KIA" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-300">0 ta</span>
-          </div>
-          <div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="panel-box brand-haval p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-black text-blue-400">2. HAVAL OMBORI</h3>
-            <span id="count-HAVAL" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300">0 ta</span>
-          </div>
-          <div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-        </div>
-
         <div class="panel-box brand-changan p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-black text-emerald-400">3. CHANGAN OMBORI</h3>
+            <h3 class="text-base font-black text-emerald-400">CHANGAN OMBORI</h3>
             <span id="count-CHANGAN" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">0 ta</span>
           </div>
           <div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
@@ -175,7 +155,7 @@
 
         <div class="panel-box brand-chery p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-base font-black text-amber-400">4. CHERY OMBORI</h3>
+            <h3 class="text-base font-black text-amber-400">CHERY OMBORI</h3>
             <span id="count-CHERY" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300">0 ta</span>
           </div>
           <div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
@@ -368,7 +348,7 @@
   <div id="camera-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">Kamera Skaner (Shtrix-kod / QR)</h3>
+        <h3 class="text-lg font-black text-white">Shtrix-kod / QR Skaner</h3>
         <button type="button" onclick="closeCameraScanner()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
       <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
@@ -405,7 +385,7 @@
     ];
 
     let state = loadLocalState();
-    let currentUser = null; // null = mehmon (faqat ko'rish va nusxalash)
+    let currentUser = null;
     let kassaTab = "ALL";
     let html5QrScanner = null;
     let cameraTarget = "search";
@@ -422,6 +402,15 @@
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function openStocksView() {
+      const sec = document.getElementById("stocks-section");
+      if (sec) {
+        sec.classList.remove("hidden");
+        sec.scrollIntoView({ behavior: "smooth" });
+      }
+      document.getElementById("search-input")?.focus();
     }
 
     function copyText(text, label) {
@@ -517,7 +506,6 @@
       }
     }
 
-    // 1 KUNDAN KEYIN TO'LANMAGAN YOKI KASSA OLMAGAN YOZUVNI AVTO QARZGA O'TKAZISH
     function isOverdueDebt(rec) {
       if (rec.paid) return false;
       const recDate = new Date(rec.date || todayStr());
@@ -892,7 +880,8 @@
         { fps: 10, qrbox: 220 },
         decodedText => {
           if (cameraTarget === "search") {
-            document.getElementById("search-input").value = decodedText;
+            const inp = document.getElementById("search-input");
+            if (inp) inp.value = decodedText;
             renderAll();
           } else if (cameraTarget === "op") {
             document.getElementById("op-barcode").value = decodedText;
@@ -932,11 +921,9 @@
 
     function renderCounters() {
       const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
-      const totalStock = state.products.reduce((acc, p) => acc + Number(p.stock || 0), 0);
       const debtCount = state.records.filter(r => isOverdueDebt(r)).length;
 
       const cards = [
-        { label: "JAMI QOLDIQ", val: totalStock + " dona", cls: "text-white bg-slate-800/90" },
         ...brands.map(b => {
           const sum = state.products.filter(p => p.brand === b).reduce((s, x) => s + Number(x.stock || 0), 0);
           return { label: b + " QOLDIQ", val: sum + " dona", cls: "text-sky-300 bg-slate-800/80" };
@@ -958,7 +945,7 @@
     function renderBrandBlocks() {
       const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
       const brandFilter = document.getElementById("brand-filter")?.value || "ALL";
-      const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
+      const brands = ["CHANGAN", "CHERY"];
 
       brands.forEach(b => {
         const container = document.getElementById("list-" + b);
