@@ -440,6 +440,43 @@
     </div>
   </div>
 
+  <!-- YORLIQ (40x30 MM) KO'RISH VA CHOP ETISH OYNASI -->
+  <div id="label-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+    <div class="panel-box max-w-2xl w-full p-5 md:p-6 space-y-4 max-h-[95vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg md:text-xl font-black text-white">Yorliq chop etish</h3>
+          <p class="text-xs text-slate-400">O‘lcham: <b class="text-amber-300">40 × 30 mm</b> · pastda kattalashtirilgan ko‘rinishi</p>
+        </div>
+        <button type="button" onclick="closeLabelModal()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yopish</button>
+      </div>
+
+      <div class="rounded-2xl bg-slate-200 p-4 md:p-6 flex items-center justify-center overflow-x-auto">
+        <div id="label-preview" class="shadow-2xl" style="zoom: 2.6;"></div>
+      </div>
+
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Nechta yorliq</label>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="changeLabelCopies(-1)" class="btn-dark w-10 h-10 text-lg font-black">−</button>
+            <input id="label-copies" type="number" min="1" max="50" value="1"
+                   class="w-16 h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-white font-bold" />
+            <button type="button" onclick="changeLabelCopies(1)" class="btn-dark w-10 h-10 text-lg font-black">+</button>
+          </div>
+        </div>
+        <button type="button" onclick="printCurrentLabel()" class="btn-accent flex-1 min-w-[180px] h-10 text-sm">🖨 Chop etish (40×30)</button>
+        <button type="button" onclick="openLabelInTab()" class="btn-dark h-10 px-4 text-xs font-bold">Yangi oynada ochish</button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        Chop etish oynasida: printeringizni tanlang, <b class="text-slate-200">qog‘oz o‘lchami 40×30 mm</b>,
+        <b class="text-slate-200">chetlar (margins) — Yo‘q / None</b>, <b class="text-slate-200">masshtab 100%</b>.
+        Bir marta sozlansa, brauzer eslab qoladi.
+      </p>
+    </div>
+  </div>
+
   <!-- TOAST XABARNOMA -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-500 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg"></div>
 
@@ -1774,6 +1811,91 @@
       return qr.createDataURL(cellSize || 6, 2);
     }
 
+    // ---------- YORLIQ: 40 x 30 MM ----------
+    // Bir xil ko'rinish ham oynada (kattalashtirilgan), ham qog'ozda (aniq 40x30 mm).
+    const LABEL_CSS = `
+      .lbl-page { width: 40mm; height: 30mm; box-sizing: border-box; padding: 1.2mm 1.4mm; overflow: hidden;
+                  display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; }
+      .lbl-top { flex: 1; display: flex; gap: 1.2mm; min-height: 0; }
+      .lbl-qr { width: 21mm; height: 21mm; flex: none; image-rendering: pixelated; display: block; max-width: none; }
+      .lbl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+      .lbl-brand { font-size: 8pt; font-weight: 900; line-height: 1; margin-bottom: 0.8mm; }
+      .lbl-name { font-size: 6pt; font-weight: 700; line-height: 1.15; overflow: hidden; word-break: break-word;
+                  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+      .lbl-art { font-size: 5.5pt; line-height: 1.1; margin-top: auto; word-break: break-all; }
+      .lbl-code { font-family: "Courier New", monospace; font-size: 7pt; font-weight: 700; text-align: center; line-height: 1;
+                  margin-top: 0.6mm; white-space: nowrap; overflow: hidden; }
+    `;
+    let labelProductId = null;
+
+    function ensureLabelCss() {
+      if (document.getElementById("label-css")) return;
+      const st = document.createElement("style");
+      st.id = "label-css";
+      st.textContent = LABEL_CSS;
+      document.head.appendChild(st);
+    }
+
+    function labelHtml(p, qrUrl) {
+      return `
+        <div class="lbl-page">
+          <div class="lbl-top">
+            <img class="lbl-qr" src="${qrUrl}" alt="QR">
+            <div class="lbl-info">
+              <div class="lbl-brand">${escHtml(p.brand)}</div>
+              <div class="lbl-name">${escHtml(p.name)}</div>
+              <div class="lbl-art">${p.artikul && p.artikul !== "-" ? "Art: " + escHtml(p.artikul) : ""}</div>
+            </div>
+          </div>
+          <div class="lbl-code">${escHtml(p.barcode)}</div>
+        </div>`;
+    }
+
+    function labelCopies() {
+      const el = document.getElementById("label-copies");
+      const n = Math.min(50, Math.max(1, Math.floor(Number(el?.value) || 1)));
+      if (el) el.value = String(n);
+      return n;
+    }
+
+    function changeLabelCopies(delta) {
+      const el = document.getElementById("label-copies");
+      if (el) el.value = String(Math.min(50, Math.max(1, (Number(el.value) || 1) + delta)));
+    }
+
+    // Chop etiladigan to'liq hujjat: har bir yorliq — alohida 40x30 sahifa
+    function labelPrintDocument(p, copies, withToolbar) {
+      const qrUrl = makeQrDataUrl(p.barcode, 8);
+      const pages = Array.from({ length: copies }, () => labelHtml(p, qrUrl)).join("");
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Yorliq ${escHtml(p.barcode)}</title>
+        <style>
+          @page { size: 40mm 30mm; margin: 0; }
+          html, body { margin: 0; padding: 0; background: #fff; }
+          ${LABEL_CSS}
+          .lbl-page { page-break-after: always; break-after: page; }
+          .lbl-page:last-child { page-break-after: auto; break-after: auto; }
+          @media screen {
+            body { background: #e2e8f0; font-family: Arial, sans-serif; padding: 16px; }
+            .lbl-page { zoom: 2.6; margin: 0 auto 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+            .toolbar { max-width: 420px; margin: 0 auto 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+            .toolbar button { flex: 1; font-size: 16px; font-weight: 800; padding: 12px 16px; border: 0; border-radius: 10px; cursor: pointer; }
+            .toolbar .p { background: #2563eb; color: #fff; } .toolbar .c { background: #334155; color: #fff; }
+            .toolbar p { width: 100%; font-size: 12px; color: #334155; margin: 4px 0 0; }
+          }
+          @media print { .toolbar { display: none !important; } }
+        </style></head>
+        <body>
+          ${withToolbar ? `<div class="toolbar">
+            <button class="p" onclick="window.print()">🖨 Chop etish (${copies} ta)</button>
+            <button class="c" onclick="window.close()">Yopish</button>
+            <p>Qog‘oz: 40×30 mm · Chetlar: Yo‘q (None) · Masshtab: 100%</p>
+          </div>` : ""}
+          ${pages}
+        </body></html>`;
+    }
+
     function printLabelById(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
@@ -1781,39 +1903,60 @@
         showToast("Avval tovarga QR kod bering yoki kod biriktiring", true);
         return;
       }
-      const qrUrl = makeQrDataUrl(p.barcode, 6);
+      const qrUrl = makeQrDataUrl(p.barcode, 8);
       if (!qrUrl) {
         showToast("QR kutubxonasi yuklanmadi — internetni tekshiring", true);
         return;
       }
-      const win = window.open("", "_blank", "width=420,height=520");
+      ensureLabelCss();
+      labelProductId = p.id;
+      document.getElementById("label-preview").innerHTML = labelHtml(p, qrUrl);
+      document.getElementById("label-copies").value = "1";
+      document.getElementById("label-modal").classList.remove("hidden");
+    }
+
+    function closeLabelModal() {
+      document.getElementById("label-modal")?.classList.add("hidden");
+    }
+
+    // Sahifadan chiqmasdan, yashirin ramka (iframe) orqali chop etish — kichik oyna ochilmaydi
+    function printCurrentLabel() {
+      const p = labelProductId && state.products.find(x => x.id === labelProductId);
+      if (!p || !p.barcode) return;
+      const copies = labelCopies();
+      document.getElementById("label-print-frame")?.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "label-print-frame";
+      frame.setAttribute("aria-hidden", "true");
+      frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
+      document.body.appendChild(frame);
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(labelPrintDocument(p, copies, false));
+      doc.close();
+      const go = () => {
+        try {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        } catch (e) {
+          openLabelInTab();
+        }
+      };
+      const imgs = Array.from(doc.images);
+      Promise.all(imgs.map(img => img.complete ? null : new Promise(res => { img.onload = img.onerror = res; })))
+        .then(() => setTimeout(go, 50));
+    }
+
+    // Zaxira usul (masalan, telefonda): yorliqni to'liq o'lchamdagi yangi oynada ochish
+    function openLabelInTab() {
+      const p = labelProductId && state.products.find(x => x.id === labelProductId);
+      if (!p || !p.barcode) return;
+      const win = window.open("", "_blank");
       if (!win) {
-        showToast("Chop etish oynasi bloklandi — brauzerda pop-up'ga ruxsat bering", true);
+        showToast("Yangi oyna bloklandi — brauzerda pop-up'ga ruxsat bering", true);
         return;
       }
-      win.document.write(`<!DOCTYPE html>
-        <html><head><meta charset="UTF-8"><title>${escHtml(p.barcode)}</title>
-        <style>
-          @page { margin: 4mm; }
-          body { font-family: sans-serif; text-align: center; margin: 0; padding: 8px; }
-          .brand { font-size: 18px; font-weight: 900; margin: 0 0 4px; }
-          .name { font-size: 14px; font-weight: 700; }
-          .art { font-size: 12px; margin: 2px 0 6px; }
-          img { width: 180px; height: 180px; image-rendering: pixelated; }
-          .code { font-family: monospace; font-size: 14px; font-weight: 700; margin-top: 4px; letter-spacing: 1px; }
-        </style></head>
-        <body>
-          <div class="brand">${escHtml(p.brand)}</div>
-          <div class="name">${escHtml(p.name)}</div>
-          <div class="art">Artikul: ${escHtml(p.artikul)}</div>
-          <img id="qr" src="${qrUrl}" alt="QR">
-          <div class="code">${escHtml(p.barcode)}</div>
-          <script>
-            var img = document.getElementById("qr");
-            function go() { window.print(); setTimeout(function () { window.close(); }, 500); }
-            if (img.complete) go(); else img.onload = go;
-          <\/script>
-        </body></html>`);
+      win.document.write(labelPrintDocument(p, labelCopies(), true));
       win.document.close();
     }
 
@@ -2020,6 +2163,7 @@
           <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
             <button type="button" onclick="selectOpProduct('${escHtml(p.id)}'); document.getElementById('op-qty').scrollIntoView({behavior:'smooth', block:'center'});"
                     class="btn-accent px-3 py-1">Formaga olish (berish / chiqim)</button>
+            ${p.barcode ? `<button type="button" onclick="printLabelById('${escHtml(p.id)}')" class="btn-warn px-3 py-1">QR chop etish</button>` : ""}
           </div>` : ""}`;
     }
 
