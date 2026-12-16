@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <style>
     :root {
       --bg-main: #090d16;
@@ -115,8 +116,11 @@
         </button>
       </div>
 
+      <!-- SKANER QILINGAN / KOD BO'YICHA TOPILGAN TOVAR (BARCHA BRENDLAR) -->
+      <div id="scan-result" class="hidden"></div>
+
       <!-- SKANER PULT TEZKOR AMALLARI (ADMIN UCHUN) -->
-      <div id="scanner-gun-bar" class="hidden flex-wrap items-center gap-2 pt-2 border-t border-slate-800 text-xs">
+      <div id="scanner-gun-bar" class="hidden flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800 text-xs">
         <span class="font-extrabold text-sky-300">Skaner Pult Rejimi:</span>
         <select id="gun-brand" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white">
           <option value="KIA">KIA</option>
@@ -183,7 +187,7 @@
           <!-- KIRIM / CHIQIM / BERISH / VOZVRAT FORMASI -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
             <h3 class="text-sm font-black text-white uppercase">Kirim / Chiqim / Berish / Vozvrat</h3>
-            <select id="op-brand" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+            <select id="op-brand" onchange="onOpBrandChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
               <option value="KIA">KIA</option>
               <option value="HAVAL">HAVAL</option>
               <option value="CHANGAN">CHANGAN</option>
@@ -200,10 +204,28 @@
                 <option value="">Oldindan kiritilgan ishchini tanlang...</option>
               </select>
             </div>
-            <input id="op-name" type="text" placeholder="Mahsulot nomi" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-            <input id="op-artikul" type="text" placeholder="Artikul" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            <!-- NOM / ARTIKUL YOZILGANDA BAZADAN AVTOMATIK TAKLIF -->
+            <div class="relative">
+              <input id="op-name" type="text" placeholder="Mahsulot nomi (yozing — bazadan topadi)" autocomplete="off"
+                     oninput="onOpFieldInput('name')" onfocus="onOpFieldInput('name')" onblur="hideOpSuggest('name')"
+                     onkeydown="onOpFieldKey(event, 'name')"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              <div id="op-name-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-72 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
+            </div>
+            <div class="relative">
+              <input id="op-artikul" type="text" placeholder="Artikul (yozing — bazadan topadi)" autocomplete="off"
+                     oninput="onOpFieldInput('artikul')" onfocus="onOpFieldInput('artikul')" onblur="hideOpSuggest('artikul')"
+                     onkeydown="onOpFieldKey(event, 'artikul')"
+                     class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              <div id="op-artikul-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-72 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
+            </div>
+            <!-- TANLANGAN TOVAR HAQIDA MA'LUMOT -->
+            <div id="op-selected-info" class="hidden"></div>
             <div class="flex gap-2">
-              <input id="op-barcode" type="text" placeholder="Shtrix-kod / QR" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              <input id="op-barcode" type="text" placeholder="Shtrix-kod / QR" autocomplete="off"
+                     onkeydown="if (event.key === 'Enter') { event.preventDefault(); onOpBarcodeEntered(); }"
+                     onchange="onOpBarcodeEntered()"
+                     class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
               <button type="button" onclick="openCameraScanner('op')" class="btn-dark px-3 py-2 text-xs font-bold">Kamera</button>
               <button type="button" onclick="generateCodeForForm()" class="btn-warn px-3 py-2 text-xs">QR/Kod</button>
             </div>
@@ -314,7 +336,7 @@
                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
         </div>
         <p id="login-error" class="text-xs text-red-400 hidden">Login yoki parol noto‘g‘ri!</p>
-        <button type="button" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
+        <button type="button" id="login-submit" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
       </div>
     </div>
   </div>
@@ -348,11 +370,19 @@
   <div id="camera-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-white">Shtrix-kod / QR Skaner</h3>
+        <h3 id="camera-title" class="text-lg font-black text-white">Shtrix-kod / QR Skaner</h3>
         <button type="button" onclick="closeCameraScanner()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
+      <p id="camera-subtitle" class="hidden text-xs text-amber-300 font-bold"></p>
       <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
       <p id="camera-status" class="text-xs text-slate-400 text-center">Kamerani shtrix-kod yoki QR kodga qarating...</p>
+      <!-- KAMERA ISHLAMASA: QO'LDA YOKI SKANER PULT BILAN -->
+      <div class="flex gap-2">
+        <input id="camera-manual" type="text" autocomplete="off" placeholder="Yoki kodni yozing / skaner pult bilan o‘qing"
+               onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitManualCode(); }"
+               class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        <button type="button" onclick="submitManualCode()" class="btn-light px-3 py-2 text-xs">OK</button>
+      </div>
     </div>
   </div>
 
@@ -363,11 +393,8 @@
     const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx6mzzIEcwXfCeCZwrWkF4mj-0hf2QsJesnzct3I9RdhzGPsvA8QyVH9VtFzu4wVRLN/exec";
     const STORAGE_KEY = "OMBOR_4SALON_V2";
     const PENDING_KEY = "OMBOR_PENDING_OPS_V1";
-
-    const CREDENTIALS = {
-      "admin": { pass: "admin123", role: "ADMIN", label: "Admin" },
-      "kassa": { pass: "ADM1kassA5552", role: "KASSA", label: "Kassa" }
-    };
+    const SESSION_KEY = "OMBOR_SESSION_V1";
+    // Parollar bu yerda YO'Q: ular Google Apps Script'da (Script Properties) tekshiriladi.
 
     const DEFAULT_WORKERS = [
       "UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB",
@@ -386,10 +413,11 @@
     ];
 
     let state = loadLocalState();
-    let currentUser = null;
+    let currentUser = loadSession();
     let kassaTab = "ALL";
     let html5QrScanner = null;
     let cameraTarget = "search";
+    let cameraHandled = false;
 
     function todayStr() {
       const d = new Date();
@@ -426,9 +454,160 @@
     function findByAnyCode(code) {
       const c = normKey(code);
       if (!c) return null;
+      const compact = c.replace(/[\s-]/g, "");
       return state.products.find(p => normKey(p.barcode) === c) ||
              state.products.find(p => normKey(p.artikul) === c) ||
+             (compact && state.products.find(p => normKey(p.artikul).replace(/[\s-]/g, "") === compact)) ||
              null;
+    }
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    // ---------- FORMADA TOVARNI BAZADAN TANLASH ----------
+    // Nom yoki artikul yozilganda Sheets'dan kelgan tovarlar ichidan takliflar chiqadi.
+    let opSelectedId = null;
+    let opSuggestions = { name: [], artikul: [] };
+
+    function onOpFieldInput(field) {
+      // Qo'lda o'zgartirilsa, avval tanlangan tovar bekor qilinadi
+      if (opSelectedId) {
+        const p = state.products.find(x => x.id === opSelectedId);
+        const val = document.getElementById("op-" + field).value.trim();
+        if (!p || val !== String(field === "name" ? p.name : p.artikul)) {
+          opSelectedId = null;
+          renderOpSelectedInfo();
+        }
+      }
+      const box = document.getElementById("op-" + field + "-suggest");
+      const q = normKey(document.getElementById("op-" + field).value);
+      if (!box) return;
+      if (q.length < 2 || opSelectedId) {
+        box.classList.add("hidden");
+        return;
+      }
+      const qc = q.replace(/[\s-]/g, "");
+      const brand = document.getElementById("op-brand")?.value;
+      const scored = [];
+      state.products.forEach(p => {
+        const n = normKey(p.name);
+        const a = normKey(p.artikul).replace(/[\s-]/g, "");
+        const bc = normKey(p.barcode);
+        let s = -1;
+        if (field === "artikul") {
+          if (a === qc || bc === q) s = 5;
+          else if (a.startsWith(qc)) s = 4;
+          else if (qc && a.includes(qc)) s = 3;
+          else if (n.includes(q)) s = 1;
+        } else {
+          if (n === q) s = 5;
+          else if (n.startsWith(q)) s = 4;
+          else if (n.includes(q)) s = 3;
+          else if (qc && a.includes(qc)) s = 1;
+        }
+        if (s >= 0) scored.push({ p, s: s + (p.brand === brand ? 0.5 : 0) });
+      });
+      scored.sort((x, y) => y.s - x.s);
+      opSuggestions[field] = scored.slice(0, 10).map(x => x.p);
+
+      box.innerHTML = opSuggestions[field].length
+        ? opSuggestions[field].map(p => {
+            const stockNum = Number(p.stock || 0);
+            return `
+              <button type="button" onmousedown="event.preventDefault(); selectOpProduct('${escHtml(p.id)}')"
+                      class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800 focus:bg-slate-800">
+                <div class="text-sm font-bold text-white">${escHtml(p.name)}</div>
+                <div class="text-[11px] text-slate-400">
+                  <span class="font-bold text-sky-300">${escHtml(p.brand)}</span> ·
+                  Artikul: ${escHtml(p.artikul)} ·
+                  <span class="${stockNum > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${stockNum} dona</span>
+                </div>
+              </button>`;
+          }).join("")
+        : `<div class="px-3 py-2 text-xs text-slate-500">Bazada topilmadi — yangi tovar bo‘lsa, nomini to‘liq yozing</div>`;
+      box.classList.remove("hidden");
+    }
+
+    function onOpFieldKey(event, field) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const first = opSuggestions[field] && opSuggestions[field][0];
+        const box = document.getElementById("op-" + field + "-suggest");
+        if (first && box && !box.classList.contains("hidden")) selectOpProduct(first.id);
+      } else if (event.key === "Escape") {
+        hideOpSuggest(field, true);
+      }
+    }
+
+    function hideOpSuggest(field, now) {
+      const hide = () => document.getElementById("op-" + field + "-suggest")?.classList.add("hidden");
+      if (now) hide(); else setTimeout(hide, 150);
+    }
+
+    function selectOpProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      opSelectedId = p.id;
+      document.getElementById("op-brand").value = p.brand;
+      document.getElementById("op-name").value = p.name;
+      document.getElementById("op-artikul").value = p.artikul;
+      document.getElementById("op-barcode").value = p.barcode || "";
+      hideOpSuggest("name", true);
+      hideOpSuggest("artikul", true);
+      renderOpSelectedInfo();
+      document.getElementById("op-qty")?.select();
+    }
+
+    function clearOpSelection() {
+      opSelectedId = null;
+      renderOpSelectedInfo();
+    }
+
+    function onOpBrandChange() {
+      const p = opSelectedId && state.products.find(x => x.id === opSelectedId);
+      if (p && p.brand !== document.getElementById("op-brand").value) clearOpSelection();
+    }
+
+    // Shtrix-kod maydoniga kod yozilsa / skaner pult bilan o'qilsa — tovarni topadi
+    function onOpBarcodeEntered() {
+      const code = document.getElementById("op-barcode").value.trim();
+      if (!code) return;
+      const found = findByAnyCode(code);
+      if (found) {
+        if (found.id !== opSelectedId) selectOpProduct(found.id);
+      } else if (!opSelectedId) {
+        showToast("Kod bazada topilmadi: " + code, true);
+      }
+    }
+
+    function renderOpSelectedInfo() {
+      const el = document.getElementById("op-selected-info");
+      if (!el) return;
+      const p = opSelectedId && state.products.find(x => x.id === opSelectedId);
+      if (!p) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      const stockNum = Number(p.stock || 0);
+      el.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs";
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-emerald-300">✓ Bazadan tanlandi</div>
+            <div class="text-white font-bold">${escHtml(p.name)}</div>
+            <div class="text-slate-400">${escHtml(p.brand)} · Artikul: ${escHtml(p.artikul)} · Kod: ${escHtml(p.barcode || "yo‘q")}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">Omborda</div>
+            <div class="text-base font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
+          </div>
+        </div>
+        <button type="button" onclick="clearOpSelection(); document.getElementById('op-name').value=''; document.getElementById('op-artikul').value=''; document.getElementById('op-barcode').value='';"
+                class="mt-1 text-[11px] text-slate-400 underline">Boshqa tovar tanlash</button>`;
     }
 
     function openStocksView() {
@@ -518,10 +697,12 @@
     }
 
     async function sendToSheets(payload) {
+      // Kirish kaliti navbatda saqlanmaydi — har yuborishda joriy kalit qo'shiladi
+      const body = Object.assign({}, payload, { token: currentUser ? currentUser.token : "" });
       const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body)
       });
       const text = await res.text();
       try {
@@ -540,6 +721,10 @@
 
     async function doFlushPending() {
       while (pendingOps.length) {
+        if (!currentUser) {
+          setSyncStatus(`Kirish kerak — ${pendingOps.length} ta amal navbatda`);
+          return false;
+        }
         setSyncStatus(`Sheets'ga yuborilmoqda... (${pendingOps.length})`);
         const op = pendingOps[0];
         let json;
@@ -547,6 +732,11 @@
           json = await sendToSheets(op);
         } catch (e) {
           setSyncStatus(`Ulanish xatosi — ${pendingOps.length} ta amal navbatda`);
+          return false;
+        }
+        if (json && json.auth) {
+          // Kirish muddati tugagan — amal navbatda qoladi, qayta kirgandan keyin yuboriladi
+          handleSessionExpired();
           return false;
         }
         pendingOps.shift();
@@ -592,8 +782,19 @@
       }
       setSyncStatus("Yuklanmoqda...");
       try {
-        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, { cache: "no-store" });
-        const json = await res.json();
+        let json;
+        if (currentUser) {
+          // Kirgan foydalanuvchi: to'liq ma'lumot (kassa, ishchilar, tarix) faqat kalit bilan beriladi
+          json = await sendToSheets({ action: "getData" });
+          if (json && json.auth) {
+            handleSessionExpired();
+            return;
+          }
+        } else {
+          // Mehmon: faqat tovarlar va qoldiqlar
+          const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, { cache: "no-store" });
+          json = await res.json();
+        }
         if (pendingOps.length || flushPromise) {
           // Yuklash vaqtida yangi amal qilingan — eski ma'lumot bilan bosib ketmaslik uchun keyinroq qayta yuklaymiz
           flushPending().then(ok => { if (ok) syncFromSheets(); });
@@ -631,33 +832,108 @@
       return diffDays >= 1;
     }
 
+    // ---------- KIRISH / CHIQISH ----------
+    // Parol Google Apps Script'da tekshiriladi. To'g'ri bo'lsa, server vaqtinchalik kalit (token) beradi.
+    // Barcha o'zgartirish amallari shu kalit bilan yuboriladi — kalitsiz Sheets hech narsani o'zgartirmaydi.
+    function loadSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (s && s.token && (s.role === "ADMIN" || s.role === "KASSA")) return s;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveSession() {
+      try {
+        if (currentUser) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function updateAuthButton() {
+      const btn = document.getElementById("auth-btn");
+      if (btn) btn.textContent = currentUser ? "Chiqish (" + currentUser.label + ")" : "Kirish (Admin / Kassa)";
+    }
+
+    // Kirmagan foydalanuvchi uchun maxfiy ma'lumotlarni brauzer xotirasidan o'chirish
+    function clearPrivateData() {
+      state.records = [];
+      state.opsLog = [];
+      saveLocalState();
+    }
+
+    function handleSessionExpired() {
+      currentUser = null;
+      saveSession();
+      updateAuthButton();
+      renderAll();
+      setSyncStatus(pendingOps.length ? `Kirish kerak — ${pendingOps.length} ta amal navbatda` : "Kirish muddati tugadi");
+      showToast("Kirish muddati tugadi. Qayta kiring.", true);
+      openLoginModal();
+    }
+
     function openLoginModal() {
       if (currentUser) {
+        if (pendingOps.length && !confirm(`${pendingOps.length} ta amal hali Sheets'ga yuborilmagan. Baribir chiqasizmi?`)) return;
+        const token = currentUser.token;
         currentUser = null;
-        document.getElementById("auth-btn").textContent = "Kirish (Admin / Kassa)";
-        showToast("Tizimdan chiqildi");
+        saveSession();
+        clearPrivateData();
+        updateAuthButton();
         renderAll();
+        sendToSheets({ action: "logout", token }).catch(() => {});
+        showToast("Tizimdan chiqildi");
         return;
       }
       document.getElementById("login-error")?.classList.add("hidden");
       document.getElementById("login-modal")?.classList.remove("hidden");
+      document.getElementById("login-user")?.focus();
     }
 
     function closeLoginModal() {
       document.getElementById("login-modal")?.classList.add("hidden");
     }
 
-    function doLogin() {
+    let loginInProgress = false;
+    async function doLogin() {
+      if (loginInProgress) return;
       const u = (document.getElementById("login-user")?.value || "").trim().toLowerCase();
-      const p = document.getElementById("login-pass")?.value || "";
-      if (CREDENTIALS[u] && CREDENTIALS[u].pass === p) {
-        currentUser = CREDENTIALS[u];
+      const passEl = document.getElementById("login-pass");
+      const p = passEl?.value || "";
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("login-submit");
+      if (!u || !p) return;
+
+      loginInProgress = true;
+      errEl?.classList.add("hidden");
+      if (btn) { btn.disabled = true; btn.textContent = "Tekshirilmoqda..."; }
+      let json = null;
+      try {
+        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", user: u, pass: p })
+        });
+        json = JSON.parse(await res.text());
+      } catch (e) {
+        json = { ok: false, error: "Internet yoki server bilan aloqa yo'q" };
+      } finally {
+        loginInProgress = false;
+        if (btn) { btn.disabled = false; btn.textContent = "Kirish"; }
+      }
+
+      if (json && json.ok && json.token) {
+        currentUser = { token: json.token, role: json.role, label: json.label };
+        saveSession();
+        if (passEl) passEl.value = "";
         closeLoginModal();
-        document.getElementById("auth-btn").textContent = "Chiqish (" + currentUser.label + ")";
+        updateAuthButton();
         showToast("Xush kelibsiz, " + currentUser.label);
         renderAll();
-      } else {
-        document.getElementById("login-error")?.classList.remove("hidden");
+        syncFromSheets();
+      } else if (errEl) {
+        errEl.textContent = (json && json.error) || "Login yoki parol noto‘g‘ri!";
+        errEl.classList.remove("hidden");
       }
     }
 
@@ -735,6 +1011,15 @@
     function generateCodeForForm() {
       const brand = document.getElementById("op-brand")?.value || "KIA";
       const el = document.getElementById("op-barcode");
+      const selected = opSelectedId && state.products.find(x => x.id === opSelectedId);
+      if (selected && selected.barcode) {
+        showToast("Bu tovarning kodi bor: " + selected.barcode + " — u o‘zgarmaydi", true);
+        return;
+      }
+      if (el && el.value.trim()) {
+        showToast("Kod maydoni to‘ldirilgan", true);
+        return;
+      }
       if (el) el.value = generateUniqueCode(brand);
       showToast("Yangi QR/kod yaratildi");
     }
@@ -750,24 +1035,41 @@
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
+      if (p.barcode) {
+        showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true);
+        return;
+      }
       saveProductBarcode(p, generateUniqueCode(p.brand));
-      showToast("Tovarga QR/kod yaratildi: " + p.barcode);
+      showToast("Tovarga QR kod berildi: " + p.barcode);
     }
 
-    function editProductBarcode(id) {
+    // Tovarga kamera / skaner pult orqali mavjud shtrix-kod yoki QR'ni biriktirish (faqat bir marta)
+    function assignCodeByCamera(id) {
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      const nextCode = prompt("Yangi shtrix-kod yoki QR kodni kiriting:", p.barcode || "");
-      if (nextCode === null) return;
-      const code = nextCode.trim();
-      const other = code && state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
+      if (p.barcode) {
+        showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true);
+        return;
+      }
+      openCameraScanner("assign:" + p.id, "Kod biriktirish: " + p.name);
+    }
+
+    function assignCodeToProduct(id, codeRaw) {
+      const code = String(codeRaw || "").trim();
+      const p = state.products.find(x => x.id === id);
+      if (!p || !code) return;
+      if (p.barcode) {
+        showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true);
+        return;
+      }
+      const other = state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
       if (other) {
         showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true);
         return;
       }
       saveProductBarcode(p, code);
-      showToast("Kod yangilandi");
+      showToast("Kod biriktirildi va Sheets'ga yozilmoqda: " + code);
     }
 
     function adjustStock(id, delta) {
@@ -860,7 +1162,10 @@
         return;
       }
 
-      const product = findLocalProduct(brand, { barcode, artikul: artikulInput, name: nameInput });
+      // 1) Ro'yxatdan / kamera orqali tanlangan tovar; 2) bo'lmasa — kod, artikul yoki nom bo'yicha qidiruv
+      let product = opSelectedId ? state.products.find(p => p.id === opSelectedId) : null;
+      if (product && product.brand !== brand) product = null;
+      if (!product) product = findLocalProduct(brand, { barcode, artikul: artikulInput, name: nameInput });
 
       // Bazada yo'q tovar: faqat nomi kiritilgan bo'lsa yangi tovar sifatida qo'shiladi.
       // (Avval noma'lum QR skanerlanganda "-" nomli soxta tovar manfiy qoldiq bilan yaratilib qolardi.)
@@ -868,18 +1173,32 @@
         showToast(`${brand} bazasida bu kod/artikul bo‘yicha tovar topilmadi. Tovar nomini kiriting yoki brendni tekshiring.`, true);
         return;
       }
-
-      if (barcode && product && normKey(product.barcode) && normKey(product.barcode) !== normKey(barcode)) {
-        // Tovar artikul/nom bo'yicha topildi, lekin kiritilgan kod boshqa — tovarning o'z kodini ishlatamiz
-        barcode = product.barcode;
+      if (!product && opType !== "KIRIM" &&
+          !confirm(`"${nameInput}" ${brand} bazasida topilmadi. Yangi tovar sifatida qo‘shilsinmi?`)) {
+        return;
       }
-      if (!barcode) barcode = (product && product.barcode) || generateUniqueCode(brand);
+
+      // Tovarning kodi bir marta beriladi va o'zgarmaydi
+      if (product && product.barcode) barcode = product.barcode;
+      if (barcode) {
+        const owner = state.products.find(p => p !== product && normKey(p.barcode) === normKey(barcode));
+        if (owner) {
+          showToast("Bu kod boshqa tovarga biriktirilgan: " + owner.name, true);
+          return;
+        }
+      }
 
       const delta = (opType === "KIRIM" || opType === "VOZVRAT") ? qty : -qty;
+      if (product && delta < 0) {
+        const have = Number(product.stock || 0);
+        if (qty > have && !confirm(`Omborda faqat ${have} dona bor, siz ${qty} dona chiqarmoqchisiz. Baribir davom etilsinmi?`)) {
+          return;
+        }
+      }
       let target = product;
       if (target) {
         target.stock = Number(target.stock || 0) + delta;
-        if (!target.barcode) target.barcode = barcode;
+        if (!target.barcode && barcode) target.barcode = barcode;
       } else {
         target = {
           id: brand + "-" + Date.now(),
@@ -947,7 +1266,8 @@
       document.getElementById("op-qty").value = "1";
       document.getElementById("op-amount").value = "0";
       document.getElementById("op-note").value = "";
-      showToast(`Amal bajarildi: ${target.name} → ${target.stock} dona`);
+      clearOpSelection();
+      showToast(`Amal bajarildi: ${target.name} → omborda ${target.stock} dona qoldi`);
     }
 
     function handleGunScan(codeRaw) {
@@ -961,11 +1281,16 @@
 
       const found = findByAnyCode(code);
 
-      document.getElementById("op-brand").value = found ? found.brand : brand;
       document.getElementById("op-type").value = mode;
-      document.getElementById("op-name").value = found ? found.name : "";
-      document.getElementById("op-artikul").value = found ? found.artikul : "";
-      document.getElementById("op-barcode").value = code;
+      if (found) {
+        selectOpProduct(found.id);
+      } else {
+        clearOpSelection();
+        document.getElementById("op-brand").value = brand;
+        document.getElementById("op-name").value = "";
+        document.getElementById("op-artikul").value = "";
+        document.getElementById("op-barcode").value = code;
+      }
       document.getElementById("op-qty").value = String(qty);
       if (mode === "BERISH") document.getElementById("op-worker").value = worker;
       toggleWorkerSelect();
@@ -999,23 +1324,55 @@
       renderKassa();
     }
 
-    function printLabel(product) {
-      const win = window.open("", "_blank", "width=360,height=240");
-      if (!win) {
-        window.print();
+    // Kodning QR rasmini yaratish (data URL). Skanerlanganda xuddi shu kod o'qiladi.
+    function makeQrDataUrl(text, cellSize) {
+      if (typeof qrcode === "undefined" || !text) return "";
+      const qr = qrcode(0, "M");
+      qr.addData(String(text));
+      qr.make();
+      return qr.createDataURL(cellSize || 6, 2);
+    }
+
+    function printLabelById(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      if (!p.barcode) {
+        showToast("Avval tovarga QR kod bering yoki kod biriktiring", true);
         return;
       }
-      win.document.write(`
-        <html><body style="font-family:sans-serif;text-align:center;padding:16px;">
-          <h3 style="margin:0 0 6px;">${product.brand}</h3>
-          <div style="font-size:14px;font-weight:bold;">${product.name}</div>
-          <div style="font-size:12px;margin:4px 0;">Artikul: ${product.artikul}</div>
-          <div style="font-size:16px;font-family:monospace;border:1px solid #000;padding:8px;margin-top:8px;">
-            ${product.barcode || "KOD YO'Q"}
-          </div>
-          <script>window.onload=function(){window.print();setTimeout(()=>window.close(),500);};<\/script>
-        </body></html>
-      `);
+      const qrUrl = makeQrDataUrl(p.barcode, 6);
+      if (!qrUrl) {
+        showToast("QR kutubxonasi yuklanmadi — internetni tekshiring", true);
+        return;
+      }
+      const win = window.open("", "_blank", "width=420,height=520");
+      if (!win) {
+        showToast("Chop etish oynasi bloklandi — brauzerda pop-up'ga ruxsat bering", true);
+        return;
+      }
+      win.document.write(`<!DOCTYPE html>
+        <html><head><meta charset="UTF-8"><title>${escHtml(p.barcode)}</title>
+        <style>
+          @page { margin: 4mm; }
+          body { font-family: sans-serif; text-align: center; margin: 0; padding: 8px; }
+          .brand { font-size: 18px; font-weight: 900; margin: 0 0 4px; }
+          .name { font-size: 14px; font-weight: 700; }
+          .art { font-size: 12px; margin: 2px 0 6px; }
+          img { width: 180px; height: 180px; image-rendering: pixelated; }
+          .code { font-family: monospace; font-size: 14px; font-weight: 700; margin-top: 4px; letter-spacing: 1px; }
+        </style></head>
+        <body>
+          <div class="brand">${escHtml(p.brand)}</div>
+          <div class="name">${escHtml(p.name)}</div>
+          <div class="art">Artikul: ${escHtml(p.artikul)}</div>
+          <img id="qr" src="${qrUrl}" alt="QR">
+          <div class="code">${escHtml(p.barcode)}</div>
+          <script>
+            var img = document.getElementById("qr");
+            function go() { window.print(); setTimeout(function () { window.close(); }, 500); }
+            if (img.complete) go(); else img.onload = go;
+          <\/script>
+        </body></html>`);
       win.document.close();
     }
 
@@ -1036,49 +1393,101 @@
       }
     }
 
-    function openCameraScanner(target) {
+    function openCameraScanner(target, title) {
       cameraTarget = target || "search";
+      cameraHandled = false;
+      document.getElementById("camera-title").textContent = "Shtrix-kod / QR Skaner";
+      const sub = document.getElementById("camera-subtitle");
+      if (sub) {
+        sub.textContent = title || "";
+        sub.classList.toggle("hidden", !title);
+      }
+      const manual = document.getElementById("camera-manual");
+      if (manual) manual.value = "";
+      const st = document.getElementById("camera-status");
+      if (st) st.textContent = "Kamerani shtrix-kod yoki QR kodga qarating...";
       document.getElementById("camera-modal")?.classList.remove("hidden");
       if (!window.Html5Qrcode || html5QrScanner) return;
-      html5QrScanner = new Html5Qrcode("qr-reader");
-      html5QrScanner.start(
+      const scanner = new Html5Qrcode("qr-reader");
+      html5QrScanner = scanner;
+      scanner.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: 220 },
-        decodedText => {
-          if (cameraTarget === "search") {
-            const inp = document.getElementById("search-input");
-            if (inp) inp.value = decodedText;
-            renderAll();
-          } else if (cameraTarget === "op") {
-            document.getElementById("op-barcode").value = decodedText;
-            const found = findByAnyCode(decodedText);
-            if (found) {
-              document.getElementById("op-brand").value = found.brand;
-              document.getElementById("op-name").value = found.name;
-              document.getElementById("op-artikul").value = found.artikul;
-            } else {
-              showToast("Kod bazada topilmadi: " + decodedText, true);
-            }
-          } else if (cameraTarget === "np") {
-            document.getElementById("np-barcode").value = decodedText;
-          }
-          showToast("Kod o‘qildi: " + decodedText);
-          closeCameraScanner();
+        {
+          fps: 10,
+          // Keng to'rtburchak: QR ham, uzun shtrix-kod ham sig'adi
+          qrbox: (w, h) => ({ width: Math.floor(Math.min(w * 0.85, 340)), height: Math.floor(Math.min(h * 0.6, 220)) }),
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
         },
+        decodedText => handleScannedCode(decodedText),
         () => {}
-      ).catch(() => {
-        const st = document.getElementById("camera-status");
-        if (st) st.textContent = "Kameraga ruxsat bering yoki kamerani tekshiring";
+      ).then(() => {
+        // Kamera ishga tushguncha oyna yopilgan bo'lsa — kamerani o'chiramiz
+        if (html5QrScanner !== scanner) {
+          Promise.resolve(scanner.stop()).catch(() => {}).finally(() => { try { scanner.clear(); } catch (e) {} });
+        }
+      }).catch(() => {
+        if (html5QrScanner === scanner) html5QrScanner = null;
+        if (st) st.textContent = "Kamera ochilmadi — ruxsat bering yoki kodni pastga qo‘lda yozing";
       });
+    }
+
+    function submitManualCode() {
+      const el = document.getElementById("camera-manual");
+      handleScannedCode(el ? el.value : "");
+    }
+
+    // Kamera yoki qo'lda kiritilgan kodni qayerdan ochilganiga qarab ishlatish
+    function handleScannedCode(text) {
+      const code = String(text || "").trim();
+      if (!code || cameraHandled) return;
+      cameraHandled = true;
+      closeCameraScanner();
+
+      if (cameraTarget === "search") {
+        const inp = document.getElementById("search-input");
+        if (inp) inp.value = code;
+        renderAll();
+        const found = findByAnyCode(code);
+        if (found) {
+          showToast(`Topildi: ${found.name} — ${Number(found.stock || 0)} dona`);
+          document.getElementById("scan-result")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          showToast("Kod bazada topilmadi: " + code, true);
+        }
+      } else if (cameraTarget === "op") {
+        const found = findByAnyCode(code);
+        if (found) {
+          selectOpProduct(found.id);
+          showToast(`Topildi: ${found.name} — ${Number(found.stock || 0)} dona`);
+        } else {
+          clearOpSelection();
+          document.getElementById("op-barcode").value = code;
+          showToast("Kod bazada topilmadi: " + code + ". Tovar nomini yozib tanlang.", true);
+        }
+      } else if (cameraTarget === "np") {
+        const owner = findByAnyCode(code);
+        if (owner && normKey(owner.barcode) === normKey(code)) {
+          showToast("Bu kod boshqa tovarga biriktirilgan: " + owner.name, true);
+        } else {
+          document.getElementById("np-barcode").value = code;
+          showToast("Kod o‘qildi: " + code);
+        }
+      } else if (cameraTarget.startsWith("assign:")) {
+        assignCodeToProduct(cameraTarget.slice(7), code);
+      }
     }
 
     function closeCameraScanner() {
       document.getElementById("camera-modal")?.classList.add("hidden");
-      if (html5QrScanner) {
-        html5QrScanner.stop().catch(() => {}).finally(() => {
-          html5QrScanner.clear().catch(() => {});
-          html5QrScanner = null;
-        });
+      const scanner = html5QrScanner;
+      if (!scanner) return;
+      html5QrScanner = null;
+      // Kamera hali ishga tushmagan yoki ruxsat berilmagan bo'lsa ham xato bermasligi uchun
+      const cleanup = () => { try { scanner.clear(); } catch (e) {} };
+      try {
+        Promise.resolve(scanner.stop()).catch(() => {}).finally(cleanup);
+      } catch (e) {
+        cleanup();
       }
     }
 
@@ -1116,6 +1525,57 @@
       }
     }
 
+    // Admin tugmalari: kod faqat bir marta beriladi — kodi bor tovarda faqat "QR chop etish" qoladi
+    function productAdminControls(p) {
+      const id = escHtml(p.id);
+      const codeButtons = p.barcode
+        ? `<button type="button" onclick="printLabelById('${id}')" class="btn-warn px-2 py-1">QR chop etish</button>`
+        : `<button type="button" onclick="generateCodeForExistingProduct('${id}')" class="btn-warn px-2 py-1">QR yarat</button>
+           <button type="button" onclick="assignCodeByCamera('${id}')" class="btn-dark px-2 py-1 font-bold">📷 Kod biriktirish</button>`;
+      return `
+        <div class="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-800 text-xs">
+          <button type="button" onclick="adjustStock('${id}', 1)" class="btn-dark px-2 py-1 font-bold text-emerald-300">+1</button>
+          <button type="button" onclick="adjustStock('${id}', -1)" class="btn-dark px-2 py-1 font-bold text-red-300">-1</button>
+          ${codeButtons}
+        </div>`;
+    }
+
+    // Qidiruvga kod/artikul aniq mos kelsa (yoki kamera bilan skanerlansa) — tovar kartasi, brendidan qat'i nazar
+    function renderScanResult() {
+      const el = document.getElementById("scan-result");
+      if (!el) return;
+      const q = (document.getElementById("search-input")?.value || "").trim();
+      const p = q ? findByAnyCode(q) : null;
+      if (!p) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      const stockNum = Number(p.stock || 0);
+      el.className = "rounded-xl border border-sky-500/50 bg-sky-500/10 p-3";
+      el.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            ${p.barcode ? `<img src="${makeQrDataUrl(p.barcode, 3)}" alt="QR" class="w-16 h-16 rounded bg-white p-1" />` : ""}
+            <div>
+              <div class="text-[11px] font-extrabold text-sky-300">KOD BO‘YICHA TOPILDI · ${escHtml(p.brand)}</div>
+              <div class="text-base font-black text-white">${escHtml(p.name)}</div>
+              <div class="text-xs text-slate-400">Artikul: <span class="text-slate-200 font-semibold">${escHtml(p.artikul)}</span> ·
+                Kod: <span class="text-sky-300 font-mono">${escHtml(p.barcode || "yo‘q")}</span></div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">Omborda</div>
+            <div class="text-2xl font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
+          </div>
+        </div>
+        ${isAdmin() ? `
+          <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
+            <button type="button" onclick="selectOpProduct('${escHtml(p.id)}'); document.getElementById('op-qty').scrollIntoView({behavior:'smooth', block:'center'});"
+                    class="btn-accent px-3 py-1">Formaga olish (berish / chiqim)</button>
+          </div>` : ""}`;
+    }
+
     function renderBrandBlocks() {
       const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
       const brandFilter = document.getElementById("brand-filter")?.value || "ALL";
@@ -1146,15 +1606,7 @@
           const safeName = (p.name || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
           const safeArt = (p.artikul || "-").replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
-          const adminControls = isAdmin() ? `
-            <div class="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-800 text-xs">
-              <button type="button" onclick="adjustStock('${p.id}', 1)" class="btn-dark px-2 py-1 font-bold text-emerald-300">+1</button>
-              <button type="button" onclick="adjustStock('${p.id}', -1)" class="btn-dark px-2 py-1 font-bold text-red-300">-1</button>
-              <button type="button" onclick="editProductBarcode('${p.id}')" class="btn-dark px-2 py-1 font-bold">Kod o‘zgartir</button>
-              <button type="button" onclick="generateCodeForExistingProduct('${p.id}')" class="btn-warn px-2 py-1">QR yarat</button>
-              <button type="button" onclick="printLabel({brand:'${p.brand}',name:'${safeName}',artikul:'${safeArt}',barcode:'${p.barcode || ""}'})" class="btn-dark px-2 py-1 font-bold">Chop et</button>
-            </div>
-          ` : "";
+          const adminControls = isAdmin() ? productAdminControls(p) : "";
 
           return `
             <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
@@ -1297,13 +1749,17 @@
       document.getElementById("scanner-gun-bar")?.classList.toggle("hidden", !isAdmin());
 
       renderCounters();
+      renderScanResult();
       renderBrandBlocks();
+      renderOpSelectedInfo();
       renderWorkers();
       renderKassa();
       renderOpsLog();
       toggleWorkerSelect();
     }
 
+    if (!currentUser) clearPrivateData();
+    updateAuthButton();
     renderAll();
     syncFromSheets();
 
