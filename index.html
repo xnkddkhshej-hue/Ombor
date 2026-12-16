@@ -375,22 +375,42 @@
   <div id="add-product-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-6 space-y-3">
       <h3 class="text-lg font-black text-white">Yangi Tovar Qo‘shish</h3>
-      <select id="np-brand" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+      <p class="text-[11px] text-slate-400 -mt-1">Nom yoki artikul yozing — bazada bor bo‘lsa, tanlang va soni qoldiqqa qo‘shiladi. Yo‘q bo‘lsa, yangi tovar bo‘lib saqlanadi.</p>
+      <select id="np-brand" onchange="onNpBrandChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
         <option value="KIA">KIA</option>
         <option value="HAVAL">HAVAL</option>
         <option value="CHANGAN">CHANGAN</option>
         <option value="CHERY">CHERY</option>
       </select>
-      <input id="np-name" type="text" placeholder="Tovar nomi" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-      <input id="np-artikul" type="text" placeholder="Artikul" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+      <div class="relative">
+        <input id="np-name" type="text" placeholder="Tovar nomi (yozing — bazadan topadi)" autocomplete="off"
+               oninput="onNpFieldInput('name')" onfocus="onNpFieldInput('name')" onblur="hideNpSuggest('name')"
+               onkeydown="onNpFieldKey(event, 'name')"
+               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        <div id="np-name-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-64 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
+      </div>
+      <div class="relative">
+        <input id="np-artikul" type="text" placeholder="Artikul (yozing — bazadan topadi)" autocomplete="off"
+               oninput="onNpFieldInput('artikul')" onfocus="onNpFieldInput('artikul')" onblur="hideNpSuggest('artikul')"
+               onkeydown="onNpFieldKey(event, 'artikul')"
+               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        <div id="np-artikul-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-64 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
+      </div>
+      <!-- BAZADAN TANLANGAN TOVAR (BOR BO'LSA) -->
+      <div id="np-selected-info" class="hidden"></div>
       <div class="flex gap-2">
-        <input id="np-barcode" type="text" placeholder="Shtrix-kod / QR" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        <input id="np-barcode" type="text" placeholder="Shtrix-kod / QR" autocomplete="off"
+               onkeydown="if (event.key === 'Enter') { event.preventDefault(); onNpBarcodeEntered(); }"
+               onchange="onNpBarcodeEntered()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         <button type="button" onclick="openCameraScanner('np')" class="btn-dark px-3 py-2 text-xs font-bold">Kamera</button>
         <button type="button" onclick="generateCodeForNewProduct()" class="btn-warn px-3 py-2 text-xs">QR/Kod</button>
       </div>
-      <input id="np-stock" type="number" min="0" value="1" placeholder="Boshlang‘ich qoldiq" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+      <div>
+        <label id="np-stock-label" class="block text-[11px] text-slate-400 mb-1">Boshlang‘ich qoldiq (soni)</label>
+        <input id="np-stock" type="number" min="0" value="1" placeholder="Soni" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+      </div>
       <div class="flex gap-2 pt-2">
-        <button type="button" onclick="submitNewProduct()" class="btn-light flex-1 py-2 text-sm">Saqlash</button>
+        <button type="button" id="np-submit" onclick="submitNewProduct()" class="btn-light flex-1 py-2 text-sm">Saqlash</button>
         <button type="button" onclick="closeAddProductModal()" class="btn-dark flex-1 py-2 text-sm font-bold">Bekor</button>
       </div>
     </div>
@@ -413,6 +433,10 @@
                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         <button type="button" onclick="submitManualCode()" class="btn-light px-3 py-2 text-xs">OK</button>
       </div>
+      <!-- FAQAT KOD ALMASHTIRISHDA: SKANER QILMASDAN YANGI QR YARATISH -->
+      <button type="button" id="camera-gen-btn" onclick="generateReplacementCode()" class="hidden btn-warn w-full py-2 text-xs">
+        Yoki yangi QR kod yaratish (keyin chop etiladi)
+      </button>
     </div>
   </div>
 
@@ -519,8 +543,15 @@
         box.classList.add("hidden");
         return;
       }
+      opSuggestions[field] = searchProducts(q, field, document.getElementById("op-brand")?.value);
+      box.innerHTML = suggestListHtml(opSuggestions[field], "selectOpProduct",
+        "Bazada topilmadi — yangi tovar bo‘lsa, nomini to‘liq yozing");
+      box.classList.remove("hidden");
+    }
+
+    // Nom yoki artikul bo'yicha bazadan eng mos 10 ta tovar (tanlangan brend birinchi)
+    function searchProducts(q, field, brand) {
       const qc = q.replace(/[\s-]/g, "");
-      const brand = document.getElementById("op-brand")?.value;
       const scored = [];
       state.products.forEach(p => {
         const n = normKey(p.name);
@@ -541,24 +572,24 @@
         if (s >= 0) scored.push({ p, s: s + (p.brand === brand ? 0.5 : 0) });
       });
       scored.sort((x, y) => y.s - x.s);
-      opSuggestions[field] = scored.slice(0, 10).map(x => x.p);
+      return scored.slice(0, 10).map(x => x.p);
+    }
 
-      box.innerHTML = opSuggestions[field].length
-        ? opSuggestions[field].map(p => {
-            const stockNum = Number(p.stock || 0);
-            return `
-              <button type="button" onmousedown="event.preventDefault(); selectOpProduct('${escHtml(p.id)}')"
-                      class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800 focus:bg-slate-800">
-                <div class="text-sm font-bold text-white">${escHtml(p.name)}</div>
-                <div class="text-[11px] text-slate-400">
-                  <span class="font-bold text-sky-300">${escHtml(p.brand)}</span> ·
-                  Artikul: ${escHtml(p.artikul)} ·
-                  <span class="${stockNum > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${stockNum} dona</span>
-                </div>
-              </button>`;
-          }).join("")
-        : `<div class="px-3 py-2 text-xs text-slate-500">Bazada topilmadi — yangi tovar bo‘lsa, nomini to‘liq yozing</div>`;
-      box.classList.remove("hidden");
+    function suggestListHtml(list, selectFn, emptyText) {
+      if (!list.length) return `<div class="px-3 py-2 text-xs text-slate-500">${escHtml(emptyText)}</div>`;
+      return list.map(p => {
+        const stockNum = Number(p.stock || 0);
+        return `
+          <button type="button" onmousedown="event.preventDefault(); ${selectFn}('${escHtml(p.id)}')"
+                  class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800 focus:bg-slate-800">
+            <div class="text-sm font-bold text-white">${escHtml(p.name)}</div>
+            <div class="text-[11px] text-slate-400">
+              <span class="font-bold text-sky-300">${escHtml(p.brand)}</span> ·
+              Artikul: ${escHtml(p.artikul)} ·
+              <span class="${stockNum > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${stockNum} dona</span>
+            </div>
+          </button>`;
+      }).join("");
     }
 
     function onOpFieldKey(event, field) {
@@ -1057,6 +1088,11 @@
     function generateCodeForNewProduct() {
       const brand = document.getElementById("np-brand")?.value || "KIA";
       const el = document.getElementById("np-barcode");
+      const selected = npSelectedId && state.products.find(x => x.id === npSelectedId);
+      if (selected && selected.barcode) {
+        showToast("Bu tovarning kodi bor: " + selected.barcode + " — u o‘zgarmaydi", true);
+        return;
+      }
       if (el) el.value = generateUniqueCode(brand);
       showToast("Yangi QR/kod yaratildi");
     }
@@ -1102,6 +1138,80 @@
       showToast("Kod biriktirildi va Sheets'ga yozilmoqda: " + code);
     }
 
+    // ---------- XATO KODNI ALMASHTIRISH (FAQAT TASDIQ BILAN) ----------
+    // Kod odatda o'zgarmaydi. Bilmasdan noto'g'ri kod biriktirilgan bo'lsa — admin ikki marta tasdiqlab almashtiradi.
+    function startReplaceCode(id) {
+      if (!isAdmin()) return;
+      const p = state.products.find(x => x.id === id);
+      if (!p || !p.barcode) return;
+      const ok = confirm(
+        `DIQQAT: tovar kodini almashtirish\n\n${p.name}\nArtikul: ${p.artikul}\nHozirgi kod: ${p.barcode}\n\n` +
+        `Eski kod bilan chop etilgan yorliq endi bu tovarni topmaydi.\nYangi kodni skaner qilasizmi (yoki yangi QR yaratasizmi)?`
+      );
+      if (!ok) return;
+      openCameraScanner("replace:" + p.id, "Yangi kod: " + p.name + " (eski: " + p.barcode + ")");
+    }
+
+    function generateReplacementCode() {
+      if (!cameraTarget.startsWith("replace:") || cameraHandled) return;
+      const id = cameraTarget.slice(8);
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      cameraHandled = true;
+      closeCameraScanner();
+      replaceProductCode(id, generateUniqueCode(p.brand), true);
+    }
+
+    function replaceProductCode(id, codeRaw, generated) {
+      if (!isAdmin()) return;
+      const code = String(codeRaw || "").trim();
+      const p = state.products.find(x => x.id === id);
+      if (!p || !code) return;
+      const oldCode = p.barcode || "";
+      if (normKey(oldCode) === normKey(code)) {
+        showToast("Bu tovarning hozirgi kodi aynan shu: " + code + " — o‘zgarmadi", true);
+        return;
+      }
+      const other = state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
+      if (other) {
+        showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true);
+        return;
+      }
+      if (!confirm(`Tasdiqlang:\n\n${p.name}\nEski kod: ${oldCode || "yo‘q"}\nYangi kod: ${code}\n\nAlmashtirilsinmi?`)) {
+        showToast("Bekor qilindi — kod o‘zgarmadi");
+        return;
+      }
+      p.barcode = code;
+      state.opsLog.unshift({
+        date: todayStr(),
+        time: new Date().toLocaleTimeString("uz-UZ"),
+        type: "KOD ALMASHTIRILDI",
+        brand: p.brand,
+        itemName: p.name,
+        artikul: p.artikul,
+        qty: 0,
+        person: "Admin",
+        note: "Eski: " + (oldCode || "-") + " → Yangi: " + code
+      });
+      saveLocalState();
+      renderAll();
+      pushToSheets({
+        action: "setBarcode",
+        replace: true,
+        productId: p.id,
+        localId: p.id,
+        brand: p.brand,
+        name: p.name,
+        artikul: p.artikul,
+        barcode: code,
+        person: "Admin"
+      });
+      showToast("Kod almashtirildi: " + code);
+      if (generated && confirm("Yangi QR kod yaratildi: " + code + "\n\nYorliqni hozir chop etasizmi?")) {
+        printLabelById(p.id);
+      }
+    }
+
     function adjustStock(id, delta) {
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
@@ -1135,13 +1245,134 @@
       });
     }
 
+    // ---------- "YANGI TOVAR QO'SHISH" OYNASI ----------
+    // Bazada bor tovar tanlansa — yangi qator ochilmaydi, kiritilgan soni qoldiqqa qo'shiladi (KIRIM).
+    let npSelectedId = null;
+    let npSuggestions = { name: [], artikul: [] };
+
     function openAddProductModal() {
       if (!isAdmin()) return;
+      resetNpForm();
       document.getElementById("add-product-modal")?.classList.remove("hidden");
+      document.getElementById("np-name")?.focus();
     }
 
     function closeAddProductModal() {
       document.getElementById("add-product-modal")?.classList.add("hidden");
+      hideNpSuggest("name", true);
+      hideNpSuggest("artikul", true);
+    }
+
+    function resetNpForm() {
+      npSelectedId = null;
+      ["np-name", "np-artikul", "np-barcode"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      const st = document.getElementById("np-stock");
+      if (st) st.value = "1";
+      renderNpSelectedInfo();
+    }
+
+    function onNpFieldInput(field) {
+      const input = document.getElementById("np-" + field);
+      if (npSelectedId) {
+        const p = state.products.find(x => x.id === npSelectedId);
+        if (!p || input.value.trim() !== String(field === "name" ? p.name : p.artikul)) {
+          npSelectedId = null;
+          renderNpSelectedInfo();
+        }
+      }
+      const box = document.getElementById("np-" + field + "-suggest");
+      const q = normKey(input.value);
+      if (!box) return;
+      if (q.length < 2 || npSelectedId) {
+        box.classList.add("hidden");
+        return;
+      }
+      npSuggestions[field] = searchProducts(q, field, document.getElementById("np-brand")?.value);
+      box.innerHTML = suggestListHtml(npSuggestions[field], "selectNpProduct",
+        "Bazada yo‘q — yangi tovar sifatida saqlanadi");
+      box.classList.remove("hidden");
+    }
+
+    function onNpFieldKey(event, field) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const first = npSuggestions[field] && npSuggestions[field][0];
+        const box = document.getElementById("np-" + field + "-suggest");
+        if (first && box && !box.classList.contains("hidden")) selectNpProduct(first.id);
+      } else if (event.key === "Escape") {
+        hideNpSuggest(field, true);
+      }
+    }
+
+    function hideNpSuggest(field, now) {
+      const hide = () => document.getElementById("np-" + field + "-suggest")?.classList.add("hidden");
+      if (now) hide(); else setTimeout(hide, 150);
+    }
+
+    function selectNpProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      npSelectedId = p.id;
+      document.getElementById("np-brand").value = p.brand;
+      document.getElementById("np-name").value = p.name;
+      document.getElementById("np-artikul").value = p.artikul;
+      const bcEl = document.getElementById("np-barcode");
+      // Kodi bor tovarning kodi o'zgarmaydi; kodi yo'q bo'lsa, kiritilgan kod saqlanib qoladi
+      if (p.barcode || !bcEl.value.trim()) bcEl.value = p.barcode || "";
+      hideNpSuggest("name", true);
+      hideNpSuggest("artikul", true);
+      renderNpSelectedInfo();
+      document.getElementById("np-stock")?.select();
+    }
+
+    function onNpBrandChange() {
+      const p = npSelectedId && state.products.find(x => x.id === npSelectedId);
+      if (p && p.brand !== document.getElementById("np-brand").value) {
+        npSelectedId = null;
+        renderNpSelectedInfo();
+      }
+    }
+
+    // Kod yozilsa / skaner pult bilan o'qilsa: bazadagi tovar bo'lsa — uni tanlaydi
+    function onNpBarcodeEntered() {
+      const code = document.getElementById("np-barcode").value.trim();
+      if (!code) return;
+      const found = findByAnyCode(code);
+      if (found && found.id !== npSelectedId) {
+        selectNpProduct(found.id);
+        showToast("Bu tovar bazada bor: " + found.name);
+      }
+    }
+
+    function renderNpSelectedInfo() {
+      const el = document.getElementById("np-selected-info");
+      const label = document.getElementById("np-stock-label");
+      const btn = document.getElementById("np-submit");
+      const p = npSelectedId && state.products.find(x => x.id === npSelectedId);
+      if (label) label.textContent = p ? "Qo‘shiladigan soni (qoldiqqa qo‘shiladi)" : "Boshlang‘ich qoldiq (soni)";
+      if (btn) btn.textContent = p ? "Qoldiqqa qo‘shish" : "Saqlash";
+      if (!el) return;
+      if (!p) {
+        el.className = "hidden";
+        el.innerHTML = "";
+        return;
+      }
+      const stockNum = Number(p.stock || 0);
+      el.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs";
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-emerald-300">✓ Bu tovar bazada bor — soni qoldiqqa qo‘shiladi</div>
+            <div class="text-white font-bold">${escHtml(p.name)}</div>
+            <div class="text-slate-400">${escHtml(p.brand)} · Artikul: ${escHtml(p.artikul)} · Kod: ${escHtml(p.barcode || "yo‘q")}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">Hozir omborda</div>
+            <div class="text-base font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
+          </div>
+        </div>
+        <button type="button" onclick="resetNpForm(); document.getElementById('np-name').focus();"
+                class="mt-1 text-[11px] text-slate-400 underline">Bu boshqa tovar — yangisini kiritaman</button>`;
     }
 
     function submitNewProduct() {
@@ -1150,8 +1381,48 @@
       const name = document.getElementById("np-name").value.trim();
       const artikul = document.getElementById("np-artikul").value.trim() || "-";
       let barcode = document.getElementById("np-barcode").value.trim();
-      const stock = Number(document.getElementById("np-stock").value || 0);
-      if (!name) return;
+      const stock = Math.max(0, Math.floor(Number(document.getElementById("np-stock").value || 0)));
+
+      // Bazada bor tovar: tanlangan yoki nom/artikul/kod aynan mos kelgan bo'lsa — qoldiqqa qo'shamiz
+      let existing = npSelectedId ? state.products.find(p => p.id === npSelectedId) : null;
+      if (!existing && (name || artikul !== "-" || barcode)) {
+        const match = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
+        if (match && confirm(`"${match.name}" (${match.artikul}) ${brand} bazasida bor (omborda ${Number(match.stock || 0)} dona).\n\nYangi qator ochmasdan, ${stock} dona qoldiqqa qo‘shilsinmi?`)) {
+          existing = match;
+        } else if (match) {
+          return;
+        }
+      }
+      if (existing) {
+        if (stock < 1) {
+          showToast("Qo‘shiladigan sonini kiriting", true);
+          return;
+        }
+        // Kodi yo'q tovarga kiritilgan kod beriladi (faqat bir marta); kodi bor tovarning kodi o'zgarmaydi
+        let code = existing.barcode || barcode;
+        if (code && !existing.barcode) {
+          const owner = state.products.find(p => p.id !== existing.id && normKey(p.barcode) === normKey(code));
+          if (owner) {
+            showToast("Bu kod boshqa tovarga biriktirilgan: " + owner.name, true);
+            return;
+          }
+        }
+        const done = applyStockItem({
+          productId: existing.id, brand: existing.brand, name: existing.name, artikul: existing.artikul,
+          barcode: code, qty: stock, amount: 0
+        }, "KIRIM", "", "Tovar qo‘shish oynasidan", 0);
+        saveLocalState();
+        renderAll();
+        closeAddProductModal();
+        resetNpForm();
+        showToast(`Qoldiqqa qo‘shildi: ${done.name} +${stock} → omborda ${done.stock} dona`);
+        return;
+      }
+
+      if (!name) {
+        showToast("Yangi tovar uchun nomini kiriting", true);
+        return;
+      }
       if (!barcode) barcode = generateUniqueCode(brand);
       const dup = state.products.find(x => normKey(x.barcode) === normKey(barcode));
       if (dup) {
@@ -1172,6 +1443,7 @@
       renderAll();
       closeAddProductModal();
       pushToSheets({ action: "addProduct", localId: newItem.id, brand, name, artikul, barcode, stock });
+      resetNpForm();
       showToast("Yangi tovar qo‘shildi");
     }
 
@@ -1575,6 +1847,7 @@
       if (manual) manual.value = "";
       const st = document.getElementById("camera-status");
       if (st) st.textContent = "Kamerani shtrix-kod yoki QR kodga qarating...";
+      document.getElementById("camera-gen-btn")?.classList.toggle("hidden", !cameraTarget.startsWith("replace:"));
       document.getElementById("camera-modal")?.classList.remove("hidden");
       if (!window.Html5Qrcode || html5QrScanner) return;
       const scanner = new Html5Qrcode("qr-reader");
@@ -1634,15 +1907,19 @@
           showToast("Kod bazada topilmadi: " + code + ". Tovar nomini yozib tanlang.", true);
         }
       } else if (cameraTarget === "np") {
-        const owner = findByAnyCode(code);
-        if (owner && normKey(owner.barcode) === normKey(code)) {
-          showToast("Bu kod boshqa tovarga biriktirilgan: " + owner.name, true);
+        const found = findByAnyCode(code);
+        if (found) {
+          // Skanerlangan kod bazadagi tovarniki — shu tovar tanlanadi, soni qoldiqqa qo'shiladi
+          selectNpProduct(found.id);
+          showToast("Bu tovar bazada bor: " + found.name);
         } else {
           document.getElementById("np-barcode").value = code;
-          showToast("Kod o‘qildi: " + code);
+          showToast("Kod o‘qildi: " + code + (npSelectedId ? "" : " — yangi tovar"));
         }
       } else if (cameraTarget.startsWith("assign:")) {
         assignCodeToProduct(cameraTarget.slice(7), code);
+      } else if (cameraTarget.startsWith("replace:")) {
+        replaceProductCode(cameraTarget.slice(8), code, false);
       }
     }
 
@@ -1698,7 +1975,8 @@
     function productAdminControls(p) {
       const id = escHtml(p.id);
       const codeButtons = p.barcode
-        ? `<button type="button" onclick="printLabelById('${id}')" class="btn-warn px-2 py-1">QR chop etish</button>`
+        ? `<button type="button" onclick="printLabelById('${id}')" class="btn-warn px-2 py-1">QR chop etish</button>
+           <button type="button" onclick="startReplaceCode('${id}')" class="btn-dark px-2 py-1 font-bold text-amber-300" title="Faqat xato kod biriktirilgan bo‘lsa">🔄 Kodni almashtirish</button>`
         : `<button type="button" onclick="generateCodeForExistingProduct('${id}')" class="btn-warn px-2 py-1">QR yarat</button>
            <button type="button" onclick="assignCodeByCamera('${id}')" class="btn-dark px-2 py-1 font-bold">📷 Kod biriktirish</button>`;
       return `
