@@ -60,7 +60,65 @@
       border-radius: 0.7rem;
       font-weight: 800;
     }
+
+    /* ===== OQ (KUNDUZGI) REJIM — standart. html.theme-light bo'lganda ishlaydi ===== */
+    html { color-scheme: dark; }
+    html.theme-light { color-scheme: light; }
+    html.theme-light body {
+      background: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 45%);
+      color: #0f172a;
+    }
+    html.theme-light .panel-box {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    }
+    html.theme-light .btn-dark { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    html.theme-light .btn-dark:hover { background: #e2e8f0; }
+    html.theme-light .btn-light { background: #0f172a; color: #ffffff; }
+    html.theme-light .btn-light:hover { background: #1e293b; }
+
+    html.theme-light .bg-slate-950,
+    html.theme-light .bg-slate-950\/90 { background-color: #ffffff; }
+    html.theme-light .bg-slate-900,
+    html.theme-light .bg-slate-900\/90 { background-color: #f8fafc; }
+    html.theme-light .bg-slate-800,
+    html.theme-light .bg-slate-800\/80,
+    html.theme-light .hover\:bg-slate-800:hover,
+    html.theme-light .focus\:bg-slate-800:focus { background-color: #f1f5f9; }
+    html.theme-light .bg-black\/85,
+    html.theme-light .bg-black\/90 { background-color: rgba(15, 23, 42, 0.55); }
+
+    html.theme-light .text-white { color: #0f172a; }
+    html.theme-light .text-slate-200 { color: #1e293b; }
+    html.theme-light .text-slate-400 { color: #475569; }
+    html.theme-light .text-slate-500 { color: #64748b; }
+    html.theme-light .text-sky-300,
+    html.theme-light .hover\:text-sky-300:hover { color: #0369a1; }
+    html.theme-light .text-emerald-300 { color: #047857; }
+    html.theme-light .text-emerald-400 { color: #059669; }
+    html.theme-light .text-red-300,
+    html.theme-light .hover\:text-red-300:hover { color: #b91c1c; }
+    html.theme-light .text-red-400 { color: #dc2626; }
+    html.theme-light .text-amber-300 { color: #b45309; }
+    html.theme-light .text-amber-400 { color: #d97706; }
+    html.theme-light .text-blue-300 { color: #1d4ed8; }
+    html.theme-light .text-blue-400 { color: #2563eb; }
+
+    html.theme-light .border-slate-700,
+    html.theme-light .border-slate-700\/80 { border-color: #cbd5e1; }
+    html.theme-light .border-slate-800 { border-color: #e2e8f0; }
+    html.theme-light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
   </style>
+  <script>
+    // Sahifa chizilishidan oldin rejimni qo'yamiz (oq ekran "miltillab" qorong'iga o'tmasligi uchun).
+    // Standart — oq rejim; foydalanuvchi "Tungi" ni tanlagan bo'lsa — qorong'i.
+    try {
+      if (localStorage.getItem("OMBOR_THEME") !== "dark") document.documentElement.classList.add("theme-light");
+    } catch (e) {
+      document.documentElement.classList.add("theme-light");
+    }
+  </script>
 </head>
 <body class="min-h-screen p-3 md:p-6">
   <div class="max-w-7xl mx-auto space-y-5">
@@ -86,12 +144,13 @@
           <button type="button" onclick="openStocksView()" class="btn-accent px-3.5 py-1.5 text-xs">Qoldiqlarni ko‘rish</button>
           <button type="button" onclick="syncFromSheets()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
           <button type="button" onclick="exportToExcel()" class="btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
+          <button type="button" id="theme-btn" onclick="toggleTheme()" class="btn-dark px-3 py-1.5 text-xs font-bold" title="Oq / qorong‘i rejim">🌙 Tungi rejim</button>
           <button type="button" id="auth-btn" onclick="openLoginModal()" class="btn-light px-4 py-1.5 text-xs">Kirish (Admin / Kassa)</button>
         </div>
       </div>
 
       <!-- SCHOTCHIKLAR (JAMI QOLDIQ OLIB TASHLANDI) -->
-      <div id="counters-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      <div id="counters-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </header>
 
     <!-- QIDIRUV (ARTIKUL/NOMI + YONIDA ALOHIDA SHTRIX-KOD / QR QIDIRISH TUGMASI) -->
@@ -247,15 +306,12 @@
     <section id="kassa-panel" class="hidden panel-box p-5 space-y-4 border-amber-500/40">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-lg font-black text-amber-300">KASSA NAZORATI — KIM NIMA OLDI VA QARZLAR</h2>
-          <p class="text-xs text-slate-400">
-            Bugun olingan tovar puli kassada tasdiqlanmasa, <b>1 kundan keyin avtomatik QARZGA</b> o‘tadi.
-          </p>
+          <h2 class="text-lg font-black text-amber-300">KASSA — KIM NIMA OLDI</h2>
+          <p class="text-xs text-slate-400">Ishchilarga berilgan tovarlar ro‘yxati</p>
         </div>
         <div class="flex gap-2">
           <button type="button" onclick="setKassaTab('ALL')" id="tab-kassa-ALL" class="btn-accent px-3 py-1.5 text-xs">Barcha olinganlar</button>
           <button type="button" onclick="setKassaTab('TODAY')" id="tab-kassa-TODAY" class="btn-dark px-3 py-1.5 text-xs font-bold">Bugungi</button>
-          <button type="button" onclick="setKassaTab('DEBT')" id="tab-kassa-DEBT" class="btn-warn px-3 py-1.5 text-xs">Qarzga o‘tganlar (1+ kun)</button>
         </div>
       </div>
 
@@ -269,8 +325,6 @@
               <th class="p-3">Mahsulot &amp; Artikul</th>
               <th class="p-3">Soni</th>
               <th class="p-3">Summa</th>
-              <th class="p-3">Holat</th>
-              <th class="p-3">Kassa amali</th>
             </tr>
           </thead>
           <tbody id="kassa-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
@@ -920,14 +974,6 @@
       } catch (e) {
         setSyncStatus("Offline / xato");
       }
-    }
-
-    function isOverdueDebt(rec) {
-      if (rec.paid) return false;
-      const recDate = new Date(rec.date || todayStr());
-      const now = new Date();
-      const diffDays = (now - recDate) / (1000 * 60 * 60 * 24);
-      return diffDays >= 1;
     }
 
     // ---------- KIRISH / CHIQISH ----------
@@ -1781,20 +1827,9 @@
       else submitStockOp();
     }
 
-    function toggleKassaPaid(id) {
-      if (!isKassaOrAdmin()) return;
-      const rec = state.records.find(r => r.id === id);
-      if (!rec) return;
-      rec.paid = !rec.paid;
-      saveLocalState();
-      renderAll();
-      pushToSheets({ action: "togglePaid", id: rec.id, paid: rec.paid });
-      showToast(rec.paid ? "Kassa pulni oldi (To‘langan)" : "To‘lanmagan holatga qaytdi");
-    }
-
     function setKassaTab(tab) {
       kassaTab = tab;
-      ["ALL", "TODAY", "DEBT"].forEach(t => {
+      ["ALL", "TODAY"].forEach(t => {
         const btn = document.getElementById("tab-kassa-" + t);
         if (!btn) return;
         btn.className = t === tab ? "btn-accent px-3 py-1.5 text-xs" : "btn-dark px-3 py-1.5 text-xs font-bold";
@@ -2093,15 +2128,10 @@
 
     function renderCounters() {
       const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
-      const debtCount = state.records.filter(r => isOverdueDebt(r)).length;
-
-      const cards = [
-        ...brands.map(b => {
-          const sum = state.products.filter(p => p.brand === b).reduce((s, x) => s + Number(x.stock || 0), 0);
-          return { label: b + " QOLDIQ", val: sum + " dona", cls: "text-sky-300 bg-slate-800/80" };
-        }),
-        { label: "QARZGA O‘TGAN", val: debtCount + " ta", cls: "text-amber-300 bg-amber-950/50 border-amber-500/40" }
-      ];
+      const cards = brands.map(b => {
+        const sum = state.products.filter(p => p.brand === b).reduce((s, x) => s + Number(x.stock || 0), 0);
+        return { label: b + " QOLDIQ", val: sum + " dona", cls: "text-sky-300 bg-slate-800/80" };
+      });
 
       const grid = document.getElementById("counters-grid");
       if (grid) {
@@ -2268,42 +2298,22 @@
       panel.classList.remove("hidden");
 
       const today = todayStr();
-      const rows = state.records.filter(r => {
-        if (kassaTab === "TODAY") return r.date === today && !r.paid;
-        if (kassaTab === "DEBT") return isOverdueDebt(r);
-        return true;
-      });
+      const rows = state.records.filter(r => kassaTab !== "TODAY" || r.date === today);
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">Yozuvlar yo‘q</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">Yozuvlar yo‘q</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(r => {
-        const overdue = isOverdueDebt(r);
-        const statusBadge = r.paid
-          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/15 text-emerald-300">Kassa oldi</span>`
-          : overdue
-            ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-red-500/20 text-red-300">QARZGA O‘TGAN</span>`
-            : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300">Bugungi (Kutilmoqda)</span>`;
-
-        return `
-          <tr class="${overdue && !r.paid ? "bg-red-950/20" : ""}">
-            <td class="p-3 text-slate-400 text-xs">${r.date} ${r.time || ""}</td>
-            <td class="p-3 font-bold">${r.brand}</td>
-            <td class="p-3 font-bold text-white">${r.person}</td>
-            <td class="p-3">${r.itemName} <span class="text-xs text-slate-400">(${r.artikul})</span></td>
-            <td class="p-3 font-extrabold">${r.qty}</td>
+      tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td class="p-3 text-slate-400 text-xs whitespace-nowrap">${escHtml(r.date)} ${escHtml(r.time || "")}</td>
+            <td class="p-3 font-bold">${escHtml(r.brand)}</td>
+            <td class="p-3 font-bold text-white">${escHtml(r.person)}</td>
+            <td class="p-3">${escHtml(r.itemName)} <span class="text-xs text-slate-400">(${escHtml(r.artikul)})</span></td>
+            <td class="p-3 font-extrabold">${escHtml(r.qty)}</td>
             <td class="p-3 font-bold text-sky-300">${Number(r.amount || 0).toLocaleString()}</td>
-            <td class="p-3">${statusBadge}</td>
-            <td class="p-3">
-              <button type="button" onclick="toggleKassaPaid('${r.id}')" class="btn-dark px-3 py-1 text-xs font-bold">
-                ${r.paid ? "Bekor qilish" : "Pulni oldim"}
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
+          </tr>`).join("");
     }
 
     let opsTab = "OUT";
@@ -2367,6 +2377,21 @@
       toggleWorkerSelect();
     }
 
+    // ---------- OQ / QORONG'I REJIM ----------
+    function updateThemeButton() {
+      const btn = document.getElementById("theme-btn");
+      if (!btn) return;
+      const light = document.documentElement.classList.contains("theme-light");
+      btn.textContent = light ? "🌙 Tungi rejim" : "☀️ Kunduzgi rejim";
+    }
+
+    function toggleTheme() {
+      const light = document.documentElement.classList.toggle("theme-light");
+      try { localStorage.setItem("OMBOR_THEME", light ? "light" : "dark"); } catch (e) {}
+      updateThemeButton();
+    }
+
+    updateThemeButton();
     if (!currentUser) clearPrivateData();
     updateAuthButton();
     renderAll();
