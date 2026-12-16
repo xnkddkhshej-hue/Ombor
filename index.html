@@ -362,6 +362,7 @@
   <script>
     const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx6mzzIEcwXfCeCZwrWkF4mj-0hf2QsJesnzct3I9RdhzGPsvA8QyVH9VtFzu4wVRLN/exec";
     const STORAGE_KEY = "OMBOR_4SALON_V2";
+    const PENDING_KEY = "OMBOR_PENDING_OPS_V1";
 
     const CREDENTIALS = {
       "admin": { pass: "admin123", role: "ADMIN", label: "Admin" },
@@ -395,13 +396,39 @@
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
 
-    function showToast(msg) {
+    function showToast(msg, isError) {
       const el = document.getElementById("toast");
       if (!el) return;
       el.textContent = msg;
+      el.classList.toggle("bg-emerald-500", !isError);
+      el.classList.toggle("bg-red-500", !!isError);
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), isError ? 4500 : 2200);
+    }
+
+    // Taqqoslash uchun: kichik harf, "-" bo'sh deb hisoblanadi (Apps Script'dagi key() bilan bir xil)
+    function normKey(v) {
+      const s = String(v == null ? "" : v).trim().toLowerCase();
+      return s === "-" ? "" : s;
+    }
+
+    // Tovarni topish tartibi Apps Script bilan bir xil: shtrix/QR → artikul → nom (tanlangan brend ichida)
+    function findLocalProduct(brand, { barcode, artikul, name }) {
+      const inBrand = state.products.filter(p => p.brand === brand);
+      const bc = normKey(barcode), a = normKey(artikul), n = normKey(name);
+      return (bc && inBrand.find(p => normKey(p.barcode) === bc)) ||
+             (a && inBrand.find(p => normKey(p.artikul) === a)) ||
+             (n && inBrand.find(p => normKey(p.name) === n)) ||
+             null;
+    }
+
+    function findByAnyCode(code) {
+      const c = normKey(code);
+      if (!c) return null;
+      return state.products.find(p => normKey(p.barcode) === c) ||
+             state.products.find(p => normKey(p.artikul) === c) ||
+             null;
     }
 
     function openStocksView() {
@@ -460,28 +487,118 @@
       if (el) el.textContent = text;
     }
 
-    async function pushToSheets(payload) {
-      if (!GOOGLE_SHEETS_WEBAPP_URL) return;
-      setSyncStatus("Yuborilmoqda...");
+    // ---------- GOOGLE SHEETS BILAN ALOQA ----------
+    // Har bir amal avval navbatga (localStorage) yoziladi va Sheets "ok" deb javob bermaguncha o'chirilmaydi.
+    // Shuning uchun sahifa yangilansa yoki internet uzilsa ham amal yo'qolmaydi — keyin qayta yuboriladi.
+    // Har bir amalda opId bor: Apps Script bir xil amalni ikki marta bajarmaydi.
+    let pendingOps = loadPendingOps();
+    let flushPromise = null;
+
+    function loadPendingOps() {
       try {
-        await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        setSyncStatus("Sheets'ga yuborildi");
+        const arr = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
       } catch (e) {
-        setSyncStatus("Ulanish xatosi");
+        return [];
       }
+    }
+
+    function savePendingOps() {
+      try {
+        localStorage.setItem(PENDING_KEY, JSON.stringify(pendingOps));
+      } catch (e) {}
+    }
+
+    function pushToSheets(payload) {
+      if (!GOOGLE_SHEETS_WEBAPP_URL) return Promise.resolve(true);
+      payload.opId = payload.opId || ("op-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8));
+      pendingOps.push(payload);
+      savePendingOps();
+      return flushPending();
+    }
+
+    async function sendToSheets(payload) {
+      const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("Sheets javobi o'qilmadi");
+      }
+    }
+
+    function flushPending() {
+      if (!flushPromise) {
+        flushPromise = doFlushPending().finally(() => { flushPromise = null; });
+      }
+      return flushPromise;
+    }
+
+    async function doFlushPending() {
+      while (pendingOps.length) {
+        setSyncStatus(`Sheets'ga yuborilmoqda... (${pendingOps.length})`);
+        const op = pendingOps[0];
+        let json;
+        try {
+          json = await sendToSheets(op);
+        } catch (e) {
+          setSyncStatus(`Ulanish xatosi — ${pendingOps.length} ta amal navbatda`);
+          return false;
+        }
+        pendingOps.shift();
+        savePendingOps();
+        if (json && json.ok) {
+          applyServerResult(op, json);
+        } else {
+          showToast("Sheets'ga saqlanmadi: " + ((json && json.error) || "noma'lum xato"), true);
+        }
+      }
+      setSyncStatus("Sheets'ga saqlandi");
+      return true;
+    }
+
+    // Sheets qaytargan haqiqiy ID va qoldiqni saytga yozish
+    function applyServerResult(op, json) {
+      if (!op.localId) return;
+      const p = state.products.find(x => x.id === op.localId);
+      if (!p) return;
+      if (json.id && json.id !== p.id) {
+        const oldId = p.id;
+        p.id = json.id;
+        pendingOps.forEach(o => {
+          if (o.localId === oldId) o.localId = json.id;
+          if (o.productId === oldId) o.productId = json.id;
+        });
+        savePendingOps();
+      }
+      const stillPending = pendingOps.some(o => o.action === "stockOp" && o.localId === p.id);
+      if (typeof json.stock === "number" && !stillPending) {
+        p.stock = json.stock;
+      }
+      saveLocalState();
+      renderAll();
     }
 
     async function syncFromSheets() {
       if (!GOOGLE_SHEETS_WEBAPP_URL) return;
+      // Avval yuborilmagan amallarni yuboramiz — aks holda Sheets'dagi eski qoldiq saytdagini bosib ketadi
+      if (pendingOps.length) {
+        await flushPending();
+        if (pendingOps.length) return;
+      }
       setSyncStatus("Yuklanmoqda...");
       try {
-        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL);
+        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, { cache: "no-store" });
         const json = await res.json();
+        if (pendingOps.length || flushPromise) {
+          // Yuklash vaqtida yangi amal qilingan — eski ma'lumot bilan bosib ketmaslik uchun keyinroq qayta yuklaymiz
+          flushPending().then(ok => { if (ok) syncFromSheets(); });
+          return;
+        }
         if (json && json.ok && json.data) {
           if (Array.isArray(json.data.products) && json.data.products.length) {
             state.products = json.data.products;
@@ -586,13 +703,33 @@
       state.workers = state.workers.filter(w => w !== name);
       saveLocalState();
       renderWorkers();
+      pushToSheets({ action: "removeWorker", name });
       showToast("Ishchi o‘chirildi: " + name);
     }
 
     function generateUniqueCode(brand) {
       const prefix = (brand || "GEN").slice(0, 3).toUpperCase();
-      const rand = Math.floor(100000 + Math.random() * 900000);
-      return `QR-${prefix}-${rand}`;
+      let code;
+      do {
+        code = `QR-${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
+      } while (state.products.some(p => normKey(p.barcode) === normKey(code)));
+      return code;
+    }
+
+    // Tovarning kodini saytda ham, Google Sheets'da ham saqlash
+    function saveProductBarcode(p, code) {
+      p.barcode = code;
+      saveLocalState();
+      renderAll();
+      pushToSheets({
+        action: "setBarcode",
+        productId: p.id,
+        localId: p.id,
+        brand: p.brand,
+        name: p.name,
+        artikul: p.artikul,
+        barcode: code
+      });
     }
 
     function generateCodeForForm() {
@@ -613,9 +750,7 @@
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      p.barcode = generateUniqueCode(p.brand);
-      saveLocalState();
-      renderAll();
+      saveProductBarcode(p, generateUniqueCode(p.brand));
       showToast("Tovarga QR/kod yaratildi: " + p.barcode);
     }
 
@@ -625,9 +760,13 @@
       if (!p) return;
       const nextCode = prompt("Yangi shtrix-kod yoki QR kodni kiriting:", p.barcode || "");
       if (nextCode === null) return;
-      p.barcode = nextCode.trim();
-      saveLocalState();
-      renderAll();
+      const code = nextCode.trim();
+      const other = code && state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
+      if (other) {
+        showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true);
+        return;
+      }
+      saveProductBarcode(p, code);
       showToast("Kod yangilandi");
     }
 
@@ -651,6 +790,8 @@
       renderAll();
       pushToSheets({
         action: "stockOp",
+        productId: p.id,
+        localId: p.id,
         brand: p.brand,
         opType: delta >= 0 ? "KIRIM" : "CHIQIM",
         name: p.name,
@@ -680,6 +821,11 @@
       const stock = Number(document.getElementById("np-stock").value || 0);
       if (!name) return;
       if (!barcode) barcode = generateUniqueCode(brand);
+      const dup = state.products.find(x => normKey(x.barcode) === normKey(barcode));
+      if (dup) {
+        showToast("Bu kod boshqa tovarga biriktirilgan: " + dup.name, true);
+        return;
+      }
 
       const newItem = {
         id: brand + "-" + Date.now(),
@@ -693,7 +839,7 @@
       saveLocalState();
       renderAll();
       closeAddProductModal();
-      pushToSheets({ action: "addProduct", brand, name, artikul, barcode, stock });
+      pushToSheets({ action: "addProduct", localId: newItem.id, brand, name, artikul, barcode, stock });
       showToast("Yangi tovar qo‘shildi");
     }
 
@@ -701,47 +847,61 @@
       if (!isAdmin()) return;
       const brand = document.getElementById("op-brand").value;
       const opType = document.getElementById("op-type").value;
-      const worker = document.getElementById("op-worker")?.value || "Ko‘rsatilmagan";
-      const name = document.getElementById("op-name").value.trim();
-      const artikul = document.getElementById("op-artikul").value.trim() || "-";
+      const worker = document.getElementById("op-worker")?.value || "";
+      const nameInput = document.getElementById("op-name").value.trim();
+      const artikulInput = document.getElementById("op-artikul").value.trim();
       let barcode = document.getElementById("op-barcode").value.trim();
       const qty = Math.max(1, Number(document.getElementById("op-qty").value || 1));
       const amount = Math.max(0, Number(document.getElementById("op-amount").value || 0));
       const note = document.getElementById("op-note").value.trim();
 
-      if (!name && !artikul) return;
-      if (!barcode) barcode = generateUniqueCode(brand);
+      if (opType === "BERISH" && !worker) {
+        showToast("Ishchini tanlang", true);
+        return;
+      }
 
-      const idx = state.products.findIndex(p =>
-        p.brand === brand &&
-        ((artikul !== "-" && p.artikul.toLowerCase() === artikul.toLowerCase()) ||
-         (name && p.name.toLowerCase() === name.toLowerCase()))
-      );
+      const product = findLocalProduct(brand, { barcode, artikul: artikulInput, name: nameInput });
+
+      // Bazada yo'q tovar: faqat nomi kiritilgan bo'lsa yangi tovar sifatida qo'shiladi.
+      // (Avval noma'lum QR skanerlanganda "-" nomli soxta tovar manfiy qoldiq bilan yaratilib qolardi.)
+      if (!product && !nameInput) {
+        showToast(`${brand} bazasida bu kod/artikul bo‘yicha tovar topilmadi. Tovar nomini kiriting yoki brendni tekshiring.`, true);
+        return;
+      }
+
+      if (barcode && product && normKey(product.barcode) && normKey(product.barcode) !== normKey(barcode)) {
+        // Tovar artikul/nom bo'yicha topildi, lekin kiritilgan kod boshqa — tovarning o'z kodini ishlatamiz
+        barcode = product.barcode;
+      }
+      if (!barcode) barcode = (product && product.barcode) || generateUniqueCode(brand);
 
       const delta = (opType === "KIRIM" || opType === "VOZVRAT") ? qty : -qty;
-      if (idx >= 0) {
-        state.products[idx].stock = Number(state.products[idx].stock || 0) + delta;
-        if (barcode && !state.products[idx].barcode) state.products[idx].barcode = barcode;
+      let target = product;
+      if (target) {
+        target.stock = Number(target.stock || 0) + delta;
+        if (!target.barcode) target.barcode = barcode;
       } else {
-        state.products.push({
+        target = {
           id: brand + "-" + Date.now(),
           brand,
-          name: name || artikul,
-          artikul,
+          name: nameInput,
+          artikul: artikulInput || "-",
           barcode,
           stock: delta
-        });
+        };
+        state.products.push(target);
       }
 
       const personLabel = opType === "BERISH" ? worker : "Admin";
       const nowTime = new Date().toLocaleTimeString("uz-UZ");
+      const recordId = "R-" + Date.now();
       state.opsLog.unshift({
         date: todayStr(),
         time: nowTime,
         type: opType,
         brand,
-        itemName: name || artikul,
-        artikul,
+        itemName: target.name,
+        artikul: target.artikul,
         qty,
         person: personLabel,
         note
@@ -749,13 +909,13 @@
 
       if (opType === "BERISH") {
         state.records.unshift({
-          id: "R-" + Date.now(),
+          id: recordId,
           date: todayStr(),
           time: nowTime,
           brand,
           person: worker,
-          itemName: name || artikul,
-          artikul,
+          itemName: target.name,
+          artikul: target.artikul,
           qty,
           amount,
           paid: false
@@ -766,17 +926,19 @@
       renderAll();
       pushToSheets({
         action: "stockOp",
+        id: opType === "BERISH" ? recordId : undefined,
+        productId: product ? product.id : "",
+        localId: target.id,
         brand,
         opType,
-        name: name || artikul,
-        artikul,
+        name: target.name,
+        artikul: target.artikul,
         barcode,
         qty,
         amount,
         person: personLabel,
         note,
-        date: todayStr(),
-        time: new Date().toLocaleString("uz-UZ")
+        date: todayStr()
       });
 
       document.getElementById("op-name").value = "";
@@ -785,7 +947,7 @@
       document.getElementById("op-qty").value = "1";
       document.getElementById("op-amount").value = "0";
       document.getElementById("op-note").value = "";
-      showToast("Amal bajarildi");
+      showToast(`Amal bajarildi: ${target.name} → ${target.stock} dona`);
     }
 
     function handleGunScan(codeRaw) {
@@ -795,20 +957,24 @@
       const brand = document.getElementById("gun-brand")?.value || "KIA";
       const mode = document.getElementById("gun-mode")?.value || "KIRIM";
       const qty = Math.max(1, Number(document.getElementById("gun-qty")?.value || 1));
-      const worker = document.getElementById("gun-worker")?.value || "Skaner Pult";
+      const worker = document.getElementById("gun-worker")?.value || "";
 
-      const found = state.products.find(p =>
-        p.barcode.toLowerCase() === code.toLowerCase() ||
-        p.artikul.toLowerCase() === code.toLowerCase()
-      );
+      const found = findByAnyCode(code);
 
       document.getElementById("op-brand").value = found ? found.brand : brand;
       document.getElementById("op-type").value = mode;
-      document.getElementById("op-name").value = found ? found.name : code;
-      document.getElementById("op-artikul").value = found ? found.artikul : code;
+      document.getElementById("op-name").value = found ? found.name : "";
+      document.getElementById("op-artikul").value = found ? found.artikul : "";
       document.getElementById("op-barcode").value = code;
       document.getElementById("op-qty").value = String(qty);
-      if (mode === "BERISH" && worker) document.getElementById("op-worker").value = worker;
+      if (mode === "BERISH") document.getElementById("op-worker").value = worker;
+      toggleWorkerSelect();
+
+      if (!found) {
+        showToast("Kod bazada topilmadi: " + code + ". Formada tovar nomini kiriting.", true);
+        document.getElementById("op-name")?.focus();
+        return;
+      }
       submitStockOp();
     }
 
@@ -885,6 +1051,14 @@
             renderAll();
           } else if (cameraTarget === "op") {
             document.getElementById("op-barcode").value = decodedText;
+            const found = findByAnyCode(decodedText);
+            if (found) {
+              document.getElementById("op-brand").value = found.brand;
+              document.getElementById("op-name").value = found.name;
+              document.getElementById("op-artikul").value = found.artikul;
+            } else {
+              showToast("Kod bazada topilmadi: " + decodedText, true);
+            }
           } else if (cameraTarget === "np") {
             document.getElementById("np-barcode").value = decodedText;
           }
@@ -1132,6 +1306,18 @@
 
     renderAll();
     syncFromSheets();
+
+    // Yuborilmay qolgan amallarni vaqti-vaqti bilan va internet qaytganda qayta yuborish
+    setInterval(() => { if (pendingOps.length) flushPending(); }, 20000);
+    window.addEventListener("online", () => { if (pendingOps.length) flushPending(); });
+
+    // Amal hali Sheets'ga yetib bormagan bo'lsa, sahifani yopish/yangilashdan oldin ogohlantirish
+    window.addEventListener("beforeunload", e => {
+      if (pendingOps.length) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
   </script>
 </body>
 </html>
