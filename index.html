@@ -872,9 +872,6 @@
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    let opSelectedId = null;
-    let opSuggestions = { name: [], artikul: [] };
-
     function searchProducts(q, field, brand) {
       const qc = q.replace(/[\s-]/g, "");
       const scored = [];
@@ -2379,6 +2376,17 @@
     syncFromSheets();
 
     setInterval(() => { if (pendingOps.length) flushPending(); }, 20000);
+
+    // Har 45 soniyada, agar navbatda yuborilmagan amal bo'lmasa va modal ochiq bo'lmasa, Sheets'dan yangilash:
+    setInterval(() => {
+      const modalOpen = [
+        "add-product-modal", "give-modal", "kassa-edit-modal", "camera-modal", "label-modal", "login-modal"
+      ].some(id => !document.getElementById(id)?.classList.contains("hidden"));
+      if (!pendingOps.length && !modalOpen && document.visibilityState === "visible") {
+        syncFromSheets();
+      }
+    }, 45000);
+
     window.addEventListener("online", () => { if (pendingOps.length) flushPending(); });
     window.addEventListener("beforeunload", e => { if (pendingOps.length) { e.preventDefault(); e.returnValue = ""; } });
   </script>
