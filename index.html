@@ -130,8 +130,6 @@
     }
   </style>
   <script>
-    // Sahifa chizilishidan oldin rejimni qo'yamiz (oq ekran "miltillab" qorong'iga o'tmasligi uchun).
-    // Standart — oq rejim; foydalanuvchi "Tungi" ni tanlagan bo'lsa — qorong'i.
     try {
       if (localStorage.getItem("OMBOR_THEME") !== "dark") document.documentElement.classList.add("theme-light");
     } catch (e) {
@@ -173,14 +171,13 @@
         </div>
       </div>
 
-      <!-- SCHOTCHIKLAR (JAMI QOLDIQ OLIB TASHLANDI) -->
+      <!-- SCHOTCHIKLAR -->
       <div id="counters-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </header>
 
-    <!-- TEZKOR ADMIN TUGMALARI (TEPADAGI QATORDA) -->
+    <!-- TEZKOR ADMIN TUGMALARI -->
     <section id="admin-quick-bar" class="hidden panel-box px-4 py-3 border-sky-500/40">
       <div class="flex flex-wrap items-center justify-end gap-2">
-
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="focusGiveModal()" class="btn-accent px-4 py-2 text-xs md:text-sm">
             1. Ishchiga Tovar Berish
@@ -204,7 +201,6 @@
           <button type="button" onclick="closeAdminDrawer()" class="btn-dark px-3 py-1.5 text-xs font-bold">✕ Yopish</button>
         </div>
 
-        <!-- BO'LIM 1: TEZKOR AMALLAR -->
         <div class="space-y-2">
           <div class="text-[11px] font-black uppercase tracking-wider text-slate-400">1. Tezkor amallar</div>
           <div class="grid grid-cols-1 gap-2">
@@ -217,7 +213,6 @@
           </div>
         </div>
 
-        <!-- BO'LIM 2: ISHCHILAR RO'YXATI -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xs font-black text-white uppercase">2. Ishchilar Ro‘yxati</h3>
@@ -234,7 +229,6 @@
           <div id="workers-list" class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto pt-1"></div>
         </div>
 
-        <!-- BO'LIM 3: QO'SHIMCHA BO'LIMLAR -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black text-white uppercase">3. Qo‘shimcha bo‘limlar</h3>
@@ -269,7 +263,7 @@
         </div>
       </div>
 
-      <!-- KASSA FILTRLARI: BREND, KIM OLDI, SANA ORALIG'I (DAN - GACHA) -->
+      <!-- KASSA FILTRLARI -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Brend</label>
@@ -316,6 +310,7 @@
               <th class="p-3">Mahsulot &amp; Artikul</th>
               <th class="p-3">Soni</th>
               <th class="p-3">Summa</th>
+              <th class="p-3">Izoh</th>
               <th id="kassa-th-actions" class="p-3 text-right">Amallar</th>
             </tr>
           </thead>
@@ -324,7 +319,7 @@
       </div>
     </section>
 
-    <!-- AMALIYOTLAR JURNALI (HAMMA UCHUN OCHIQ: MEHMON, KASSA, ADMIN) -->
+    <!-- AMALIYOTLAR JURNALI -->
     <section id="opslog-section" class="panel-box p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -337,7 +332,6 @@
         </div>
       </div>
 
-      <!-- FILTRLAR: SANA ORALIG'I (DAN - GACHA), KIM OLGANI, BREND, AMAL TURI -->
       <div id="ops-filters-bar" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Sanadan (Dan)</label>
@@ -388,7 +382,7 @@
       <div id="opslog-container" class="space-y-3"></div>
     </section>
 
-    <!-- 4 TA SALON OMBORI: KIA, HAVAL, CHANGAN, CHERY -->
+    <!-- 4 TA SALON OMBORI -->
     <section id="stocks-section" class="space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="panel-box brand-kia p-4 space-y-3">
@@ -462,7 +456,7 @@
     </section>
   </div>
 
-  <!-- LOGIN MODAL (ADMIN VA KASSA) -->
+  <!-- LOGIN MODAL -->
   <div id="login-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -487,7 +481,7 @@
     </div>
   </div>
 
-  <!-- YANGI TOVAR QO'SHISH / KIRIM MODALI (SKANER PULT + AVTO +1) -->
+  <!-- YANGI TOVAR QO'SHISH / KIRIM MODALI -->
   <div id="add-product-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-2xl w-full p-5 md:p-6 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -514,7 +508,6 @@
         </div>
       </div>
 
-      <!-- SKANER PULT MAYDONI -->
       <div class="bg-slate-900/90 border border-sky-500/50 rounded-xl p-2.5 space-y-1.5">
         <input id="np-gun-input" type="text" autocomplete="off"
                placeholder="Skaner pult bilan QR / shtrix-kodni shu yerga uring (har urishda +1)..."
@@ -539,7 +532,6 @@
         </div>
       </div>
 
-      <!-- BAZADAN TANLANGAN TOVAR (BOR BO'LSA) -->
       <div id="np-selected-info" class="hidden"></div>
 
       <div class="flex flex-wrap gap-2">
@@ -560,7 +552,6 @@
         </div>
       </div>
 
-      <!-- KIRIM / QO'SHILADIGAN TOVARLAR RO'YXATI -->
       <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="text-slate-400 font-bold">Qo‘shiladigan tovarlar ro‘yxati</span>
@@ -592,14 +583,12 @@
       <p id="camera-subtitle" class="hidden text-xs text-amber-300 font-bold"></p>
       <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
       <p id="camera-status" class="text-xs text-slate-400 text-center">Kamerani shtrix-kod yoki QR kodga qarating...</p>
-      <!-- KAMERA ISHLAMASA: QO'LDA YOKI SKANER PULT BILAN -->
       <div class="flex gap-2">
         <input id="camera-manual" type="text" autocomplete="off" placeholder="Yoki kodni yozing / skaner pult bilan o‘qing"
                onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitManualCode(); }"
                class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
         <button type="button" onclick="submitManualCode()" class="btn-light px-3 py-2 text-xs">OK</button>
       </div>
-      <!-- FAQAT KOD ALMASHTIRISHDA: SKANER QILMASDAN YANGI QR YARATISH -->
       <button type="button" id="camera-gen-btn" onclick="generateReplacementCode()" class="hidden btn-warn w-full py-2 text-xs">
         Yoki yangi QR kod yaratish (keyin chop etiladi)
       </button>
@@ -634,12 +623,6 @@
         <button type="button" onclick="printCurrentLabel()" class="btn-accent flex-1 min-w-[180px] h-10 text-sm">🖨 Chop etish (40×30)</button>
         <button type="button" onclick="openLabelInTab()" class="btn-dark h-10 px-4 text-xs font-bold">Yangi oynada ochish</button>
       </div>
-
-      <p class="text-[11px] text-slate-400 leading-relaxed">
-        Chop etish oynasida: printeringizni tanlang, <b class="text-slate-200">qog‘oz o‘lchami 40×30 mm</b>,
-        <b class="text-slate-200">chetlar (margins) — Yo‘q / None</b>, <b class="text-slate-200">masshtab 100%</b>.
-        Bir marta sozlansa, brauzer eslab qoladi.
-      </p>
     </div>
   </div>
 
@@ -673,7 +656,6 @@
         </div>
       </div>
 
-      <!-- SKANER PULT (+1 AVTO) -->
       <div class="bg-slate-900/90 border border-sky-500/50 rounded-xl p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="flex items-center gap-2 text-xs font-extrabold text-sky-300 cursor-pointer">
@@ -688,7 +670,6 @@
                class="w-full bg-slate-950 border border-sky-500/70 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none" />
       </div>
 
-      <!-- QO'LDA QIDIRISH (ARTIKUL YOKI NOM) + SONI -->
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
         <div class="sm:col-span-7 relative">
           <label class="block text-xs text-slate-400 mb-1">Qo‘lda qidirish (artikul yoki nomi)</label>
@@ -710,7 +691,6 @@
         </div>
       </div>
 
-      <!-- BERILADIGAN TOVARLAR RO'YXATI -->
       <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="text-slate-400 font-bold">Beriladigan tovarlar ro‘yxati</span>
@@ -779,6 +759,11 @@
       <div class="text-xs text-slate-400 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
         Mahsulot: <span id="ke-item-label" class="font-bold text-white"></span>
       </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Izoh</label>
+        <input id="ke-note" type="text" placeholder="Izoh (ixtiyoriy)"
+               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+      </div>
       <label class="flex items-center gap-2 text-xs text-emerald-300 font-bold cursor-pointer">
         <input id="ke-adjust-stock" type="checkbox" checked class="rounded" />
         Son o‘zgarsa, ombor qoldig‘ini ham farqiga qarab tuzatish
@@ -799,7 +784,6 @@
     const PENDING_KEY = "OMBOR_PENDING_OPS_V1";
     const FAILED_KEY = "OMBOR_FAILED_OPS_V1";
     const SESSION_KEY = "OMBOR_SESSION_V1";
-    // Parollar bu yerda YO'Q: ular Google Apps Script'da (Script Properties) tekshiriladi.
 
     const DEFAULT_WORKERS = [
       "UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB",
@@ -888,31 +872,8 @@
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    // ---------- FORMADA TOVARNI BAZADAN TANLASH ----------
     let opSelectedId = null;
     let opSuggestions = { name: [], artikul: [] };
-
-    function onOpFieldInput(field) {
-      if (opSelectedId) {
-        const p = state.products.find(x => x.id === opSelectedId);
-        const val = document.getElementById("op-" + field).value.trim();
-        if (!p || val !== String(field === "name" ? p.name : p.artikul)) {
-          opSelectedId = null;
-          renderOpSelectedInfo();
-        }
-      }
-      const box = document.getElementById("op-" + field + "-suggest");
-      const q = normKey(document.getElementById("op-" + field).value);
-      if (!box) return;
-      if (q.length < 2 || opSelectedId) {
-        box.classList.add("hidden");
-        return;
-      }
-      opSuggestions[field] = searchProducts(q, field, document.getElementById("op-brand")?.value);
-      box.innerHTML = suggestListHtml(opSuggestions[field], "selectOpProduct",
-        "Bazada topilmadi — yangi tovar bo‘lsa, nomini to‘liq yozing");
-      box.classList.remove("hidden");
-    }
 
     function searchProducts(q, field, brand) {
       const qc = q.replace(/[\s-]/g, "");
@@ -956,84 +917,6 @@
       }).join("");
     }
 
-    function onOpFieldKey(event, field) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        const first = opSuggestions[field] && opSuggestions[field][0];
-        const box = document.getElementById("op-" + field + "-suggest");
-        if (first && box && !box.classList.contains("hidden")) selectOpProduct(first.id);
-      } else if (event.key === "Escape") {
-        hideOpSuggest(field, true);
-      }
-    }
-
-    function hideOpSuggest(field, now) {
-      const hide = () => document.getElementById("op-" + field + "-suggest")?.classList.add("hidden");
-      if (now) hide(); else setTimeout(hide, 150);
-    }
-
-    function selectOpProduct(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      opSelectedId = p.id;
-      document.getElementById("op-brand").value = p.brand;
-      document.getElementById("op-name").value = p.name;
-      document.getElementById("op-artikul").value = p.artikul;
-      document.getElementById("op-barcode").value = p.barcode || "";
-      hideOpSuggest("name", true);
-      hideOpSuggest("artikul", true);
-      renderOpSelectedInfo();
-      document.getElementById("op-qty")?.select();
-    }
-
-    function clearOpSelection() {
-      opSelectedId = null;
-      renderOpSelectedInfo();
-    }
-
-    function onOpBrandChange() {
-      const p = opSelectedId && state.products.find(x => x.id === opSelectedId);
-      if (p && p.brand !== document.getElementById("op-brand").value) clearOpSelection();
-    }
-
-    function onOpBarcodeEntered() {
-      const code = document.getElementById("op-barcode").value.trim();
-      if (!code) return;
-      const found = findByAnyCode(code);
-      if (found) {
-        if (found.id !== opSelectedId) selectOpProduct(found.id);
-      } else if (!opSelectedId) {
-        showToast("Kod bazada topilmadi: " + code, true);
-      }
-    }
-
-    function renderOpSelectedInfo() {
-      const el = document.getElementById("op-selected-info");
-      if (!el) return;
-      const p = opSelectedId && state.products.find(x => x.id === opSelectedId);
-      if (!p) {
-        el.classList.add("hidden");
-        el.innerHTML = "";
-        return;
-      }
-      const stockNum = Number(p.stock || 0);
-      el.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs";
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="font-extrabold text-emerald-300">✓ Bazadan tanlandi</div>
-            <div class="text-white font-bold">${escHtml(p.name)}</div>
-            <div class="text-slate-400">${escHtml(p.brand)} · Artikul: ${escHtml(p.artikul)} · Kod: ${escHtml(p.barcode || "yo‘q")}</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] text-slate-400">Omborda</div>
-            <div class="text-base font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
-          </div>
-        </div>
-        <button type="button" onclick="clearOpSelection(); document.getElementById('op-name').value=''; document.getElementById('op-artikul').value=''; document.getElementById('op-barcode').value='';"
-                class="mt-1 text-[11px] text-slate-400 underline">Boshqa tovar tanlash</button>`;
-    }
-
     function openStocksView() {
       const sec = document.getElementById("stocks-section");
       if (sec) {
@@ -1067,6 +950,7 @@
         if (!r.id) r.id = "R-LEG-" + i + "-" + normalizeLogDate(r.date) + "-" + String(r.time || "").replace(/:/g, "");
         r.qty = Math.max(0, toSafeInt(r.qty, 0));
         r.amount = toSafeMoney(r.amount, 0);
+        r.note = String(r.note || "");
       });
       opsLog.forEach((o, i) => {
         if (!o.id) o.id = "L-LEG-" + i + "-" + normalizeLogDate(o.date) + "-" + String(o.time || "").replace(/:/g, "");
@@ -1084,9 +968,7 @@
     }
 
     function saveLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function setSyncStatus(text) {
@@ -1102,9 +984,7 @@
       try {
         const arr = JSON.parse(localStorage.getItem(key) || "[]");
         return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
     function saveQueue(key, arr) {
       try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
@@ -1126,24 +1006,10 @@
       return flushPending();
     }
 
-    function retryFailedOps() {
-      if (!failedOps.length) return;
-      pendingOps = pendingOps.concat(failedOps.map(x => Object.assign({}, x, { error: undefined, failedAt: undefined })));
-      failedOps = [];
-      savePendingOps();
-      saveFailedOps();
-      showToast("Xatoli amallar navbatga qaytarildi");
-      flushPending();
-    }
-
     function updateSyncBadge() {
-      if (failedOps.length) {
-        setSyncStatus(`Xatoli amallar: ${failedOps.length} ta`);
-      } else if (pendingOps.length) {
-        setSyncStatus(currentUser ? `Navbatda: ${pendingOps.length} ta` : `Kirish kerak — ${pendingOps.length} ta navbatda`);
-      } else {
-        setSyncStatus("Sinxronlangan");
-      }
+      if (failedOps.length) setSyncStatus(`Xatoli amallar: ${failedOps.length} ta`);
+      else if (pendingOps.length) setSyncStatus(currentUser ? `Navbatda: ${pendingOps.length} ta` : `Kirish kerak — ${pendingOps.length} ta navbatda`);
+      else setSyncStatus("Sinxronlangan");
     }
 
     async function sendToSheets(payload) {
@@ -1154,17 +1020,11 @@
         body: JSON.stringify(body)
       });
       const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (e) {
-        throw new Error("Sheets javobi o'qilmadi");
-      }
+      try { return JSON.parse(text); } catch (e) { throw new Error("Sheets javobi o'qilmadi"); }
     }
 
     function flushPending() {
-      if (!flushPromise) {
-        flushPromise = doFlushPending().finally(() => { flushPromise = null; updateSyncBadge(); });
-      }
+      if (!flushPromise) flushPromise = doFlushPending().finally(() => { flushPromise = null; updateSyncBadge(); });
       return flushPromise;
     }
 
@@ -1177,31 +1037,22 @@
         setSyncStatus(`Sheets'ga yuborilmoqda... (${pendingOps.length})`);
         const op = pendingOps[0];
         let json;
-        try {
-          json = await sendToSheets(op);
-        } catch (e) {
+        try { json = await sendToSheets(op); } catch (e) {
           setSyncStatus(`Ulanish xatosi — ${pendingOps.length} ta amal navbatda`);
           return false;
         }
-        if (json && json.auth) {
-          handleSessionExpired();
-          return false;
-        }
+        if (json && json.auth) { handleSessionExpired(); return false; }
         pendingOps.shift();
         savePendingOps();
-        if (json && json.ok) {
-          applyServerResult(op, json);
-        } else {
+        if (json && json.ok) applyServerResult(op, json);
+        else {
           const errMsg = (json && json.error) || "noma'lum xato";
           failedOps.push(Object.assign({}, op, { error: errMsg, failedAt: new Date().toISOString() }));
           saveFailedOps();
           showToast("Sheets biznes-xatosi (saqlandi): " + errMsg, true);
         }
       }
-      if (failedOps.length) {
-        setSyncStatus(`Xatoli amallar: ${failedOps.length} ta`);
-        return false;
-      }
+      if (failedOps.length) { setSyncStatus(`Xatoli amallar: ${failedOps.length} ta`); return false; }
       setSyncStatus("Sheets'ga saqlandi");
       return true;
     }
@@ -1213,14 +1064,8 @@
       if (json.id && json.id !== p.id) {
         const oldId = p.id;
         p.id = json.id;
-        pendingOps.forEach(o => {
-          if (o.localId === oldId) o.localId = json.id;
-          if (o.productId === oldId) o.productId = json.id;
-        });
-        failedOps.forEach(o => {
-          if (o.localId === oldId) o.localId = json.id;
-          if (o.productId === oldId) o.productId = json.id;
-        });
+        pendingOps.forEach(o => { if (o.localId === oldId) o.localId = json.id; if (o.productId === oldId) o.productId = json.id; });
+        failedOps.forEach(o => { if (o.localId === oldId) o.localId = json.id; if (o.productId === oldId) o.productId = json.id; });
         savePendingOps();
         saveFailedOps();
       }
@@ -1234,61 +1079,37 @@
 
     async function syncFromSheets() {
       if (!GOOGLE_SHEETS_WEBAPP_URL) return;
-      if (pendingOps.length) {
-        await flushPending();
-        if (pendingOps.length) return;
-      }
+      if (pendingOps.length) { await flushPending(); if (pendingOps.length) return; }
       setSyncStatus("Yuklanmoqda...");
       try {
         let json;
         if (currentUser) {
           json = await sendToSheets({ action: "getData" });
-          if (json && json.auth) {
-            handleSessionExpired();
-            return;
-          }
+          if (json && json.auth) { handleSessionExpired(); return; }
         } else {
           const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, { cache: "no-store" });
           json = await res.json();
         }
-        if (pendingOps.length || flushPromise) {
-          flushPending().then(ok => { if (ok) syncFromSheets(); });
-          return;
-        }
+        if (pendingOps.length || flushPromise) { flushPending().then(ok => { if (ok) syncFromSheets(); }); return; }
         if (json && json.ok && json.data) {
           if (Array.isArray(json.data.products) && json.data.products.length) {
             const remoteProducts = json.data.products;
-            const queuedIds = new Set(
-              pendingOps.concat(failedOps)
-                .filter(o => o.action === "addProduct" && o.localId)
-                .map(o => String(o.localId))
-            );
+            const queuedIds = new Set(pendingOps.concat(failedOps).filter(o => o.action === "addProduct" && o.localId).map(o => String(o.localId)));
             const remoteIdSet = new Set(remoteProducts.map(x => String(x.id)));
             const preservedLocal = state.products.filter(p => queuedIds.has(String(p.id)) && !remoteIdSet.has(String(p.id)));
             state.products = preservedLocal.concat(remoteProducts);
           }
-          if (Array.isArray(json.data.workers) && json.data.workers.length) {
-            state.workers = json.data.workers;
-          }
-          if (Array.isArray(json.data.records)) {
-            state.records = json.data.records;
-          }
-          if (Array.isArray(json.data.opsLog)) {
-            state.opsLog = json.data.opsLog;
-          }
+          if (Array.isArray(json.data.workers) && json.data.workers.length) state.workers = json.data.workers;
+          if (Array.isArray(json.data.records)) state.records = json.data.records;
+          if (Array.isArray(json.data.opsLog)) state.opsLog = json.data.opsLog;
           normalizeStateShape(state);
           saveLocalState();
           renderAll();
           updateSyncBadge();
-        } else {
-          setSyncStatus("Javob xatosi");
-        }
-      } catch (e) {
-        setSyncStatus("Offline / xato");
-      }
+        } else setSyncStatus("Javob xatosi");
+      } catch (e) { setSyncStatus("Offline / xato"); }
     }
 
-    // ---------- KIRISH / CHIQISH ----------
     function loadSession() {
       try {
         const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -1342,9 +1163,7 @@
       document.getElementById("login-user")?.focus();
     }
 
-    function closeLoginModal() {
-      document.getElementById("login-modal")?.classList.add("hidden");
-    }
+    function closeLoginModal() { document.getElementById("login-modal")?.classList.add("hidden"); }
 
     let loginInProgress = false;
     async function doLogin() {
@@ -1367,12 +1186,8 @@
           body: JSON.stringify({ action: "login", user: u, pass: p })
         });
         json = JSON.parse(await res.text());
-      } catch (e) {
-        json = { ok: false, error: "Internet yoki server bilan aloqa yo'q" };
-      } finally {
-        loginInProgress = false;
-        if (btn) { btn.disabled = false; btn.textContent = "Kirish"; }
-      }
+      } catch (e) { json = { ok: false, error: "Internet yoki server bilan aloqa yo'q" }; }
+      finally { loginInProgress = false; if (btn) { btn.disabled = false; btn.textContent = "Kirish"; } }
 
       if (json && json.ok && json.token) {
         currentUser = { token: json.token, role: json.role, label: json.label };
@@ -1389,30 +1204,12 @@
       }
     }
 
-    function openAdminDrawer() {
-      if (!isAdmin()) return;
-      document.getElementById("admin-drawer")?.classList.remove("hidden");
-    }
-    function closeAdminDrawer() {
-      document.getElementById("admin-drawer")?.classList.add("hidden");
-    }
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape") closeAdminDrawer();
-    });
+    function openAdminDrawer() { if (isAdmin()) document.getElementById("admin-drawer")?.classList.remove("hidden"); }
+    function closeAdminDrawer() { document.getElementById("admin-drawer")?.classList.add("hidden"); }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeAdminDrawer(); });
 
-    function isAdmin() {
-      return currentUser && currentUser.role === "ADMIN";
-    }
-
-    function isKassaOrAdmin() {
-      return currentUser && (currentUser.role === "KASSA" || currentUser.role === "ADMIN");
-    }
-
-    function toggleWorkerSelect() {
-      const type = document.getElementById("op-type")?.value;
-      const wrap = document.getElementById("worker-select-wrap");
-      if (wrap) wrap.style.display = type === "BERISH" ? "block" : "none";
-    }
+    function isAdmin() { return currentUser && currentUser.role === "ADMIN"; }
+    function isKassaOrAdmin() { return currentUser && (currentUser.role === "KASSA" || currentUser.role === "ADMIN"); }
 
     let giveCart = [];
     let giveSelectedId = null;
@@ -1435,7 +1232,7 @@
     function syncGiveWorkers() {
       const dst = document.getElementById("give-worker");
       if (!dst) return;
-      const prev = dst.value || document.getElementById("op-worker")?.value || "";
+      const prev = dst.value || "";
       dst.innerHTML = `<option value="">Ishchini tanlang...</option>` +
         state.workers.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join("");
       if (prev) dst.value = prev;
@@ -1450,19 +1247,8 @@
       if (!p) return;
       const addQty = Math.max(1, Math.floor(Number(qtyToAdd) || 1));
       const existing = giveCart.find(x => x.productId === p.id);
-      if (existing) {
-        existing.qty += addQty;
-      } else {
-        giveCart.push({
-          productId: p.id,
-          brand: p.brand,
-          name: p.name,
-          artikul: p.artikul || "-",
-          barcode: p.barcode || "",
-          qty: addQty,
-          amount: 0
-        });
-      }
+      if (existing) existing.qty += addQty;
+      else giveCart.push({ productId: p.id, brand: p.brand, name: p.name, artikul: p.artikul || "-", barcode: p.barcode || "", qty: addQty, amount: 0 });
       renderGiveCart();
       showToast(`${p.name}: +${addQty} dona qo‘shildi`);
     }
@@ -1471,10 +1257,7 @@
       const code = String(codeRaw || "").trim();
       if (!code) return;
       const found = findByAnyCode(code);
-      if (!found) {
-        showToast("Kod bazada topilmadi: " + code + " — pastdan qo‘lda qidiring", true);
-        return;
-      }
+      if (!found) { showToast("Kod bazada topilmadi: " + code + " — pastdan qo‘lda qidiring", true); return; }
       const autoOne = document.getElementById("give-gun-auto")?.checked !== false;
       const manualQty = Math.max(1, Math.floor(Number(document.getElementById("give-qty")?.value) || 1));
       addProductToGiveCart(found, autoOne ? 1 : manualQty);
@@ -1488,12 +1271,8 @@
       giveSelectedId = null;
       const q = normKey(input.value);
       const brand = document.getElementById("give-brand")?.value || "ALL";
-      if (q.length < 2) {
-        box.classList.add("hidden");
-        return;
-      }
-      const list = searchProducts(q, "artikul", brand === "ALL" ? undefined : brand)
-        .filter(p => brand === "ALL" || p.brand === brand);
+      if (q.length < 2) { box.classList.add("hidden"); return; }
+      const list = searchProducts(q, "artikul", brand === "ALL" ? undefined : brand).filter(p => brand === "ALL" || p.brand === brand);
       box.innerHTML = suggestListHtml(list, "selectGiveProduct", "Bazada topilmadi");
       box.classList.remove("hidden");
     }
@@ -1511,13 +1290,8 @@
       const q = document.getElementById("give-search")?.value.trim() || "";
       const qty = Math.max(1, Math.floor(Number(document.getElementById("give-qty")?.value) || 1));
       let product = giveSelectedId ? state.products.find(x => x.id === giveSelectedId) : null;
-      if (!product && q) {
-        product = findByAnyCode(q) || searchProducts(normKey(q), "name", undefined)[0] || null;
-      }
-      if (!product) {
-        showToast("Tovar topilmadi — artikul yoki nomini yozib ro‘yxatdan tanlang", true);
-        return;
-      }
+      if (!product && q) product = findByAnyCode(q) || searchProducts(normKey(q), "name", undefined)[0] || null;
+      if (!product) { showToast("Tovar topilmadi — artikul yoki nomini yozib ro‘yxatdan tanlang", true); return; }
       addProductToGiveCart(product, qty);
       giveSelectedId = null;
       document.getElementById("give-search").value = "";
@@ -1583,12 +1357,9 @@
               <div class="text-[11px] text-slate-400">${escHtml(it.brand)} · Art: ${escHtml(it.artikul)} · Omborda: <b class="${have > 0 ? "text-emerald-300" : "text-red-400"}">${have}</b></div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="removeGiveItem(${idx})"
-                      class="w-7 h-7 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center"
-                      title="Bu tovarni ro‘yxatdan o‘chirish">🗑️×</button>
+              <button type="button" onclick="removeGiveItem(${idx})" class="w-7 h-7 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center" title="Bu tovarni ro‘yxatdan o‘chirish">🗑️×</button>
               <button type="button" onclick="changeGiveQty(${idx}, -1)" class="btn-dark w-7 h-7 text-xs font-black">−</button>
-              <input type="number" min="1" value="${it.qty}" onchange="setGiveQty(${idx}, this.value)"
-                     class="w-14 h-7 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white font-bold" />
+              <input type="number" min="1" value="${it.qty}" onchange="setGiveQty(${idx}, this.value)" class="w-14 h-7 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white font-bold" />
               <button type="button" onclick="changeGiveQty(${idx}, 1)" class="btn-dark w-7 h-7 text-xs font-black">+</button>
             </div>
           </div>`;
@@ -1599,25 +1370,13 @@
       if (!isAdmin()) return;
       const worker = document.getElementById("give-worker")?.value || "";
       const note = document.getElementById("give-note")?.value.trim() || "";
-      if (!worker) {
-        showToast("Ishchini tanlang!", true);
-        return;
-      }
-      if (!giveCart.length) {
-        showToast("Kamida 1 ta tovar qo‘shing!", true);
-        return;
-      }
-      const short = giveCart
-        .map(it => {
-          const p = state.products.find(x => x.id === it.productId);
-          return p && it.qty > Number(p.stock || 0)
-            ? `• ${p.name}: omborda ${Number(p.stock || 0)}, so‘ralgan ${it.qty}`
-            : null;
-        })
-        .filter(Boolean);
-      if (short.length && !confirm("Omborda yetarli emas:\n" + short.join("\n") + "\n\nBaribir davom etilsinmi?")) {
-        return;
-      }
+      if (!worker) { showToast("Ishchini tanlang!", true); return; }
+      if (!giveCart.length) { showToast("Kamida 1 ta tovar qo‘shing!", true); return; }
+      const short = giveCart.map(it => {
+        const p = state.products.find(x => x.id === it.productId);
+        return p && it.qty > Number(p.stock || 0) ? `• ${p.name}: omborda ${Number(p.stock || 0)}, so‘ralgan ${it.qty}` : null;
+      }).filter(Boolean);
+      if (short.length && !confirm("Omborda yetarli emas:\n" + short.join("\n") + "\n\nBaribir davom etilsinmi?")) return;
 
       const done = giveCart.map((it, i) => applyStockItem(it, "BERISH", worker, note, i));
       const totalQty = giveCart.reduce((s, x) => s + x.qty, 0);
@@ -1657,9 +1416,8 @@
     function generateUniqueCode(brand) {
       const prefix = (brand || "GEN").slice(0, 3).toUpperCase();
       let code;
-      do {
-        code = `QR-${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
-      } while (state.products.some(p => normKey(p.barcode) === normKey(code)));
+      do { code = `QR-${prefix}-${Math.floor(100000 + Math.random() * 900000)}`; }
+      while (state.products.some(p => normKey(p.barcode) === normKey(code)));
       return code;
     }
 
@@ -1667,41 +1425,14 @@
       p.barcode = code;
       saveLocalState();
       renderAll();
-      pushToSheets({
-        action: "setBarcode",
-        productId: p.id,
-        localId: p.id,
-        brand: p.brand,
-        name: p.name,
-        artikul: p.artikul,
-        barcode: code
-      });
-    }
-
-    function generateCodeForForm() {
-      const brand = document.getElementById("op-brand")?.value || "KIA";
-      const el = document.getElementById("op-barcode");
-      const selected = opSelectedId && state.products.find(x => x.id === opSelectedId);
-      if (selected && selected.barcode) {
-        showToast("Bu tovarning kodi bor: " + selected.barcode + " — u o‘zgarmaydi", true);
-        return;
-      }
-      if (el && el.value.trim()) {
-        showToast("Kod maydoni to‘ldirilgan", true);
-        return;
-      }
-      if (el) el.value = generateUniqueCode(brand);
-      showToast("Yangi QR/kod yaratildi");
+      pushToSheets({ action: "setBarcode", productId: p.id, localId: p.id, brand: p.brand, name: p.name, artikul: p.artikul, barcode: code });
     }
 
     function generateCodeForNewProduct() {
       const brand = document.getElementById("np-brand")?.value || "KIA";
       const el = document.getElementById("np-barcode");
       const selected = npSelectedId && state.products.find(x => x.id === npSelectedId);
-      if (selected && selected.barcode) {
-        showToast("Bu tovarning kodi bor: " + selected.barcode + " — u o‘zgarmaydi", true);
-        return;
-      }
+      if (selected && selected.barcode) { showToast("Bu tovarning kodi bor: " + selected.barcode + " — u o‘zgarmaydi", true); return; }
       if (el) el.value = generateUniqueCode(brand);
       showToast("Yangi QR/kod yaratildi");
     }
@@ -1710,10 +1441,7 @@
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      if (p.barcode) {
-        showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true);
-        return;
-      }
+      if (p.barcode) { showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true); return; }
       saveProductBarcode(p, generateUniqueCode(p.brand));
       showToast("Tovarga QR kod berildi: " + p.barcode);
     }
@@ -1722,10 +1450,7 @@
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      if (p.barcode) {
-        showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true);
-        return;
-      }
+      if (p.barcode) { showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true); return; }
       openCameraScanner("assign:" + p.id, "Kod biriktirish: " + p.name);
     }
 
@@ -1733,15 +1458,9 @@
       const code = String(codeRaw || "").trim();
       const p = state.products.find(x => x.id === id);
       if (!p || !code) return;
-      if (p.barcode) {
-        showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true);
-        return;
-      }
+      if (p.barcode) { showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true); return; }
       const other = state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
-      if (other) {
-        showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true);
-        return;
-      }
+      if (other) { showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true); return; }
       saveProductBarcode(p, code);
       showToast("Kod biriktirildi va Sheets'ga yozilmoqda: " + code);
     }
@@ -1750,11 +1469,7 @@
       if (!isAdmin()) return;
       const p = state.products.find(x => x.id === id);
       if (!p || !p.barcode) return;
-      const ok = confirm(
-        `DIQQAT: tovar kodini almashtirish\n\n${p.name}\nArtikul: ${p.artikul}\nHozirgi kod: ${p.barcode}\n\n` +
-        `Eski kod bilan chop etilgan yorliq endi bu tovarni topmaydi.\nYangi kodni skaner qilasizmi (yoki yangi QR yaratasizmi)?`
-      );
-      if (!ok) return;
+      if (!confirm(`DIQQAT: tovar kodini almashtirish\n\n${p.name}\nArtikul: ${p.artikul}\nHozirgi kod: ${p.barcode}\n\nAlmashtirasizmi?`)) return;
       openCameraScanner("replace:" + p.id, "Yangi kod: " + p.name + " (eski: " + p.barcode + ")");
     }
 
@@ -1774,48 +1489,21 @@
       const p = state.products.find(x => x.id === id);
       if (!p || !code) return;
       const oldCode = p.barcode || "";
-      if (normKey(oldCode) === normKey(code)) {
-        showToast("Bu tovarning hozirgi kodi aynan shu: " + code + " — o‘zgarmadi", true);
-        return;
-      }
+      if (normKey(oldCode) === normKey(code)) { showToast("Bu tovarning hozirgi kodi aynan shu: " + code, true); return; }
       const other = state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
-      if (other) {
-        showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true);
-        return;
-      }
-      if (!confirm(`Tasdiqlang:\n\n${p.name}\nEski kod: ${oldCode || "yo‘q"}\nYangi kod: ${code}\n\nAlmashtirilsinmi?`)) {
-        showToast("Bekor qilindi — kod o‘zgarmadi");
-        return;
-      }
+      if (other) { showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true); return; }
+      if (!confirm(`Tasdiqlang:\n\n${p.name}\nEski kod: ${oldCode || "yo‘q"}\nYangi kod: ${code}\n\nAlmashtirilsinmi?`)) return;
       p.barcode = code;
       state.opsLog.unshift({
-        date: todayStr(),
-        time: new Date().toLocaleTimeString("uz-UZ"),
-        type: "KOD ALMASHTIRILDI",
-        brand: p.brand,
-        itemName: p.name,
-        artikul: p.artikul,
-        qty: 0,
-        person: "Admin",
+        date: todayStr(), time: new Date().toLocaleTimeString("uz-UZ"), type: "KOD ALMASHTIRILDI",
+        brand: p.brand, itemName: p.name, artikul: p.artikul, qty: 0, person: "Admin",
         note: "Eski: " + (oldCode || "-") + " → Yangi: " + code
       });
       saveLocalState();
       renderAll();
-      pushToSheets({
-        action: "setBarcode",
-        replace: true,
-        productId: p.id,
-        localId: p.id,
-        brand: p.brand,
-        name: p.name,
-        artikul: p.artikul,
-        barcode: code,
-        person: "Admin"
-      });
+      pushToSheets({ action: "setBarcode", replace: true, productId: p.id, localId: p.id, brand: p.brand, name: p.name, artikul: p.artikul, barcode: code, person: "Admin" });
       showToast("Kod almashtirildi: " + code);
-      if (generated && confirm("Yangi QR kod yaratildi: " + code + "\n\nYorliqni hozir chop etasizmi?")) {
-        printLabelById(p.id);
-      }
+      if (generated && confirm("Yangi QR kod yaratildi: " + code + "\n\nYorliqni hozir chop etasizmi?")) printLabelById(p.id);
     }
 
     function adjustStock(id, delta) {
@@ -1824,42 +1512,23 @@
       if (!p) return;
       p.stock = Number(p.stock || 0) + Number(delta);
       state.opsLog.unshift({
-        date: todayStr(),
-        time: new Date().toLocaleTimeString("uz-UZ"),
-        type: delta >= 0 ? "KIRIM (+)" : "CHIQIM (-)",
-        brand: p.brand,
-        itemName: p.name,
-        artikul: p.artikul,
-        qty: Math.abs(delta),
-        person: "Admin",
-        note: "Tezkor qoldiq o‘zgartirish"
+        date: todayStr(), time: new Date().toLocaleTimeString("uz-UZ"), type: delta >= 0 ? "KIRIM (+)" : "CHIQIM (-)",
+        brand: p.brand, itemName: p.name, artikul: p.artikul, qty: Math.abs(delta), person: "Admin", note: "Tezkor qoldiq o‘zgartirish"
       });
       saveLocalState();
       renderAll();
       pushToSheets({
-        action: "stockOp",
-        productId: p.id,
-        localId: p.id,
-        brand: p.brand,
-        opType: delta >= 0 ? "KIRIM" : "CHIQIM",
-        name: p.name,
-        artikul: p.artikul,
-        barcode: p.barcode || "",
-        qty: Math.abs(delta),
-        person: "Admin",
-        note: "Tezkor qoldiq o‘zgartirish"
+        action: "stockOp", productId: p.id, localId: p.id, brand: p.brand,
+        opType: delta >= 0 ? "KIRIM" : "CHIQIM", name: p.name, artikul: p.artikul, barcode: p.barcode || "",
+        qty: Math.abs(delta), person: "Admin", note: "Tezkor qoldiq o‘zgartirish"
       });
     }
 
-    // ---------- "YANGI TOVAR QO'SHISH / KIRIM" OYNASI ----------
     let npSelectedId = null;
     let npSuggestions = { name: [], artikul: [] };
     let npCart = [];
 
-    function focusNpGun() {
-      const el = document.getElementById("np-gun-input");
-      if (el) { el.focus(); el.select(); }
-    }
+    function focusNpGun() { const el = document.getElementById("np-gun-input"); if (el) { el.focus(); el.select(); } }
 
     function openAddProductModal() {
       if (!isAdmin()) return;
@@ -1887,44 +1556,20 @@
       const addQty = Math.max(1, Math.floor(Number(qtyToAdd) || 1));
       if (p) {
         const existing = npCart.find(x => x.productId === p.id);
-        if (existing) {
-          existing.qty += addQty;
-        } else {
-          npCart.push({
-            productId: p.id,
-            brand: p.brand,
-            name: p.name,
-            artikul: p.artikul || "-",
-            barcode: p.barcode || barcodeOverride || "",
-            qty: addQty,
-            isNew: false
-          });
-        }
+        if (existing) existing.qty += addQty;
+        else npCart.push({ productId: p.id, brand: p.brand, name: p.name, artikul: p.artikul || "-", barcode: p.barcode || barcodeOverride || "", qty: addQty, isNew: false });
         renderNpCart();
-        showToast(`${p.name}: +${addQty} dona (eski qoldiq ${Number(p.stock || 0)} ga qo‘shiladi)`);
+        showToast(`${p.name}: +${addQty} dona qo‘shildi`);
         return;
       }
-
       const brand = brandOverride || document.getElementById("np-brand")?.value || "KIA";
       const name = (nameOverride || "").trim();
       const artikul = (artikulOverride || "-").trim() || "-";
       const barcode = (barcodeOverride || "").trim() || generateUniqueCode(brand);
       const key = "new:" + brand + ":" + normKey(barcode || name);
       const existingNew = npCart.find(x => x.newKey === key);
-      if (existingNew) {
-        existingNew.qty += addQty;
-      } else {
-        npCart.push({
-          productId: null,
-          newKey: key,
-          brand,
-          name: name || ("Yangi tovar " + barcode),
-          artikul,
-          barcode,
-          qty: addQty,
-          isNew: true
-        });
-      }
+      if (existingNew) existingNew.qty += addQty;
+      else npCart.push({ productId: null, newKey: key, brand, name: name || ("Yangi tovar " + barcode), artikul, barcode, qty: addQty, isNew: true });
       renderNpCart();
       showToast(`Yangi tovar ro‘yxatga: +${addQty} dona`);
     }
@@ -1935,12 +1580,9 @@
       const autoOne = document.getElementById("np-gun-auto")?.checked !== false;
       const manualQty = Math.max(1, Math.floor(Number(document.getElementById("np-stock")?.value) || 1));
       const addQty = autoOne ? 1 : manualQty;
-
       const found = findByAnyCode(code);
-      if (found) {
-        selectNpProduct(found.id);
-        addProductToNpCart(found, addQty);
-      } else {
+      if (found) { selectNpProduct(found.id); addProductToNpCart(found, addQty); }
+      else {
         const brand = document.getElementById("np-brand")?.value || "KIA";
         document.getElementById("np-barcode").value = code;
         addProductToNpCart(null, addQty, brand, "Tovar " + code, "-", code);
@@ -1954,49 +1596,18 @@
       const artikul = document.getElementById("np-artikul").value.trim() || "-";
       const barcode = document.getElementById("np-barcode").value.trim();
       const qty = Math.max(1, Math.floor(Number(document.getElementById("np-stock").value || 1)));
-
       let existing = npSelectedId ? state.products.find(p => p.id === npSelectedId) : null;
-      if (!existing && (name || artikul !== "-" || barcode)) {
-        existing = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
-      }
-      if (!existing && !name && !barcode) {
-        showToast("Avval tovarni tanlang, kod urib o‘qing yoki nomini yozing", true);
-        return;
-      }
+      if (!existing && (name || artikul !== "-" || barcode)) existing = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
+      if (!existing && !name && !barcode) { showToast("Avval tovarni tanlang, kod urib o‘qing yoki nomini yozing", true); return; }
       addProductToNpCart(existing, qty, brand, name, artikul, barcode);
       resetNpForm();
       focusNpGun();
     }
 
-    function removeNpItem(index) {
-      npCart.splice(index, 1);
-      renderNpCart();
-      focusNpGun();
-    }
-
-    function clearNpCart() {
-      if (!npCart.length) return;
-      npCart = [];
-      renderNpCart();
-      focusNpGun();
-    }
-
-    function changeNpQty(index, delta) {
-      const item = npCart[index];
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) npCart.splice(index, 1);
-      renderNpCart();
-    }
-
-    function setNpQty(index, value) {
-      const item = npCart[index];
-      if (!item) return;
-      const n = Math.floor(Number(value));
-      if (!Number.isFinite(n) || n <= 0) npCart.splice(index, 1);
-      else item.qty = n;
-      renderNpCart();
-    }
+    function removeNpItem(index) { npCart.splice(index, 1); renderNpCart(); focusNpGun(); }
+    function clearNpCart() { if (!npCart.length) return; npCart = []; renderNpCart(); focusNpGun(); }
+    function changeNpQty(index, delta) { const item = npCart[index]; if (!item) return; item.qty += delta; if (item.qty <= 0) npCart.splice(index, 1); renderNpCart(); }
+    function setNpQty(index, value) { const item = npCart[index]; if (!item) return; const n = Math.floor(Number(value)); if (!Number.isFinite(n) || n <= 0) npCart.splice(index, 1); else item.qty = n; renderNpCart(); }
 
     function renderNpCart() {
       const list = document.getElementById("np-cart-list");
@@ -2006,12 +1617,7 @@
       const totalQty = npCart.reduce((s, x) => s + x.qty, 0);
       countEl.textContent = `${npCart.length} xil · ${totalQty} dona`;
       if (clearBtn) clearBtn.classList.toggle("hidden", npCart.length === 0);
-
-      if (!npCart.length) {
-        list.innerHTML = `<div class="text-xs text-slate-500 py-3 text-center">Skaner pult bilan uring (har urishda +1) yoki sonini yozib ro‘yxatga qo‘shing.</div>`;
-        return;
-      }
-
+      if (!npCart.length) { list.innerHTML = `<div class="text-xs text-slate-500 py-3 text-center">Skaner pult bilan uring (har urishda +1) yoki sonini yozib ro‘yxatga qo‘shing.</div>`; return; }
       list.innerHTML = npCart.map((it, idx) => {
         const p = it.productId ? state.products.find(x => x.id === it.productId) : null;
         const oldStock = p ? Number(p.stock || 0) : 0;
@@ -2019,18 +1625,12 @@
           <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${escHtml(it.name)}</div>
-              <div class="text-[11px] text-slate-400">
-                ${escHtml(it.brand)} · Art: ${escHtml(it.artikul)} ·
-                ${p ? `Eski qoldiq: <b class="text-sky-300">${oldStock}</b> → Yangi: <b class="text-emerald-300">${oldStock + it.qty}</b>` : `<span class="text-amber-300 font-bold">Yangi tovar</span>`}
-              </div>
+              <div class="text-[11px] text-slate-400">${escHtml(it.brand)} · Art: ${escHtml(it.artikul)} · ${p ? `Eski qoldiq: <b class="text-sky-300">${oldStock}</b> → Yangi: <b class="text-emerald-300">${oldStock + it.qty}</b>` : `<span class="text-amber-300 font-bold">Yangi tovar</span>`}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="removeNpItem(${idx})"
-                      class="w-7 h-7 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center"
-                      title="O‘chirish">🗑️×</button>
+              <button type="button" onclick="removeNpItem(${idx})" class="w-7 h-7 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center">🗑️×</button>
               <button type="button" onclick="changeNpQty(${idx}, -1)" class="btn-dark w-7 h-7 text-xs font-black">−</button>
-              <input type="number" min="1" value="${it.qty}" onchange="setNpQty(${idx}, this.value)"
-                     class="w-14 h-7 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white font-bold" />
+              <input type="number" min="1" value="${it.qty}" onchange="setNpQty(${idx}, this.value)" class="w-14 h-7 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white font-bold" />
               <button type="button" onclick="changeNpQty(${idx}, 1)" class="btn-dark w-7 h-7 text-xs font-black">+</button>
             </div>
           </div>`;
@@ -2041,21 +1641,14 @@
       const input = document.getElementById("np-" + field);
       if (npSelectedId) {
         const p = state.products.find(x => x.id === npSelectedId);
-        if (!p || input.value.trim() !== String(field === "name" ? p.name : p.artikul)) {
-          npSelectedId = null;
-          renderNpSelectedInfo();
-        }
+        if (!p || input.value.trim() !== String(field === "name" ? p.name : p.artikul)) { npSelectedId = null; renderNpSelectedInfo(); }
       }
       const box = document.getElementById("np-" + field + "-suggest");
       const q = normKey(input.value);
       if (!box) return;
-      if (q.length < 2 || npSelectedId) {
-        box.classList.add("hidden");
-        return;
-      }
+      if (q.length < 2 || npSelectedId) { box.classList.add("hidden"); return; }
       npSuggestions[field] = searchProducts(q, field, document.getElementById("np-brand")?.value);
-      box.innerHTML = suggestListHtml(npSuggestions[field], "selectNpProduct",
-        "Bazada yo‘q — yangi tovar sifatida saqlanadi");
+      box.innerHTML = suggestListHtml(npSuggestions[field], "selectNpProduct", "Bazada yo‘q — yangi tovar sifatida saqlanadi");
       box.classList.remove("hidden");
     }
 
@@ -2065,9 +1658,7 @@
         const first = npSuggestions[field] && npSuggestions[field][0];
         const box = document.getElementById("np-" + field + "-suggest");
         if (first && box && !box.classList.contains("hidden")) selectNpProduct(first.id);
-      } else if (event.key === "Escape") {
-        hideNpSuggest(field, true);
-      }
+      } else if (event.key === "Escape") hideNpSuggest(field, true);
     }
 
     function hideNpSuggest(field, now) {
@@ -2092,20 +1683,14 @@
 
     function onNpBrandChange() {
       const p = npSelectedId && state.products.find(x => x.id === npSelectedId);
-      if (p && p.brand !== document.getElementById("np-brand").value) {
-        npSelectedId = null;
-        renderNpSelectedInfo();
-      }
+      if (p && p.brand !== document.getElementById("np-brand").value) { npSelectedId = null; renderNpSelectedInfo(); }
     }
 
     function onNpBarcodeEntered() {
       const code = document.getElementById("np-barcode").value.trim();
       if (!code) return;
       const found = findByAnyCode(code);
-      if (found && found.id !== npSelectedId) {
-        selectNpProduct(found.id);
-        showToast("Bu tovar bazada bor: " + found.name);
-      }
+      if (found && found.id !== npSelectedId) { selectNpProduct(found.id); showToast("Bu tovar bazada bor: " + found.name); }
     }
 
     function renderNpSelectedInfo() {
@@ -2116,11 +1701,7 @@
       if (label) label.textContent = p ? "Qo‘shiladigan soni (eski qoldiqqa qo‘shiladi)" : "Qo‘shiladigan soni (boshlang‘ich qoldiq)";
       if (btn) btn.textContent = npCart.length ? `Saqlash (${npCart.length} xil tovar)` : (p ? "Eski qoldiqqa qo‘shish" : "Saqlash");
       if (!el) return;
-      if (!p) {
-        el.className = "hidden";
-        el.innerHTML = "";
-        return;
-      }
+      if (!p) { el.className = "hidden"; el.innerHTML = ""; return; }
       const stockNum = Number(p.stock || 0);
       el.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs";
       el.innerHTML = `
@@ -2135,8 +1716,7 @@
             <div class="text-base font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
           </div>
         </div>
-        <button type="button" onclick="resetNpForm(); focusNpGun();"
-                class="mt-1 text-[11px] text-slate-400 underline">Bu boshqa tovar — yangisini kiritaman</button>`;
+        <button type="button" onclick="resetNpForm(); focusNpGun();" class="mt-1 text-[11px] text-slate-400 underline">Bu boshqa tovar — yangisini kiritaman</button>`;
     }
 
     function submitNewProduct() {
@@ -2150,81 +1730,30 @@
       const items = npCart.slice();
       if (!items.length) {
         let existing = npSelectedId ? state.products.find(p => p.id === npSelectedId) : null;
-        if (!existing && (name || artikul !== "-" || barcode)) {
-          existing = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
-        }
-        if (existing) {
-          items.push({
-            productId: existing.id,
-            brand: existing.brand,
-            name: existing.name,
-            artikul: existing.artikul,
-            barcode: existing.barcode || barcode || "",
-            qty,
-            isNew: false
-          });
-        } else {
-          if (!name && !barcode) {
-            showToast("Tovar tanlang, kod uring yoki ro‘yxatga qo‘shing", true);
-            return;
-          }
-          items.push({
-            productId: null,
-            brand,
-            name: name || ("Tovar " + barcode),
-            artikul,
-            barcode: barcode || generateUniqueCode(brand),
-            qty,
-            isNew: true
-          });
+        if (!existing && (name || artikul !== "-" || barcode)) existing = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
+        if (existing) items.push({ productId: existing.id, brand: existing.brand, name: existing.name, artikul: existing.artikul, barcode: existing.barcode || barcode || "", qty, isNew: false });
+        else {
+          if (!name && !barcode) { showToast("Tovar tanlang, kod uring yoki ro‘yxatga qo‘shing", true); return; }
+          items.push({ productId: null, brand, name: name || ("Tovar " + barcode), artikul, barcode: barcode || generateUniqueCode(brand), qty, isNew: true });
         }
       }
 
-      let addedCount = 0;
-      let totalQty = 0;
+      let addedCount = 0, totalQty = 0;
       items.forEach((it, idx) => {
         totalQty += it.qty;
         if (it.productId) {
           const existing = state.products.find(p => p.id === it.productId);
           if (existing) {
-            applyStockItem({
-              productId: existing.id, brand: existing.brand, name: existing.name, artikul: existing.artikul,
-              barcode: existing.barcode || it.barcode || "", qty: it.qty, amount: 0
-            }, "KIRIM", "", "Yangi tovar / Kirim oynasidan", idx);
+            applyStockItem({ productId: existing.id, brand: existing.brand, name: existing.name, artikul: existing.artikul, barcode: existing.barcode || it.barcode || "", qty: it.qty, amount: 0 }, "KIRIM", "", "Yangi tovar / Kirim oynasidan", idx);
             addedCount++;
             return;
           }
         }
         const finalCode = it.barcode || generateUniqueCode(it.brand);
-        const newItem = {
-          id: it.brand + "-" + Date.now() + "-" + idx,
-          brand: it.brand,
-          name: it.name,
-          artikul: it.artikul || "-",
-          barcode: finalCode,
-          stock: it.qty
-        };
+        const newItem = { id: it.brand + "-" + Date.now() + "-" + idx, brand: it.brand, name: it.name, artikul: it.artikul || "-", barcode: finalCode, stock: it.qty };
         state.products.unshift(newItem);
-        state.opsLog.unshift({
-          date: todayStr(),
-          time: new Date().toLocaleTimeString("uz-UZ"),
-          type: "KIRIM (+)",
-          brand: newItem.brand,
-          itemName: newItem.name,
-          artikul: newItem.artikul,
-          qty: newItem.qty,
-          person: "Admin",
-          note: "Yangi tovar qo‘shildi"
-        });
-        pushToSheets({
-          action: "addProduct",
-          localId: newItem.id,
-          brand: newItem.brand,
-          name: newItem.name,
-          artikul: newItem.artikul,
-          barcode: finalCode,
-          stock: newItem.qty
-        });
+        state.opsLog.unshift({ date: todayStr(), time: new Date().toLocaleTimeString("uz-UZ"), type: "KIRIM (+)", brand: newItem.brand, itemName: newItem.name, artikul: newItem.artikul, qty: newItem.qty, person: "Admin", note: "Yangi tovar qo‘shildi" });
+        pushToSheets({ action: "addProduct", localId: newItem.id, brand: newItem.brand, name: newItem.name, artikul: newItem.artikul, barcode: finalCode, stock: newItem.qty });
         addedCount++;
       });
 
@@ -2237,143 +1766,6 @@
       showToast(`Saqlandi: ${addedCount} xil tovar (${totalQty} dona) eski qoldiqqa qo‘shildi`);
     }
 
-    // ---------- BIR NECHTA TOVAR (RO'YXAT) ----------
-    let opCart = [];
-
-    function readFormItem() {
-      const brand = document.getElementById("op-brand").value;
-      const opType = document.getElementById("op-type").value;
-      const nameInput = document.getElementById("op-name").value.trim();
-      const artikulInput = document.getElementById("op-artikul").value.trim();
-      let barcode = document.getElementById("op-barcode").value.trim();
-      const qty = Math.max(1, Math.floor(Number(document.getElementById("op-qty").value || 1)));
-      const amount = Math.max(0, Number(document.getElementById("op-amount").value || 0));
-
-      if (!opSelectedId && !nameInput && !artikulInput && !barcode) return null;
-
-      let product = opSelectedId ? state.products.find(p => p.id === opSelectedId) : null;
-      if (product && product.brand !== brand) product = null;
-      if (!product) product = findLocalProduct(brand, { barcode, artikul: artikulInput, name: nameInput });
-
-      if (!product && !nameInput) {
-        showToast(`${brand} bazasida bu kod/artikul bo‘yicha tovar topilmadi. Tovar nomini kiriting yoki brendni tekshiring.`, true);
-        return false;
-      }
-      if (!product && opType !== "KIRIM" &&
-          !confirm(`"${nameInput}" ${brand} bazasida topilmadi. Yangi tovar sifatida qo‘shilsinmi?`)) {
-        return false;
-      }
-
-      if (product && product.barcode) barcode = product.barcode;
-      if (barcode) {
-        const owner = state.products.find(p => p !== product && normKey(p.barcode) === normKey(barcode));
-        if (owner) {
-          showToast("Bu kod boshqa tovarga biriktirilgan: " + owner.name, true);
-          return false;
-        }
-      }
-
-      return {
-        productId: product ? product.id : null,
-        brand: product ? product.brand : brand,
-        name: product ? product.name : nameInput,
-        artikul: product ? product.artikul : (artikulInput || "-"),
-        barcode,
-        qty,
-        amount
-      };
-    }
-
-    function cartKey(it) {
-      return it.productId || ("new:" + it.brand + ":" + normKey(it.name));
-    }
-
-    function mergeIntoCart(list, item) {
-      const same = list.find(x => cartKey(x) === cartKey(item));
-      if (same) {
-        same.qty += item.qty;
-        same.amount += item.amount;
-      } else {
-        list.push(Object.assign({}, item));
-      }
-      return list;
-    }
-
-    function clearOpForm() {
-      document.getElementById("op-name").value = "";
-      document.getElementById("op-artikul").value = "";
-      document.getElementById("op-barcode").value = "";
-      document.getElementById("op-qty").value = "1";
-      document.getElementById("op-amount").value = "0";
-      clearOpSelection();
-    }
-
-    function addToOpCart() {
-      if (!isAdmin()) return;
-      const item = readFormItem();
-      if (item === null) {
-        showToast("Avval tovarni tanlang (nom, artikul yoki kod bilan)", true);
-        return;
-      }
-      if (item === false) return;
-      mergeIntoCart(opCart, item);
-      clearOpForm();
-      renderOpCart();
-      showToast(`Ro‘yxatga qo‘shildi: ${item.name} × ${item.qty}`);
-      document.getElementById("op-name")?.focus();
-    }
-
-    function removeFromOpCart(index) {
-      opCart.splice(index, 1);
-      renderOpCart();
-    }
-
-    function changeCartQty(index, value) {
-      const it = opCart[index];
-      if (!it) return;
-      it.qty = Math.max(1, Math.floor(Number(value) || 1));
-      renderOpCart();
-    }
-
-    function clearOpCart() {
-      opCart = [];
-      renderOpCart();
-    }
-
-    function renderOpCart() {
-      const el = document.getElementById("op-cart");
-      const btn = document.getElementById("op-submit");
-      if (!el) return;
-      if (!opCart.length) {
-        el.className = "hidden";
-        el.innerHTML = "";
-        if (btn) btn.textContent = "Amalni Bajarish va Saqlash";
-        return;
-      }
-      const totalQty = opCart.reduce((s, x) => s + x.qty, 0);
-      el.className = "rounded-xl border border-sky-500/40 bg-sky-500/5 p-2 space-y-1.5";
-      el.innerHTML = `
-        <div class="flex items-center justify-between text-[11px] font-extrabold text-sky-300 px-1">
-          <span>RO‘YXAT: ${opCart.length} xil tovar · jami ${totalQty} dona</span>
-          <button type="button" onclick="clearOpCart()" class="text-slate-400 hover:text-red-300 underline font-bold">Tozalash</button>
-        </div>
-        ${opCart.map((it, i) => {
-          const p = it.productId && state.products.find(x => x.id === it.productId);
-          const have = p ? Number(p.stock || 0) : null;
-          return `
-            <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5">
-              <div class="flex-1 min-w-0">
-                <div class="text-xs font-bold text-white truncate">${escHtml(it.name)}</div>
-                <div class="text-[10px] text-slate-400 truncate">${escHtml(it.brand)} · ${escHtml(it.artikul)}${have !== null ? ` · omborda ${have}` : " · yangi tovar"}</div>
-              </div>
-              <input type="number" min="1" value="${it.qty}" onchange="changeCartQty(${i}, this.value)"
-                     class="w-14 bg-slate-900 border border-slate-700 rounded-md px-1.5 py-1 text-xs text-white text-center" title="Soni" />
-              <button type="button" onclick="removeFromOpCart(${i})" class="text-red-400 hover:text-red-300 font-black text-sm px-1" title="O‘chirish">×</button>
-            </div>`;
-        }).join("")}`;
-      if (btn) btn.textContent = `Bajarish va Saqlash (${opCart.length} xil tovar)`;
-    }
-
     function applyStockItem(item, opType, worker, note, seq) {
       const delta = (opType === "KIRIM" || opType === "VOZVRAT") ? item.qty : -item.qty;
       let product = item.productId ? state.products.find(p => p.id === item.productId) : null;
@@ -2382,14 +1774,7 @@
         target.stock = Number(target.stock || 0) + delta;
         if (!target.barcode && item.barcode) target.barcode = item.barcode;
       } else {
-        target = {
-          id: item.brand + "-" + Date.now() + "-" + seq,
-          brand: item.brand,
-          name: item.name,
-          artikul: item.artikul || "-",
-          barcode: item.barcode,
-          stock: delta
-        };
+        target = { id: item.brand + "-" + Date.now() + "-" + seq, brand: item.brand, name: item.name, artikul: item.artikul || "-", barcode: item.barcode, stock: delta };
         state.products.push(target);
       }
 
@@ -2397,141 +1782,30 @@
       const nowTime = new Date().toLocaleTimeString("uz-UZ");
       const recordId = opType === "BERISH" ? ("R-" + Date.now() + "-" + seq) : "";
       state.opsLog.unshift({
-        id: "L-" + Date.now() + "-" + seq,
-        recordId: recordId || undefined,
-        date: todayStr(),
-        time: nowTime,
-        type: opType,
-        brand: target.brand,
-        itemName: target.name,
-        artikul: target.artikul,
-        qty: item.qty,
-        person: personLabel,
-        note
+        id: "L-" + Date.now() + "-" + seq, recordId: recordId || undefined, date: todayStr(), time: nowTime,
+        type: opType, brand: target.brand, itemName: target.name, artikul: target.artikul, qty: item.qty, person: personLabel, note
       });
 
       if (opType === "BERISH") {
         state.records.unshift({
-          id: recordId,
-          date: todayStr(),
-          time: nowTime,
-          brand: target.brand,
-          person: worker,
-          itemName: target.name,
-          artikul: target.artikul,
-          qty: item.qty,
-          amount: item.amount,
-          paid: false
+          id: recordId, date: todayStr(), time: nowTime, brand: target.brand, person: worker,
+          itemName: target.name, artikul: target.artikul, qty: item.qty, amount: item.amount, note: note || "", paid: false
         });
       }
 
       pushToSheets({
-        action: "stockOp",
-        id: opType === "BERISH" ? recordId : undefined,
-        productId: product ? product.id : "",
-        localId: target.id,
-        brand: target.brand,
-        opType,
-        name: target.name,
-        artikul: target.artikul,
-        barcode: item.barcode,
-        qty: item.qty,
-        amount: item.amount,
-        person: personLabel,
-        note,
-        date: todayStr()
+        action: "stockOp", id: opType === "BERISH" ? recordId : undefined, productId: product ? product.id : "",
+        localId: target.id, brand: target.brand, opType, name: target.name, artikul: target.artikul,
+        barcode: item.barcode, qty: item.qty, amount: item.amount, person: personLabel, note, date: todayStr()
       });
       return target;
-    }
-
-    function submitStockOp() {
-      if (!isAdmin()) return;
-      const opType = document.getElementById("op-type").value;
-      const worker = document.getElementById("op-worker")?.value || "";
-      const note = document.getElementById("op-note").value.trim();
-
-      if (opType === "BERISH" && !worker) {
-        showToast("Ishchini tanlang", true);
-        return;
-      }
-
-      const formItem = readFormItem();
-      if (formItem === false) return;
-      const items = opCart.map(x => Object.assign({}, x));
-      if (formItem) mergeIntoCart(items, formItem);
-      if (!items.length) {
-        showToast("Tovar tanlanmagan — nom, artikul yoki kod bilan toping", true);
-        return;
-      }
-
-      if (!(opType === "KIRIM" || opType === "VOZVRAT")) {
-        const short = items
-          .map(it => {
-            const p = it.productId && state.products.find(x => x.id === it.productId);
-            return p && it.qty > Number(p.stock || 0) ? `• ${p.name}: omborda ${Number(p.stock || 0)}, so‘ralgan ${it.qty}` : null;
-          })
-          .filter(Boolean);
-        if (short.length && !confirm("Omborda yetarli emas:\n" + short.join("\n") + "\n\nBaribir davom etilsinmi?")) {
-          return;
-        }
-      }
-
-      const done = items.map((it, i) => applyStockItem(it, opType, worker, note, i));
-      saveLocalState();
-
-      opCart = [];
-      clearOpForm();
-      setVal("op-note", "");
-      renderAll();
-
-      if (done.length === 1) {
-        showToast(`Amal bajarildi: ${done[0].name} → omborda ${done[0].stock} dona qoldi`);
-      } else {
-        const total = items.reduce((s, x) => s + x.qty, 0);
-        showToast(`${done.length} xil tovar (${total} dona) ${opType === "BERISH" ? worker + "ga berildi" : "bo‘yicha amal bajarildi"}`);
-      }
-    }
-
-    function handleGunScan(codeRaw) {
-      if (!isAdmin()) return;
-      const code = (codeRaw || "").trim();
-      if (!code) return;
-      const brand = document.getElementById("gun-brand")?.value || "KIA";
-      const mode = document.getElementById("gun-mode")?.value || "KIRIM";
-      const qty = Math.max(1, Number(document.getElementById("gun-qty")?.value || 1));
-      const worker = document.getElementById("gun-worker")?.value || "";
-
-      const found = findByAnyCode(code);
-
-      setVal("op-type", mode);
-      if (found) {
-        selectOpProduct(found.id);
-      } else {
-        clearOpSelection();
-        document.getElementById("op-brand").value = brand;
-        document.getElementById("op-name").value = "";
-        document.getElementById("op-artikul").value = "";
-        document.getElementById("op-barcode").value = code;
-      }
-      setVal("op-qty", String(qty));
-      if (mode === "BERISH") document.getElementById("op-worker").value = worker;
-      toggleWorkerSelect();
-
-      if (!found) {
-        showToast("Kod bazada topilmadi: " + code + ". Formada tovar nomini kiriting.", true);
-        document.getElementById("op-name")?.focus();
-        return;
-      }
-      if (opCart.length) addToOpCart();
-      else submitStockOp();
     }
 
     function setKassaTab(tab) {
       kassaTab = tab;
       ["ALL", "TODAY"].forEach(t => {
         const btn = document.getElementById("tab-kassa-" + t);
-        if (!btn) return;
-        btn.className = t === tab ? "btn-accent px-3 py-1.5 text-xs" : "btn-dark px-3 py-1.5 text-xs font-bold";
+        if (btn) btn.className = t === tab ? "btn-accent px-3 py-1.5 text-xs" : "btn-dark px-3 py-1.5 text-xs font-bold";
       });
       renderKassa();
     }
@@ -2544,19 +1818,15 @@
       return qr.createDataURL(cellSize || 6, 2);
     }
 
-    // ---------- YORLIQ: 40 x 30 MM ----------
     const LABEL_CSS = `
-      .lbl-page { width: 40mm; height: 30mm; box-sizing: border-box; padding: 1.2mm 1.4mm; overflow: hidden;
-                  display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; }
+      .lbl-page { width: 40mm; height: 30mm; box-sizing: border-box; padding: 1.2mm 1.4mm; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; }
       .lbl-top { flex: 1; display: flex; gap: 1.2mm; min-height: 0; }
       .lbl-qr { width: 21mm; height: 21mm; flex: none; image-rendering: pixelated; display: block; max-width: none; }
       .lbl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
       .lbl-brand { font-size: 8pt; font-weight: 900; line-height: 1; margin-bottom: 0.8mm; }
-      .lbl-name { font-size: 6pt; font-weight: 700; line-height: 1.15; overflow: hidden; word-break: break-word;
-                  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
+      .lbl-name { font-size: 6pt; font-weight: 700; line-height: 1.15; overflow: hidden; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
       .lbl-art { font-size: 5.5pt; line-height: 1.1; margin-top: auto; word-break: break-all; }
-      .lbl-code { font-family: "Courier New", monospace; font-size: 7pt; font-weight: 700; text-align: center; line-height: 1;
-                  margin-top: 0.6mm; white-space: nowrap; overflow: hidden; }
+      .lbl-code { font-family: "Courier New", monospace; font-size: 7pt; font-weight: 700; text-align: center; line-height: 1; margin-top: 0.6mm; white-space: nowrap; overflow: hidden; }
     `;
     let labelProductId = null;
 
@@ -2569,18 +1839,7 @@
     }
 
     function labelHtml(p, qrUrl) {
-      return `
-        <div class="lbl-page">
-          <div class="lbl-top">
-            <img class="lbl-qr" src="${qrUrl}" alt="QR">
-            <div class="lbl-info">
-              <div class="lbl-brand">${escHtml(p.brand)}</div>
-              <div class="lbl-name">${escHtml(p.name)}</div>
-              <div class="lbl-art">${p.artikul && p.artikul !== "-" ? "Art: " + escHtml(p.artikul) : ""}</div>
-            </div>
-          </div>
-          <div class="lbl-code">${escHtml(p.barcode)}</div>
-        </div>`;
+      return `<div class="lbl-page"><div class="lbl-top"><img class="lbl-qr" src="${qrUrl}" alt="QR"><div class="lbl-info"><div class="lbl-brand">${escHtml(p.brand)}</div><div class="lbl-name">${escHtml(p.name)}</div><div class="lbl-art">${p.artikul && p.artikul !== "-" ? "Art: " + escHtml(p.artikul) : ""}</div></div></div><div class="lbl-code">${escHtml(p.barcode)}</div></div>`;
     }
 
     function labelCopies() {
@@ -2598,47 +1857,14 @@
     function labelPrintDocument(p, copies, withToolbar) {
       const qrUrl = makeQrDataUrl(p.barcode, 8);
       const pages = Array.from({ length: copies }, () => labelHtml(p, qrUrl)).join("");
-      return `<!DOCTYPE html><html><head><meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Yorliq ${escHtml(p.barcode)}</title>
-        <style>
-          @page { size: 40mm 30mm; margin: 0; }
-          html, body { margin: 0; padding: 0; background: #fff; }
-          ${LABEL_CSS}
-          .lbl-page { page-break-after: always; break-after: page; }
-          .lbl-page:last-child { page-break-after: auto; break-after: auto; }
-          @media screen {
-            body { background: #e2e8f0; font-family: Arial, sans-serif; padding: 16px; }
-            .lbl-page { zoom: 2.6; margin: 0 auto 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-            .toolbar { max-width: 420px; margin: 0 auto 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-            .toolbar button { flex: 1; font-size: 16px; font-weight: 800; padding: 12px 16px; border: 0; border-radius: 10px; cursor: pointer; }
-            .toolbar .p { background: #2563eb; color: #fff; } .toolbar .c { background: #334155; color: #fff; }
-            .toolbar p { width: 100%; font-size: 12px; color: #334155; margin: 4px 0 0; }
-          }
-          @media print { .toolbar { display: none !important; } }
-        </style></head>
-        <body>
-          ${withToolbar ? `<div class="toolbar">
-            <button class="p" onclick="window.print()">🖨 Chop etish (${copies} ta)</button>
-            <button class="c" onclick="window.close()">Yopish</button>
-            <p>Qog‘oz: 40×30 mm · Chetlar: Yo‘q (None) · Masshtab: 100%</p>
-          </div>` : ""}
-          ${pages}
-        </body></html>`;
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Yorliq ${escHtml(p.barcode)}</title><style>@page{size:40mm 30mm;margin:0}html,body{margin:0;padding:0;background:#fff}${LABEL_CSS}.lbl-page{page-break-after:always;break-after:page}.lbl-page:last-child{page-break-after:auto;break-after:auto}@media screen{body{background:#e2e8f0;font-family:Arial,sans-serif;padding:16px}.lbl-page{zoom:2.6;margin:0 auto 6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}.toolbar{max-width:420px;margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1;font-size:16px;font-weight:800;padding:12px 16px;border:0;border-radius:10px;cursor:pointer}.toolbar .p{background:#2563eb;color:#fff}.toolbar .c{background:#334155;color:#fff}}@media print{.toolbar{display:none!important}}</style></head><body>${withToolbar ? `<div class="toolbar"><button class="p" onclick="window.print()">🖨 Chop etish (${copies} ta)</button><button class="c" onclick="window.close()">Yopish</button></div>` : ""}${pages}</body></html>`;
     }
 
     function printLabelById(id) {
       const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      if (!p.barcode) {
-        showToast("Avval tovarga QR kod bering yoki kod biriktiring", true);
-        return;
-      }
+      if (!p || !p.barcode) { showToast("Avval tovarga QR kod bering", true); return; }
       const qrUrl = makeQrDataUrl(p.barcode, 8);
-      if (!qrUrl) {
-        showToast("QR kutubxonasi yuklanmadi — internetni tekshiring", true);
-        return;
-      }
+      if (!qrUrl) { showToast("QR kutubxonasi yuklanmadi", true); return; }
       ensureLabelCss();
       labelProductId = p.id;
       document.getElementById("label-preview").innerHTML = labelHtml(p, qrUrl);
@@ -2646,9 +1872,7 @@
       document.getElementById("label-modal").classList.remove("hidden");
     }
 
-    function closeLabelModal() {
-      document.getElementById("label-modal")?.classList.add("hidden");
-    }
+    function closeLabelModal() { document.getElementById("label-modal")?.classList.add("hidden"); }
 
     function printCurrentLabel() {
       const p = labelProductId && state.products.find(x => x.id === labelProductId);
@@ -2657,53 +1881,21 @@
       document.getElementById("label-print-frame")?.remove();
       const frame = document.createElement("iframe");
       frame.id = "label-print-frame";
-      frame.setAttribute("aria-hidden", "true");
       frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
       document.body.appendChild(frame);
       const doc = frame.contentWindow.document;
-      doc.open();
-      doc.write(labelPrintDocument(p, copies, false));
-      doc.close();
-      const go = () => {
-        try {
-          frame.contentWindow.focus();
-          frame.contentWindow.print();
-        } catch (e) {
-          openLabelInTab();
-        }
-      };
-      const imgs = Array.from(doc.images);
-      Promise.all(imgs.map(img => img.complete ? null : new Promise(res => { img.onload = img.onerror = res; })))
-        .then(() => setTimeout(go, 50));
+      doc.open(); doc.write(labelPrintDocument(p, copies, false)); doc.close();
+      const go = () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { openLabelInTab(); } };
+      Promise.all(Array.from(doc.images).map(img => img.complete ? null : new Promise(res => { img.onload = img.onerror = res; }))).then(() => setTimeout(go, 50));
     }
 
     function openLabelInTab() {
       const p = labelProductId && state.products.find(x => x.id === labelProductId);
       if (!p || !p.barcode) return;
       const win = window.open("", "_blank");
-      if (!win) {
-        showToast("Yangi oyna bloklandi — brauzerda pop-up'ga ruxsat bering", true);
-        return;
-      }
+      if (!win) { showToast("Pop-up bloklandi", true); return; }
       win.document.write(labelPrintDocument(p, labelCopies(), true));
       win.document.close();
-    }
-
-    async function connectBluetoothPrinter() {
-      if (!navigator.bluetooth) {
-        showToast("Brauzer Bluetooth printerni qo‘llamaydi — chop etish oynasi ochiladi");
-        window.print();
-        return;
-      }
-      try {
-        await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb"]
-        });
-        showToast("Bluetooth printer ulandi");
-      } catch (e) {
-        showToast("Bluetooth ulanmadi yoki bekor qilindi");
-      }
     }
 
     function openCameraScanner(target, title) {
@@ -2711,10 +1903,7 @@
       cameraHandled = false;
       document.getElementById("camera-title").textContent = "Shtrix-kod / QR Skaner";
       const sub = document.getElementById("camera-subtitle");
-      if (sub) {
-        sub.textContent = title || "";
-        sub.classList.toggle("hidden", !title);
-      }
+      if (sub) { sub.textContent = title || ""; sub.classList.toggle("hidden", !title); }
       const manual = document.getElementById("camera-manual");
       if (manual) manual.value = "";
       const st = document.getElementById("camera-status");
@@ -2724,66 +1913,21 @@
       if (!window.Html5Qrcode || html5QrScanner) return;
       const scanner = new Html5Qrcode("qr-reader");
       html5QrScanner = scanner;
-      scanner.start(
-        { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: (w, h) => ({ width: Math.floor(Math.min(w * 0.85, 340)), height: Math.floor(Math.min(h * 0.6, 220)) }),
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-        },
-        decodedText => handleScannedCode(decodedText),
-        () => {}
-      ).then(() => {
-        if (html5QrScanner !== scanner) {
-          Promise.resolve(scanner.stop()).catch(() => {}).finally(() => { try { scanner.clear(); } catch (e) {} });
-        }
-      }).catch(() => {
-        if (html5QrScanner === scanner) html5QrScanner = null;
-        if (st) st.textContent = "Kamera ochilmadi — ruxsat bering yoki kodni pastga qo‘lda yozing";
-      });
+      scanner.start({ facingMode: "environment" }, { fps: 10 }, decodedText => handleScannedCode(decodedText), () => {})
+        .catch(() => { if (html5QrScanner === scanner) html5QrScanner = null; if (st) st.textContent = "Kamera ochilmadi"; });
     }
 
-    function submitManualCode() {
-      const el = document.getElementById("camera-manual");
-      handleScannedCode(el ? el.value : "");
-    }
+    function submitManualCode() { handleScannedCode(document.getElementById("camera-manual")?.value || ""); }
 
     function handleScannedCode(text) {
       const code = String(text || "").trim();
       if (!code || cameraHandled) return;
       cameraHandled = true;
       closeCameraScanner();
-
-      if (cameraTarget === "search") {
-        const inp = document.getElementById("search-input");
-        if (inp) inp.value = code;
-        renderAll();
-        const found = findByAnyCode(code);
-        if (found) {
-          showToast(`Topildi: ${found.name} — ${Number(found.stock || 0)} dona`);
-          document.getElementById("scan-result")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        } else {
-          showToast("Kod bazada topilmadi: " + code, true);
-        }
-      } else if (cameraTarget === "op") {
-        const found = findByAnyCode(code);
-        if (found) {
-          selectOpProduct(found.id);
-          showToast(`Topildi: ${found.name} — ${Number(found.stock || 0)} dona`);
-        } else {
-          clearOpSelection();
-          document.getElementById("op-barcode").value = code;
-          showToast("Kod bazada topilmadi: " + code + ". Tovar nomini yozib tanlang.", true);
-        }
-      } else if (cameraTarget === "np") {
-        handleNpGunScan(code);
-      } else if (cameraTarget === "give") {
-        handleGiveGunScan(code);
-      } else if (cameraTarget.startsWith("assign:")) {
-        assignCodeToProduct(cameraTarget.slice(7), code);
-      } else if (cameraTarget.startsWith("replace:")) {
-        replaceProductCode(cameraTarget.slice(8), code, false);
-      }
+      if (cameraTarget === "np") handleNpGunScan(code);
+      else if (cameraTarget === "give") handleGiveGunScan(code);
+      else if (cameraTarget.startsWith("assign:")) assignCodeToProduct(cameraTarget.slice(7), code);
+      else if (cameraTarget.startsWith("replace:")) replaceProductCode(cameraTarget.slice(8), code, false);
     }
 
     function closeCameraScanner() {
@@ -2791,20 +1935,14 @@
       const scanner = html5QrScanner;
       if (!scanner) return;
       html5QrScanner = null;
-      const cleanup = () => { try { scanner.clear(); } catch (e) {} };
-      try {
-        Promise.resolve(scanner.stop()).catch(() => {}).finally(cleanup);
-      } catch (e) {
-        cleanup();
-      }
+      try { Promise.resolve(scanner.stop()).catch(() => {}).finally(() => { try { scanner.clear(); } catch (e) {} }); } catch (e) {}
     }
 
     function exportToExcel() {
       if (typeof XLSX === "undefined") return;
       const wb = XLSX.utils.book_new();
       ["KIA", "HAVAL", "CHANGAN", "CHERY"].forEach(b => {
-        const rows = state.products.filter(p => p.brand === b);
-        const ws = XLSX.utils.json_to_sheet(rows);
+        const ws = XLSX.utils.json_to_sheet(state.products.filter(p => p.brand === b));
         XLSX.utils.book_append_sheet(wb, ws, b);
       });
       XLSX.writeFile(wb, "4_Salon_Ombor_" + todayStr() + ".xlsx");
@@ -2812,71 +1950,22 @@
 
     function renderCounters() {
       const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
-      const cards = brands.map(b => {
-        const sum = state.products.filter(p => p.brand === b).reduce((s, x) => s + Number(x.stock || 0), 0);
-        return { label: b + " QOLDIQ", val: sum + " dona", cls: "text-sky-300 bg-slate-800/80" };
-      });
-
       const grid = document.getElementById("counters-grid");
-      if (grid) {
-        grid.innerHTML = cards.map(c => `
-          <div class="rounded-xl p-3 border border-slate-700/80 ${c.cls}">
-            <div class="text-[11px] font-bold opacity-80">${c.label}</div>
-            <div class="text-lg font-black mt-0.5">${c.val}</div>
-          </div>
-        `).join("");
-      }
+      if (!grid) return;
+      grid.innerHTML = brands.map(b => {
+        const sum = state.products.filter(p => p.brand === b).reduce((s, x) => s + Number(x.stock || 0), 0);
+        return `<div class="rounded-xl p-3 border border-slate-700/80 text-sky-300 bg-slate-800/80"><div class="text-[11px] font-bold opacity-80">${b} QOLDIQ</div><div class="text-lg font-black mt-0.5">${sum} dona</div></div>`;
+      }).join("");
     }
 
     function productAdminControls(p) {
       const id = escHtml(p.id);
       const codeButtons = p.barcode
         ? `<button type="button" onclick="printLabelById('${id}')" class="btn-warn px-2 py-1">QR chop etish</button>
-           <button type="button" onclick="startReplaceCode('${id}')" class="btn-dark px-2 py-1 font-bold text-amber-300" title="Faqat xato kod biriktirilgan bo‘lsa">🔄 Kodni almashtirish</button>`
+           <button type="button" onclick="startReplaceCode('${id}')" class="btn-dark px-2 py-1 font-bold text-amber-300">🔄 Kodni almashtirish</button>`
         : `<button type="button" onclick="generateCodeForExistingProduct('${id}')" class="btn-warn px-2 py-1">QR yarat</button>
            <button type="button" onclick="assignCodeByCamera('${id}')" class="btn-dark px-2 py-1 font-bold">📷 Kod biriktirish</button>`;
-      return `
-        <div class="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-800 text-xs">
-          <button type="button" onclick="adjustStock('${id}', 1)" class="btn-dark px-2 py-1 font-bold text-emerald-300">+1</button>
-          <button type="button" onclick="adjustStock('${id}', -1)" class="btn-dark px-2 py-1 font-bold text-red-300">-1</button>
-          ${codeButtons}
-        </div>`;
-    }
-
-    function renderScanResult() {
-      const el = document.getElementById("scan-result");
-      if (!el) return;
-      const q = (document.getElementById("search-input")?.value || "").trim();
-      const p = q ? findByAnyCode(q) : null;
-      if (!p) {
-        el.classList.add("hidden");
-        el.innerHTML = "";
-        return;
-      }
-      const stockNum = Number(p.stock || 0);
-      el.className = "rounded-xl border border-sky-500/50 bg-sky-500/10 p-3";
-      el.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="flex items-start gap-3">
-            ${p.barcode ? `<img src="${makeQrDataUrl(p.barcode, 3)}" alt="QR" class="w-16 h-16 rounded bg-white p-1" />` : ""}
-            <div>
-              <div class="text-[11px] font-extrabold text-sky-300">KOD BO‘YICHA TOPILDI · ${escHtml(p.brand)}</div>
-              <div class="text-base font-black text-white">${escHtml(p.name)}</div>
-              <div class="text-xs text-slate-400">Artikul: <span class="text-slate-200 font-semibold">${escHtml(p.artikul)}</span> ·
-                Kod: <span class="text-sky-300 font-mono">${escHtml(p.barcode || "yo‘q")}</span></div>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] text-slate-400">Omborda</div>
-            <div class="text-2xl font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
-          </div>
-        </div>
-        ${isAdmin() ? `
-          <div class="flex flex-wrap gap-1.5 mt-2 text-xs">
-            <button type="button" onclick="selectOpProduct('${escHtml(p.id)}'); document.getElementById('op-qty').scrollIntoView({behavior:'smooth', block:'center'});"
-                    class="btn-accent px-3 py-1">Formaga olish (berish / chiqim)</button>
-            ${p.barcode ? `<button type="button" onclick="printLabelById('${escHtml(p.id)}')" class="btn-warn px-3 py-1">QR chop etish</button>` : ""}
-          </div>` : ""}`;
+      return `<div class="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-800 text-xs"><button type="button" onclick="adjustStock('${id}', 1)" class="btn-dark px-2 py-1 font-bold text-emerald-300">+1</button><button type="button" onclick="adjustStock('${id}', -1)" class="btn-dark px-2 py-1 font-bold text-red-300">-1</button>${codeButtons}</div>`;
     }
 
     const brandSuggestMap = { KIA: [], HAVAL: [], CHANGAN: [], CHERY: [] };
@@ -2888,12 +1977,7 @@
       if (inp) inp.value = p.artikul && p.artikul !== "-" ? p.artikul : p.name;
       document.getElementById("brand-suggest-" + brand)?.classList.add("hidden");
       renderBrandBlocks();
-      if (isAdmin()) {
-        selectOpProduct(p.id);
-        showToast(`${p.brand}: ${p.name} (${Number(p.stock || 0)} dona) formaga olindi`);
-      } else {
-        showToast(`${p.brand}: ${p.name} — ${Number(p.stock || 0)} dona`);
-      }
+      showToast(`${p.brand}: ${p.name} — ${Number(p.stock || 0)} dona`);
     }
 
     function hideBrandSuggest(brand, now) {
@@ -2907,29 +1991,17 @@
       renderBrandBlocks();
       if (!inp || !box) return;
       const q = normKey(inp.value);
-      if (!q) {
-        box.classList.add("hidden");
-        return;
-      }
+      if (!q) { box.classList.add("hidden"); return; }
       const qc = q.replace(/[\s-]/g, "");
-      const matches = state.products
-        .filter(p => p.brand === brand)
-        .filter(p => {
-          const n = normKey(p.name);
-          const a = normKey(p.artikul).replace(/[\s-]/g, "");
-          const bc = normKey(p.barcode);
-          return n.includes(q) || (qc && a.includes(qc)) || bc.includes(q);
-        })
-        .slice(0, 10);
+      const matches = state.products.filter(p => p.brand === brand).filter(p => {
+        const n = normKey(p.name), a = normKey(p.artikul).replace(/[\s-]/g, ""), bc = normKey(p.barcode);
+        return n.includes(q) || (qc && a.includes(qc)) || bc.includes(q);
+      }).slice(0, 10);
       brandSuggestMap[brand] = matches;
       box.innerHTML = matches.length
         ? matches.map(p => {
             const st = Number(p.stock || 0);
-            return `<button type="button" onmousedown="event.preventDefault(); selectBrandProduct('${brand}', '${escHtml(p.id)}')"
-                    class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800">
-              <div class="text-xs font-bold text-white truncate">${escHtml(p.name)}</div>
-              <div class="text-[10px] text-slate-400">Art: <span class="text-sky-300">${escHtml(p.artikul || "-")}</span> · <span class="${st > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${st} dona</span></div>
-            </button>`;
+            return `<button type="button" onmousedown="event.preventDefault(); selectBrandProduct('${brand}', '${escHtml(p.id)}')" class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800"><div class="text-xs font-bold text-white truncate">${escHtml(p.name)}</div><div class="text-[10px] text-slate-400">Art: <span class="text-sky-300">${escHtml(p.artikul || "-")}</span> · <span class="${st > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${st} dona</span></div></button>`;
           }).join("")
         : `<div class="px-3 py-2 text-xs text-slate-500">${escHtml(brand)} bazasida topilmadi</div>`;
       box.classList.remove("hidden");
@@ -2938,87 +2010,40 @@
     function onBrandSearchKey(event, brand) {
       if (event.key === "Enter") {
         event.preventDefault();
-        const inp = document.getElementById("brand-search-" + brand);
-        const code = (inp?.value || "").trim();
-        if (!code) return;
-        const exact = state.products.find(p => p.brand === brand && (
-          normKey(p.barcode) === normKey(code) ||
-          normKey(p.artikul) === normKey(code) ||
-          normKey(p.artikul).replace(/[\s-]/g, "") === normKey(code).replace(/[\s-]/g, "")
-        ));
-        if (exact) {
-          selectBrandProduct(brand, exact.id);
-          return;
-        }
         const first = brandSuggestMap[brand] && brandSuggestMap[brand][0];
         if (first) selectBrandProduct(brand, first.id);
-      } else if (event.key === "Escape") {
-        hideBrandSuggest(brand, true);
-      }
+      } else if (event.key === "Escape") hideBrandSuggest(brand, true);
     }
 
     function renderBrandBlocks() {
-      const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
-      const brandFilter = document.getElementById("brand-filter")?.value || "ALL";
       const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
-
       brands.forEach(b => {
         const container = document.getElementById("list-" + b);
         const badge = document.getElementById("count-" + b);
         const bq = (document.getElementById("brand-search-" + b)?.value || "").trim().toLowerCase();
         if (!container) return;
-
-        const items = state.products.filter(p => {
-          if (p.brand !== b) return false;
-          if (brandFilter !== "ALL" && brandFilter !== b) return false;
-          const hay = `${p.name} ${p.artikul} ${p.barcode || ""}`.toLowerCase();
-          if (q && !hay.includes(q)) return false;
-          if (bq && !hay.includes(bq)) return false;
-          return true;
-        });
-
+        const items = state.products.filter(p => p.brand === b && (!bq || `${p.name} ${p.artikul} ${p.barcode || ""}`.toLowerCase().includes(bq)));
         if (badge) badge.textContent = items.length + " ta tovar";
-
-        if (!items.length) {
-          container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Mos tovar topilmadi</div>`;
-          return;
-        }
-
+        if (!items.length) { container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Mos tovar topilmadi</div>`; return; }
         container.innerHTML = items.map(p => {
           const stockNum = Number(p.stock || 0);
           const stockColor = stockNum <= 0 ? "text-red-400 bg-red-500/15" : "text-emerald-300 bg-emerald-500/15";
-          const adminControls = isAdmin() ? productAdminControls(p) : "";
-
           return `
             <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5" data-pid="${escHtml(p.id)}">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="font-bold text-sm text-white">${escHtml(p.name)}</div>
-                  <div class="text-xs text-slate-400">
-                    Artikul: <span class="text-slate-200 font-semibold">${escHtml(p.artikul || "-")}</span> ·
-                    Kod: <span class="text-sky-300 font-mono">${escHtml(p.barcode || "Yo‘q")}</span>
-                  </div>
+                  <div class="text-xs text-slate-400">Artikul: <span class="text-slate-200 font-semibold">${escHtml(p.artikul || "-")}</span> · Kod: <span class="text-sky-300 font-mono">${escHtml(p.barcode || "Yo‘q")}</span></div>
                 </div>
-                <span class="text-xs font-black px-2.5 py-1 rounded-lg whitespace-nowrap ${stockColor}">
-                  ${stockNum} dona
-                </span>
+                <span class="text-xs font-black px-2.5 py-1 rounded-lg whitespace-nowrap ${stockColor}">${stockNum} dona</span>
               </div>
-
-              <!-- 3 TA NUSXALASH TUGMASI (HAMMA UCHUN OCHIQ) -->
               <div class="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" class="js-copy-name btn-dark px-2.5 py-1 text-[11px] font-bold">
-                  1. Nomini nusxalash
-                </button>
-                <button type="button" class="js-copy-art btn-dark px-2.5 py-1 text-[11px] font-bold">
-                  2. Artikulni nusxalash
-                </button>
-                <button type="button" class="js-copy-both btn-accent px-2.5 py-1 text-[11px]">
-                  3. Ikkalasini nusxalash
-                </button>
+                <button type="button" class="js-copy-name btn-dark px-2.5 py-1 text-[11px] font-bold">1. Nomini nusxalash</button>
+                <button type="button" class="js-copy-art btn-dark px-2.5 py-1 text-[11px] font-bold">2. Artikulni nusxalash</button>
+                <button type="button" class="js-copy-both btn-accent px-2.5 py-1 text-[11px]">3. Ikkalasini nusxalash</button>
               </div>
-              ${adminControls}
-            </div>
-          `;
+              ${isAdmin() ? productAdminControls(p) : ""}
+            </div>`;
         }).join("");
         container.querySelectorAll("[data-pid]").forEach(card => {
           const p = findProductById(card.dataset.pid);
@@ -3031,40 +2056,21 @@
     }
 
     function renderWorkers() {
-      const selectOp = document.getElementById("op-worker");
-      const selectGun = document.getElementById("gun-worker");
-      const optionsHtml = `<option value="">Ishchini tanlang...</option>` +
-        state.workers.map(w => `<option value="${w}">${w}</option>`).join("");
-      if (selectOp) selectOp.innerHTML = optionsHtml;
-      if (selectGun) selectGun.innerHTML = optionsHtml;
-
       const listEl = document.getElementById("workers-list");
       if (!listEl) return;
       listEl.innerHTML = state.workers.map((w, idx) => `
         <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-          <button type="button" data-worker-idx="${idx}" class="js-worker-pick font-bold text-white hover:text-sky-300 text-left flex-1">
-            ${escHtml(w)}
-          </button>
-          <button type="button" data-worker-idx="${idx}" class="js-worker-del text-red-400 hover:text-red-300 font-bold ml-2">
-            O‘chirish
-          </button>
-        </div>
-      `).join("");
+          <button type="button" data-worker-idx="${idx}" class="js-worker-pick font-bold text-white hover:text-sky-300 text-left flex-1">${escHtml(w)}</button>
+          <button type="button" data-worker-idx="${idx}" class="js-worker-del text-red-400 hover:text-red-300 font-bold ml-2">O‘chirish</button>
+        </div>`).join("");
       listEl.querySelectorAll(".js-worker-pick").forEach(btn => {
         btn.addEventListener("click", () => {
           const w = state.workers[Number(btn.dataset.workerIdx)];
-          if (!w) return;
-          setVal("op-worker", w);
-          setVal("give-worker", w);
-          setVal("op-type", "BERISH");
-          toggleWorkerSelect();
+          if (w) { setVal("give-worker", w); closeAdminDrawer(); focusGiveModal(); }
         });
       });
       listEl.querySelectorAll(".js-worker-del").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const w = state.workers[Number(btn.dataset.workerIdx)];
-          if (w) removeWorker(w);
-        });
+        btn.addEventListener("click", () => { const w = state.workers[Number(btn.dataset.workerIdx)]; if (w) removeWorker(w); });
       });
     }
 
@@ -3072,21 +2078,14 @@
       const fromEl = document.getElementById("kassa-filter-from");
       const toEl = document.getElementById("kassa-filter-to");
       if (fromEl && toEl && fromEl.value && toEl.value && fromEl.value > toEl.value) {
-        if (changed === "from") toEl.value = fromEl.value;
-        else fromEl.value = toEl.value;
+        if (changed === "from") toEl.value = fromEl.value; else fromEl.value = toEl.value;
       }
       renderKassa();
     }
 
     function resetKassaFilters() {
-      const b = document.getElementById("kassa-filter-brand");
-      const p = document.getElementById("kassa-filter-person");
-      const f = document.getElementById("kassa-filter-from");
-      const t = document.getElementById("kassa-filter-to");
-      if (b) b.value = "ALL";
-      if (p) p.value = "ALL";
-      if (f) f.value = "";
-      if (t) t.value = "";
+      ["kassa-filter-from", "kassa-filter-to"].forEach(id => setVal(id, ""));
+      ["kassa-filter-brand", "kassa-filter-person"].forEach(id => setVal(id, "ALL"));
       renderKassa();
     }
 
@@ -3095,13 +2094,9 @@
       if (!sel) return;
       const prev = sel.value || "ALL";
       const set = new Set(state.workers.map(w => String(w || "").trim()).filter(Boolean));
-      state.records.forEach(r => {
-        const person = String(r.person || "").trim();
-        if (person) set.add(person);
-      });
+      state.records.forEach(r => { const person = String(r.person || "").trim(); if (person) set.add(person); });
       const list = Array.from(set).sort((a, b) => a.localeCompare(b, "uz"));
-      sel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` +
-        list.map(w => `<option value="${escHtml(w.toUpperCase())}">${escHtml(w)}</option>`).join("");
+      sel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` + list.map(w => `<option value="${escHtml(w.toUpperCase())}">${escHtml(w)}</option>`).join("");
       sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "ALL";
     }
 
@@ -3116,11 +2111,9 @@
       ensureRecordIds();
       const rec = state.records.find(r => r.id === recId);
       if (!rec) return;
-
       const personSel = document.getElementById("ke-person");
       const people = Array.from(new Set([...state.workers, rec.person].filter(Boolean)));
       personSel.innerHTML = people.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join("");
-
       document.getElementById("ke-id").value = rec.id;
       document.getElementById("ke-brand").value = rec.brand || "KIA";
       personSel.value = rec.person || "";
@@ -3129,20 +2122,18 @@
       document.getElementById("ke-qty").value = String(Math.max(1, Number(rec.qty || 1)));
       document.getElementById("ke-amount").value = String(Math.max(0, Number(rec.amount || 0)));
       document.getElementById("ke-item-label").textContent = `${rec.itemName || ""} (${rec.artikul || "-"})`;
+      document.getElementById("ke-note").value = rec.note || "";
       document.getElementById("ke-adjust-stock").checked = true;
       document.getElementById("kassa-edit-modal")?.classList.remove("hidden");
     }
 
-    function closeKassaEditModal() {
-      document.getElementById("kassa-edit-modal")?.classList.add("hidden");
-    }
+    function closeKassaEditModal() { document.getElementById("kassa-edit-modal")?.classList.add("hidden"); }
 
     function saveKassaEdit() {
       if (!isAdmin()) return;
       const recId = document.getElementById("ke-id")?.value;
       const rec = state.records.find(r => r.id === recId);
       if (!rec) return;
-
       const oldQty = Math.max(0, Number(rec.qty || 0));
       const newBrand = document.getElementById("ke-brand")?.value || rec.brand;
       const newPerson = document.getElementById("ke-person")?.value || rec.person;
@@ -3150,60 +2141,29 @@
       const newTime = (document.getElementById("ke-time")?.value || rec.time || "").trim();
       const newQty = Math.max(1, Math.floor(Number(document.getElementById("ke-qty")?.value || 1)));
       const newAmount = Math.max(0, Number(document.getElementById("ke-amount")?.value || 0));
+      const newNote = (document.getElementById("ke-note")?.value || "").trim();
       const adjustStockFlag = !!document.getElementById("ke-adjust-stock")?.checked;
 
-      const oldDate = normalizeLogDate(rec.date);
-      const oldPerson = rec.person;
-      const oldBrand = rec.brand;
-
+      const oldDate = normalizeLogDate(rec.date), oldPerson = rec.person, oldBrand = rec.brand;
       let matchedProduct = null;
       if (adjustStockFlag && newQty !== oldQty) {
-        matchedProduct = findLocalProduct(newBrand, { artikul: rec.artikul, name: rec.itemName }) ||
-                         findLocalProduct(oldBrand, { artikul: rec.artikul, name: rec.itemName });
-        if (matchedProduct) {
-          const diff = newQty - oldQty;
-          matchedProduct.stock = toSafeInt(matchedProduct.stock, 0) - diff;
-        }
+        matchedProduct = findLocalProduct(newBrand, { artikul: rec.artikul, name: rec.itemName }) || findLocalProduct(oldBrand, { artikul: rec.artikul, name: rec.itemName });
+        if (matchedProduct) matchedProduct.stock = toSafeInt(matchedProduct.stock, 0) - (newQty - oldQty);
       }
 
-      rec.brand = newBrand;
-      rec.person = newPerson;
-      rec.date = newDate;
-      rec.time = newTime;
-      rec.qty = newQty;
-      rec.amount = newAmount;
-
+      rec.brand = newBrand; rec.person = newPerson; rec.date = newDate; rec.time = newTime; rec.qty = newQty; rec.amount = newAmount; rec.note = newNote;
       const linkedLog = state.opsLog.find(item => String(item.recordId || "") === String(rec.id));
-      if (linkedLog) {
-        linkedLog.brand = newBrand;
-        linkedLog.person = newPerson;
-        linkedLog.date = newDate;
-        linkedLog.time = newTime;
-        linkedLog.qty = newQty;
-      }
+      if (linkedLog) { linkedLog.brand = newBrand; linkedLog.person = newPerson; linkedLog.date = newDate; linkedLog.time = newTime; linkedLog.qty = newQty; linkedLog.note = newNote; }
 
       saveLocalState();
       closeKassaEditModal();
       renderAll();
 
       pushToSheets({
-        action: "updateRecord",
-        id: rec.id,
-        oldDate,
-        oldPerson,
-        oldBrand,
-        oldQty,
-        brand: newBrand,
-        person: newPerson,
-        date: newDate,
-        time: newTime,
-        itemName: rec.itemName,
-        artikul: rec.artikul,
-        qty: newQty,
-        amount: newAmount,
-        adjustStock: adjustStockFlag,
-        productId: matchedProduct ? matchedProduct.id : "",
-        localId: matchedProduct ? matchedProduct.id : ""
+        action: "updateRecord", id: rec.id, oldDate, oldPerson, oldBrand, oldQty,
+        brand: newBrand, person: newPerson, date: newDate, time: newTime, itemName: rec.itemName, artikul: rec.artikul,
+        qty: newQty, amount: newAmount, note: newNote, adjustStock: adjustStockFlag,
+        productId: matchedProduct ? matchedProduct.id : "", localId: matchedProduct ? matchedProduct.id : ""
       });
       showToast("Kassa yozuvi tahrirlandi va tuzatildi");
     }
@@ -3214,38 +2174,18 @@
       const idx = state.records.findIndex(r => r.id === recId);
       if (idx === -1) return;
       const rec = state.records[idx];
-
-      const restoreStock = confirm(
-        `Yozuvni butunlay o‘chirish (iz qolmasin):\n\n` +
-        `${rec.date} · ${rec.brand} · ${rec.person}\n${rec.itemName} (${rec.qty} dona)\n\n` +
-        `OK — o‘chirish va ${rec.qty} donani ombor qoldig‘iga qaytarish.`
-      );
-      if (!restoreStock) return;
-
+      if (!confirm(`Yozuvni butunlay o‘chirish:\n\n${rec.date} · ${rec.brand} · ${rec.person}\n${rec.itemName} (${rec.qty} dona)\n\nOK — o‘chirish va qoldiqqa qaytarish.`)) return;
       const matchedProduct = findLocalProduct(rec.brand, { artikul: rec.artikul, name: rec.itemName });
-      if (matchedProduct) {
-        matchedProduct.stock = Number(matchedProduct.stock || 0) + Number(rec.qty || 0);
-      }
-
+      if (matchedProduct) matchedProduct.stock = Number(matchedProduct.stock || 0) + Number(rec.qty || 0);
       const recDate = normalizeLogDate(rec.date);
       state.records.splice(idx, 1);
       state.opsLog = state.opsLog.filter(item => String(item.recordId || "") !== String(rec.id));
-
       saveLocalState();
       renderAll();
-
       pushToSheets({
-        action: "deleteRecord",
-        id: rec.id,
-        date: recDate,
-        person: rec.person,
-        brand: rec.brand,
-        itemName: rec.itemName,
-        artikul: rec.artikul,
-        qty: Number(rec.qty || 0),
-        restoreStock: true,
-        productId: matchedProduct ? matchedProduct.id : "",
-        localId: matchedProduct ? matchedProduct.id : ""
+        action: "deleteRecord", id: rec.id, date: recDate, person: rec.person, brand: rec.brand,
+        itemName: rec.itemName, artikul: rec.artikul, qty: Number(rec.qty || 0), restoreStock: true,
+        productId: matchedProduct ? matchedProduct.id : "", localId: matchedProduct ? matchedProduct.id : ""
       });
       showToast("Yozuv o‘chirildi va qoldiq qaytarildi");
     }
@@ -3256,11 +2196,7 @@
       const thActions = document.getElementById("kassa-th-actions");
       const subtitle = document.getElementById("kassa-subtitle");
       if (!panel || !tbody) return;
-
-      if (!isKassaOrAdmin()) {
-        panel.classList.add("hidden");
-        return;
-      }
+      if (!isKassaOrAdmin()) { panel.classList.add("hidden"); return; }
       panel.classList.remove("hidden");
       ensureRecordIds();
       syncKassaPersonFilter();
@@ -3285,64 +2221,33 @@
         return true;
       });
 
-      if (subtitle) {
-        subtitle.textContent = `Ishchilarga berilgan tovarlar (${rows.length} ta yozuv)` +
-          (adminMode ? " · Admin tahrirlashi va o‘chirishi mumkin" : " · Faqat ko‘rish");
-      }
-
-      const colSpan = adminMode ? 7 : 6;
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-4 text-center text-slate-500">Yozuvlar yo‘q</td></tr>`;
-        return;
-      }
-
-      const fBanner = byId("failed-ops-banner");
-      const fText = byId("failed-ops-text");
-      if (fBanner && fText) {
-        if (adminMode && failedOps.length) {
-          const lastErr = failedOps[failedOps.length - 1]?.error || "Xato";
-          fText.textContent = `Sheets qaytargan xatoli amallar: ${failedOps.length} ta (oxirgi: ${lastErr})`;
-          fBanner.classList.remove("hidden");
-        } else {
-          fBanner.classList.add("hidden");
-        }
-      }
+      if (subtitle) subtitle.textContent = `Ishchilarga berilgan tovarlar (${rows.length} ta yozuv)` + (adminMode ? " · Admin tahrirlashi va o‘chirishi mumkin" : " · Faqat ko‘rish");
+      const colSpan = adminMode ? 8 : 7;
+      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-4 text-center text-slate-500">Yozuvlar yo‘q</td></tr>`; return; }
 
       tbody.innerHTML = rows.map(r => `
-          <tr>
-            <td class="p-3 text-slate-400 text-xs whitespace-nowrap">${escHtml(normalizeLogDate(r.date))} ${escHtml(r.time || "")}</td>
-            <td class="p-3 font-bold">${escHtml(r.brand)}</td>
-            <td class="p-3 font-bold text-white">${escHtml(r.person)}</td>
-            <td class="p-3">${escHtml(r.itemName)} <span class="text-xs text-slate-400">(${escHtml(r.artikul)})</span></td>
-            <td class="p-3 font-extrabold">${escHtml(r.qty)}</td>
-            <td class="p-3 font-bold text-sky-300">${Number(r.amount || 0).toLocaleString()}</td>
-            ${adminMode ? `
-            <td class="p-3 text-right whitespace-nowrap">
-              <div class="inline-flex gap-1.5">
-                <button type="button" onclick="openKassaEditModal('${escHtml(r.id)}')" class="btn-dark px-2.5 py-1 text-xs font-bold text-amber-300">✎ Tahrir</button>
-                <button type="button" onclick="deleteKassaRecord('${escHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">🗑 O‘chirish</button>
-              </div>
-            </td>` : ""}
-          </tr>`).join("");
+        <tr>
+          <td class="p-3 text-slate-400 text-xs whitespace-nowrap">${escHtml(normalizeLogDate(r.date))} ${escHtml(r.time || "")}</td>
+          <td class="p-3 font-bold">${escHtml(r.brand)}</td>
+          <td class="p-3 font-bold text-white">${escHtml(r.person)}</td>
+          <td class="p-3">${escHtml(r.itemName)} <span class="text-xs text-slate-400">(${escHtml(r.artikul)})</span></td>
+          <td class="p-3 font-extrabold">${escHtml(r.qty)}</td>
+          <td class="p-3 font-bold text-sky-300">${Number(r.amount || 0).toLocaleString()}</td>
+          <td class="p-3 text-slate-300 text-xs max-w-[220px] truncate" title="${escHtml(r.note || "")}">${escHtml(r.note || "-")}</td>
+          ${adminMode ? `
+          <td class="p-3 text-right whitespace-nowrap">
+            <div class="inline-flex gap-1.5">
+              <button type="button" onclick="openKassaEditModal('${escHtml(r.id)}')" class="btn-dark px-2.5 py-1 text-xs font-bold text-amber-300">✎ Tahrir</button>
+              <button type="button" onclick="deleteKassaRecord('${escHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">🗑 O‘chirish</button>
+            </div>
+          </td>` : ""}
+        </tr>`).join("");
     }
 
     let opsTab = "OUT";
-
-    function isOutgoingOp(item) {
-      const t = String(item.type || "").toUpperCase();
-      return t.includes("CHIQIM") || t.includes("BERISH");
-    }
-
-    function normalizeLogDate(d) {
-      const s = String(d || "").trim();
-      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
-      return m ? m[1] : s;
-    }
-
-    function timeToSeconds(t) {
-      const parts = String(t || "00:00:00").split(":").map(n => parseInt(n, 10) || 0);
-      return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
-    }
+    function isOutgoingOp(item) { const t = String(item.type || "").toUpperCase(); return t.includes("CHIQIM") || t.includes("BERISH"); }
+    function normalizeLogDate(d) { const s = String(d || "").trim(); const m = s.match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : s; }
+    function timeToSeconds(t) { const parts = String(t || "00:00:00").split(":").map(n => parseInt(n, 10) || 0); return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0); }
 
     function setOpsTab(tab) {
       opsTab = tab;
@@ -3355,26 +2260,16 @@
     }
 
     function onOpsDateRangeChange(changed) {
-      const fromEl = document.getElementById("ops-filter-date-from");
-      const toEl = document.getElementById("ops-filter-date-to");
+      const fromEl = document.getElementById("ops-filter-date-from"), toEl = document.getElementById("ops-filter-date-to");
       if (fromEl && toEl && fromEl.value && toEl.value && fromEl.value > toEl.value) {
-        if (changed === "from") toEl.value = fromEl.value;
-        else fromEl.value = toEl.value;
+        if (changed === "from") toEl.value = fromEl.value; else fromEl.value = toEl.value;
       }
       renderOpsLog();
     }
 
     function resetOpsFilters() {
-      const df = document.getElementById("ops-filter-date-from");
-      const dt = document.getElementById("ops-filter-date-to");
-      const p = document.getElementById("ops-filter-person");
-      const b = document.getElementById("ops-filter-brand");
-      const t = document.getElementById("ops-filter-type");
-      if (df) df.value = "";
-      if (dt) dt.value = "";
-      if (p) p.value = "ALL";
-      if (b) b.value = "ALL";
-      if (t) t.value = "ALL";
+      ["ops-filter-date-from", "ops-filter-date-to"].forEach(id => setVal(id, ""));
+      ["ops-filter-person", "ops-filter-brand", "ops-filter-type"].forEach(id => setVal(id, "ALL"));
       renderOpsLog();
     }
 
@@ -3383,195 +2278,87 @@
       if (!sel) return;
       const prev = sel.value || "ALL";
       const peopleSet = new Set(state.workers.map(w => String(w || "").trim()).filter(Boolean));
-      state.opsLog.forEach(item => {
-        const person = String(item.person || "").trim();
-        if (person) peopleSet.add(person);
-      });
+      state.opsLog.forEach(item => { const person = String(item.person || "").trim(); if (person) peopleSet.add(person); });
       const people = Array.from(peopleSet).sort((a, b) => a.localeCompare(b, "uz"));
-      sel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` +
-        people.map(w => `<option value="${escHtml(w.toUpperCase())}">${escHtml(w)}</option>`).join("");
+      sel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` + people.map(w => `<option value="${escHtml(w.toUpperCase())}">${escHtml(w)}</option>`).join("");
       sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "ALL";
     }
 
     function buildOpsEntries(rows) {
       const sorted = rows.slice().sort((a, b) => {
-        const da = normalizeLogDate(a.date);
-        const db = normalizeLogDate(b.date);
-        if (da !== db) return db.localeCompare(da);
-        return timeToSeconds(b.time) - timeToSeconds(a.time);
+        const da = normalizeLogDate(a.date), db = normalizeLogDate(b.date);
+        return da !== db ? db.localeCompare(da) : timeToSeconds(b.time) - timeToSeconds(a.time);
       });
-
       const entries = [];
       let currentGroup = null;
-
       for (const item of sorted) {
-        const typeUpper = String(item.type || "").toUpperCase();
-        const isBerish = typeUpper.includes("BERISH");
-        const day = normalizeLogDate(item.date);
-        const personKey = String(item.person || "").trim().toUpperCase();
-        const sec = timeToSeconds(item.time);
-
-        if (
-          isBerish &&
-          personKey &&
-          currentGroup &&
-          currentGroup.day === day &&
-          currentGroup.personKey === personKey &&
-          Math.abs(currentGroup.anchorSec - sec) <= 90
-        ) {
+        const isBerish = String(item.type || "").toUpperCase().includes("BERISH");
+        const day = normalizeLogDate(item.date), personKey = String(item.person || "").trim().toUpperCase(), sec = timeToSeconds(item.time);
+        if (isBerish && personKey && currentGroup && currentGroup.day === day && currentGroup.personKey === personKey && Math.abs(currentGroup.anchorSec - sec) <= 90) {
           currentGroup.items.push(item);
           if (!currentGroup.brands.includes(item.brand)) currentGroup.brands.push(item.brand);
           currentGroup.totalQty += Number(item.qty || 0);
+        } else if (isBerish && personKey) {
+          currentGroup = { kind: "berish-group", day, time: item.time || "", anchorSec: sec, person: item.person, personKey, brands: [item.brand].filter(Boolean), totalQty: Number(item.qty || 0), items: [item] };
+          entries.push(currentGroup);
         } else {
-          if (isBerish && personKey) {
-            currentGroup = {
-              kind: "berish-group",
-              day,
-              time: item.time || "",
-              anchorSec: sec,
-              person: item.person,
-              personKey,
-              brands: [item.brand].filter(Boolean),
-              totalQty: Number(item.qty || 0),
-              items: [item]
-            };
-            entries.push(currentGroup);
-          } else {
-            currentGroup = null;
-            entries.push({ kind: "single", item });
-          }
+          currentGroup = null;
+          entries.push({ kind: "single", item });
         }
       }
       return entries;
     }
 
     function renderOpsLog() {
-      const container = document.getElementById("opslog-container");
-      const subtitle = document.getElementById("opslog-subtitle");
+      const container = document.getElementById("opslog-container"), subtitle = document.getElementById("opslog-subtitle");
       if (!container) return;
-
       syncOpsPersonFilter();
       const today = todayStr();
-
       let rows = state.opsLog.slice();
       if (opsTab === "OUT") {
         rows = rows.filter(item => isOutgoingOp(item) && normalizeLogDate(item.date) === today);
         if (subtitle) subtitle.textContent = `Bugun (${today}) chiqib ketgan tovarlar · 24:00 dan keyin yangi kunga tozalanadi`;
       } else {
-        const fFrom = document.getElementById("ops-filter-date-from")?.value || "";
-        const fTo = document.getElementById("ops-filter-date-to")?.value || "";
-        const fPerson = document.getElementById("ops-filter-person")?.value || "ALL";
-        const fBrand = document.getElementById("ops-filter-brand")?.value || "ALL";
-        const fType = document.getElementById("ops-filter-type")?.value || "ALL";
-
+        const fFrom = document.getElementById("ops-filter-date-from")?.value || "", fTo = document.getElementById("ops-filter-date-to")?.value || "";
+        const fPerson = document.getElementById("ops-filter-person")?.value || "ALL", fBrand = document.getElementById("ops-filter-brand")?.value || "ALL", fType = document.getElementById("ops-filter-type")?.value || "ALL";
         rows = rows.filter(item => {
           const itemDay = normalizeLogDate(item.date);
-          if (fFrom && fTo) {
-            if (itemDay < fFrom || itemDay > fTo) return false;
-          } else if (fFrom) {
-            if (itemDay < fFrom) return false;
-          } else if (fTo) {
-            if (itemDay > fTo) return false;
-          }
+          if (fFrom && fTo && (itemDay < fFrom || itemDay > fTo)) return false;
+          else if (fFrom && itemDay < fFrom) return false;
+          else if (fTo && itemDay > fTo) return false;
           if (fPerson !== "ALL" && String(item.person || "").trim().toUpperCase() !== fPerson) return false;
           if (fBrand !== "ALL" && String(item.brand || "").toUpperCase() !== fBrand) return false;
           if (fType !== "ALL" && !String(item.type || "").toUpperCase().includes(fType)) return false;
           return true;
         });
-        const rangeLabel = (fFrom && fTo) ? `${fFrom} → ${fTo}` : (fFrom ? `${fFrom} dan` : (fTo ? `${fTo} gacha` : "barcha sanalar"));
-        if (subtitle) subtitle.textContent = `Barcha amallar tarixi (${rows.length} ta yozuv) · ${rangeLabel}`;
+        if (subtitle) subtitle.textContent = `Barcha amallar tarixi (${rows.length} ta yozuv)`;
       }
-
       const entries = buildOpsEntries(rows).slice(0, 80);
-      if (!entries.length) {
-        const emptyMsg = opsTab === "OUT"
-          ? `Bugun (${today}) hali chiqib ketgan tovar yo‘q (yangi kun toza).`
-          : "Tanlangan filtrlar bo‘yicha yozuvlar topilmadi.";
-        container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 border border-slate-800 rounded-xl">${escHtml(emptyMsg)}</div>`;
-        return;
-      }
+      if (!entries.length) { container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 border border-slate-800 rounded-xl">Yozuvlar topilmadi.</div>`; return; }
 
-      const htmlParts = entries.map(entry => {
+      container.innerHTML = entries.map(entry => {
         if (entry.kind === "berish-group") {
-          const brandBadge = entry.brands.join(" · ");
-          const itemsHtml = entry.items.map(it => `
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-slate-800/80 text-xs sm:text-sm">
-              <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold text-[11px]">${escHtml(it.brand)}</span>
-                <span class="font-bold text-white">${escHtml(it.itemName)}</span>
-                <span class="text-slate-400 text-xs">(${escHtml(it.artikul || "-")})</span>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <span class="text-xs text-slate-400">${escHtml(it.time || "")}</span>
-                <span class="font-black text-amber-300">${escHtml(it.qty)} dona</span>
-              </div>
-            </div>
-          `).join("");
-
-          return `
-            <div class="berish-group-box">
-              <div class="berish-group-head px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-black text-xs">BERISH</span>
-                  <span class="font-black text-white text-sm">${escHtml(entry.person)}</span>
-                  <span class="text-xs font-bold text-sky-300">· ${escHtml(brandBadge)}</span>
-                  <span class="text-[11px] text-slate-400">${escHtml(entry.day)} ${escHtml(entry.time)}</span>
-                </div>
-                <div class="text-xs font-black text-emerald-300">
-                  ${entry.items.length} xil · jami ${entry.totalQty} dona
-                </div>
-              </div>
-              <div>${itemsHtml}</div>
-            </div>`;
+          const itemsHtml = entry.items.map(it => `<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-slate-800/80 text-xs sm:text-sm"><div class="flex flex-wrap items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold text-[11px]">${escHtml(it.brand)}</span><span class="font-bold text-white">${escHtml(it.itemName)}</span><span class="text-slate-400 text-xs">(${escHtml(it.artikul || "-")})</span></div><div class="flex items-center gap-3 shrink-0"><span class="text-xs text-slate-400">${escHtml(it.time || "")}</span><span class="font-black text-amber-300">${escHtml(it.qty)} dona</span></div></div>`).join("");
+          return `<div class="berish-group-box"><div class="berish-group-head px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-black text-xs">BERISH</span><span class="font-black text-white text-sm">${escHtml(entry.person)}</span><span class="text-xs font-bold text-sky-300">· ${escHtml(entry.brands.join(" · "))}</span><span class="text-[11px] text-slate-400">${escHtml(entry.day)} ${escHtml(entry.time)}</span></div><div class="text-xs font-black text-emerald-300">${entry.items.length} xil · jami ${entry.totalQty} dona</div></div><div>${itemsHtml}</div></div>`;
         }
-
-        const item = entry.item;
-        const out = isOutgoingOp(item);
-        return `
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <tbody>
-                <tr class="border border-slate-800 rounded-xl text-sm">
-                  <td class="p-3 text-slate-400 text-xs whitespace-nowrap w-40">${escHtml(item.date)} ${escHtml(item.time || "")}</td>
-                  <td class="p-3 font-extrabold ${out ? "text-red-300" : "text-emerald-300"} w-28">${escHtml(item.type)}</td>
-                  <td class="p-3 font-bold w-28">${escHtml(item.brand)}</td>
-                  <td class="p-3">${escHtml(item.itemName)} <span class="text-xs text-slate-400">(${escHtml(item.artikul || "-")})</span></td>
-                  <td class="p-3 font-bold whitespace-nowrap w-24">${escHtml(item.qty)} dona</td>
-                  <td class="p-3 font-bold text-white whitespace-nowrap w-36">${escHtml(item.person)}</td>
-                  <td class="p-3 text-slate-400 w-44">${escHtml(item.note || "-")}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>`;
-      });
-
-      container.innerHTML = htmlParts.join("");
+        const item = entry.item, out = isOutgoingOp(item);
+        return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><tbody><tr class="border border-slate-800 rounded-xl text-sm"><td class="p-3 text-slate-400 text-xs whitespace-nowrap w-40">${escHtml(item.date)} ${escHtml(item.time || "")}</td><td class="p-3 font-extrabold ${out ? "text-red-300" : "text-emerald-300"} w-28">${escHtml(item.type)}</td><td class="p-3 font-bold w-28">${escHtml(item.brand)}</td><td class="p-3">${escHtml(item.itemName)} <span class="text-xs text-slate-400">(${escHtml(item.artikul || "-")})</span></td><td class="p-3 font-bold whitespace-nowrap w-24">${escHtml(item.qty)} dona</td><td class="p-3 font-bold text-white whitespace-nowrap w-36">${escHtml(item.person)}</td><td class="p-3 text-slate-400 w-44">${escHtml(item.note || "-")}</td></tr></tbody></table></div>`;
+      }).join("");
     }
 
     function renderAll() {
       const badge = document.getElementById("role-badge");
-      if (badge) {
-        badge.textContent = currentUser
-          ? `Rol: ${currentUser.label} (${currentUser.role})`
-          : "Rol: Mehmon (Faqat ko‘rish)";
-      }
-
+      if (badge) badge.textContent = currentUser ? `Rol: ${currentUser.label} (${currentUser.role})` : "Rol: Mehmon (Faqat ko‘rish)";
       document.getElementById("admin-drawer-btn")?.classList.toggle("hidden", !isAdmin());
       document.getElementById("admin-quick-bar")?.classList.toggle("hidden", !isAdmin());
       if (!isAdmin()) closeAdminDrawer();
-
       renderCounters();
-      renderScanResult();
       renderBrandBlocks();
-      renderOpSelectedInfo();
-      renderOpCart();
       renderWorkers();
       renderKassa();
       renderOpsLog();
-      toggleWorkerSelect();
     }
 
-    // ---------- OQ / QORONG'I REJIM ----------
     function updateThemeButton() {
       const btn = document.getElementById("theme-btn");
       if (!btn) return;
@@ -3591,27 +2378,9 @@
     renderAll();
     syncFromSheets();
 
-    (function scheduleMidnightReset() {
-      let lastDay = todayStr();
-      setInterval(() => {
-        const cur = todayStr();
-        if (cur !== lastDay) {
-          lastDay = cur;
-          renderOpsLog();
-          renderKassa();
-        }
-      }, 30000);
-    })();
-
     setInterval(() => { if (pendingOps.length) flushPending(); }, 20000);
     window.addEventListener("online", () => { if (pendingOps.length) flushPending(); });
-
-    window.addEventListener("beforeunload", e => {
-      if (pendingOps.length) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    });
+    window.addEventListener("beforeunload", e => { if (pendingOps.length) { e.preventDefault(); e.returnValue = ""; } });
   </script>
 </body>
 </html>
