@@ -7,148 +7,389 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root { --bg-main: #090d16; --bg-card: #111827; --border-line: #334155; }
-    body { background: radial-gradient(circle at top right, #172554 0%, var(--bg-main) 45%); color: #f8fafc; font-family: system-ui, sans-serif; }
-    .panel-box { background: rgba(17, 24, 39, 0.94); border: 1px solid var(--border-line); border-radius: 1rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35); }
+    :root {
+      --bg-main: #090d16;
+      --border-line: #334155;
+    }
+    body {
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg-main) 45%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .panel-box {
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border-line);
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
     .brand-kia { border-top: 4px solid #ef4444; }
     .brand-haval { border-top: 4px solid #3b82f6; }
     .brand-changan { border-top: 4px solid #10b981; }
     .brand-chery { border-top: 4px solid #f59e0b; }
-    .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 0.7rem; }
+    .btn-dark {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.65rem;
+      transition: 0.15s ease;
+    }
     .btn-dark:hover { background: #334155; }
-    .btn-light { background: #f8fafc; color: #0f172a; border-radius: 0.7rem; font-weight: 800; }
-    .btn-accent { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #ffffff; border-radius: 0.7rem; font-weight: 800; }
-    .btn-warn { background: linear-gradient(135deg, #d97706, #f59e0b); color: #090d16; border-radius: 0.7rem; font-weight: 800; }
-    html.theme-light body { background: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 45%); color: #0f172a; }
-    html.theme-light .panel-box { background: #ffffff; border-color: #e2e8f0; }
-    html.theme-light .btn-dark { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
-    html.theme-light .text-white { color: #0f172a; }
-    html.theme-light .text-slate-400 { color: #475569; }
-    html.theme-light .bg-slate-950 { background-color: #ffffff; }
-    html.theme-light .bg-slate-900, html.theme-light .bg-slate-900\/80 { background-color: #f8fafc; }
-    html.theme-light .bg-slate-800 { background-color: #f1f5f9; }
-    html.theme-light .border-slate-800 { border-color: #e2e8f0; }
+    .btn-light {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 0.65rem;
+      font-weight: 800;
+      transition: 0.15s ease;
+    }
+    .btn-accent {
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 0.65rem;
+      font-weight: 800;
+      transition: 0.15s ease;
+    }
+    .btn-accent:hover { background: #1d4ed8; }
+    .btn-warn {
+      background: #d97706;
+      color: #090d16;
+      border-radius: 0.65rem;
+      font-weight: 800;
+    }
+
+    html.theme-light body {
+      background: #eef3f8;
+      color: #0f172a;
+    }
+    html.theme-light .panel-box {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    html.theme-light .btn-dark {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    html.theme-light .btn-dark:hover { background: #f1f5f9; }
+    html.theme-light .counter-card {
+      background: #f3f6fa;
+      border-color: #dbe3ee;
+    }
+    html.theme-light .filter-bar {
+      background: #4b5563;
+      border-color: #374151;
+    }
+    .counter-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #334155;
+      border-radius: 0.85rem;
+      padding: 0.95rem 1.1rem;
+    }
+    .filter-bar {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.85rem;
+      padding: 0.85rem;
+    }
   </style>
   <script>
-    try { if (localStorage.getItem("OMBOR_THEME") !== "dark") document.documentElement.classList.add("theme-light"); } catch (e) {}
+    try {
+      if (localStorage.getItem("OMBOR_THEME") !== "dark") {
+        document.documentElement.classList.add("theme-light");
+      }
+    } catch (e) {
+      document.documentElement.classList.add("theme-light");
+    }
   </script>
 </head>
 <body class="min-h-screen p-3 md:p-6">
-  <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-5">
+  <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-4">
+    <!-- ÜST PANEL -->
     <header class="panel-box p-4 md:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <button type="button" id="admin-drawer-btn" onclick="openAdminDrawer()" class="hidden btn-dark w-10 h-10 font-black">☰</button>
+          <button type="button" id="admin-drawer-btn" onclick="openAdminDrawer()"
+                  class="hidden btn-dark w-10 h-10 flex items-center justify-center text-lg font-black shrink-0"
+                  title="Menü">☰</button>
           <div>
-            <h1 id="t-title" class="text-xl md:text-2xl font-black text-white">OMBOR &amp; KASSA NAZORATI</h1>
-            <p class="text-xs text-slate-400">KIA · HAVAL · CHANGAN · CHERY</p>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <h1 id="t-title" class="text-xl md:text-2xl font-black tracking-tight">OMBOR &amp; KASSA NAZORATI</h1>
+            </div>
+            <p id="t-subtitle" class="text-xs text-slate-500 mt-0.5">KIA · HAVAL · CHANGAN · CHERY — 4 ta alohida avtosalon qoldig‘i</p>
           </div>
         </div>
+
         <div class="flex flex-wrap items-center gap-2">
-          <span id="role-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300"></span>
-          <span id="sync-status" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300"></span>
-          <span id="queue-badge" class="hidden text-xs px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300"></span>
-          <select id="admin-view-as" onchange="onViewAsChange()" class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-300">
+          <span id="role-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200"></span>
+          <span id="sync-status" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"></span>
+          <span id="queue-badge" class="hidden text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300"></span>
+
+          <button type="button" id="btn-stocks-jump" onclick="document.getElementById('stocks-section').scrollIntoView({behavior:'smooth'})"
+                  class="btn-accent px-3.5 py-1.5 text-xs">Qoldiqlarni ko‘rish</button>
+          <select id="admin-view-as" onchange="onViewAsChange()"
+                  class="hidden bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
             <option value="ADMIN">Admin</option>
             <option value="KASSA">Kassa</option>
             <option value="GUEST">Mehmon</option>
           </select>
-          <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-300 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 cursor-pointer">
+          <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
             <input id="admin-stealth" type="checkbox" />
-            <span>Izsiz</span>
+            <span>İzsiz</span>
           </label>
           <button type="button" id="btn-sync" onclick="syncFromSheets(true)" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
           <button type="button" id="btn-excel" onclick="exportToExcel()" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
-          <button type="button" onclick="toggleLang()" class="btn-dark px-3 py-1.5 text-xs font-bold">RU / UZ</button>
-          <button type="button" id="theme-btn" onclick="toggleTheme()" class="btn-dark px-3 py-1.5 text-xs font-bold">🌙</button>
-          <button type="button" onclick="doLogout()" class="btn-light px-4 py-1.5 text-xs">Chiqish</button>
+          <button type="button" onclick="toggleLang()" id="btn-lang" class="btn-dark px-3 py-1.5 text-xs font-bold">RU / UZ</button>
+          <button type="button" id="theme-btn" onclick="toggleTheme()" class="btn-dark px-3 py-1.5 text-xs font-bold">🌙 Tungi rejim</button>
+          <button type="button" id="btn-logout" onclick="doLogout()" class="btn-light px-3.5 py-1.5 text-xs">Chiqish</button>
         </div>
       </div>
+
       <div id="counters-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </header>
 
+    <!-- ADMIN AKSİYON ÇUBUĞU -->
     <section id="admin-quick-bar" class="hidden panel-box px-4 py-3">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <select id="give-brand" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-          <option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option>
-        </select>
-        <select id="give-worker" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
-        <select id="give-product" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white min-w-[220px]"></select>
-        <input id="give-qty" type="number" min="1" value="1" class="w-24 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-        <input id="give-amount" type="number" min="0" placeholder="Summa" class="w-32 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-        <button type="button" onclick="giveItem()" class="btn-accent px-4 py-2 text-xs">Ishchiga Tovar Berish</button>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="openGiveModal()" id="btn-give-open" class="btn-accent px-4 py-2 text-xs md:text-sm">
+          1. Ishchiga Tovar Berish
+        </button>
+        <button type="button" onclick="openAddModal()" id="btn-add-open" class="btn-dark px-4 py-2 text-xs md:text-sm font-bold">
+          + Yangi Tovar Qo‘shish
+        </button>
       </div>
     </section>
 
-    <div id="admin-drawer" class="hidden fixed inset-0 z-50 flex">
-      <div class="fixed inset-0 bg-black/75" onclick="closeAdminDrawer()"></div>
-      <aside class="relative z-10 w-full max-w-md h-full panel-box rounded-none p-5 overflow-y-auto space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h2 class="text-base font-black text-sky-300">ADMIN MENYU</h2>
-          <button type="button" onclick="closeAdminDrawer()" class="btn-dark px-3 py-1.5 text-xs font-bold">✕</button>
-        </div>
-        <div class="flex gap-2">
-          <input id="new-worker-name" type="text" placeholder="Yangi ishchi..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-          <button type="button" onclick="addWorker()" class="btn-accent px-3 py-2 text-xs">+</button>
-        </div>
-        <div id="workers-list" class="space-y-1.5"></div>
-      </aside>
-    </div>
-
+    <!-- KASSA / BORÇ / ÖDENEN PANELİ -->
     <section id="kassa-panel" class="hidden panel-box p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-black text-amber-300">KASSA — KIM NIMA OLDI</h2>
-        <div class="flex gap-2">
-          <button type="button" onclick="setKassaTab('TODAY')" id="tab-TODAY" class="btn-accent px-3 py-1.5 text-xs">Bugungi</button>
-          <button type="button" onclick="setKassaTab('DEBT')" id="tab-DEBT" class="btn-dark px-3 py-1.5 text-xs font-bold">Qarz</button>
-          <button type="button" onclick="setKassaTab('PAID')" id="tab-PAID" class="btn-dark px-3 py-1.5 text-xs font-bold">To‘langan</button>
+        <div>
+          <h2 id="t-kassa-title" class="text-lg font-black text-amber-600">KASSA — KIM NIMA OLDI</h2>
+          <p id="kassa-subtitle" class="text-xs text-slate-500">Ishchilarga berilgan tovarlar · Kun almashganda to‘lanmaganlar Qarz bo‘limiga o‘tadi</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setKassaTab('ALL')" id="tab-ALL" class="btn-accent px-3.5 py-1.5 text-xs">Barcha olinganlar</button>
+          <button type="button" onclick="setKassaTab('TODAY')" id="tab-TODAY" class="btn-dark px-3.5 py-1.5 text-xs font-bold">Bugungi</button>
+          <button type="button" onclick="setKassaTab('DEBT')" id="tab-DEBT" class="btn-dark px-3.5 py-1.5 text-xs font-bold">Qarz</button>
+          <button type="button" onclick="setKassaTab('PAID')" id="tab-PAID" class="btn-dark px-3.5 py-1.5 text-xs font-bold">To‘langan</button>
         </div>
       </div>
+
+      <div class="filter-bar grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <div>
+          <label id="lbl-f-brand" class="block text-[11px] font-bold text-slate-200 mb-1">Brend</label>
+          <select id="kassa-filter-brand" onchange="renderKassa()" class="w-full bg-white text-slate-900 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+            <option value="ALL">Barcha brendlar</option>
+            <option value="KIA">KIA</option>
+            <option value="HAVAL">HAVAL</option>
+            <option value="CHANGAN">CHANGAN</option>
+            <option value="CHERY">CHERY</option>
+          </select>
+        </div>
+        <div>
+          <label id="lbl-f-person" class="block text-[11px] font-bold text-slate-200 mb-1">Kim oldi / Xodim</label>
+          <select id="kassa-filter-person" onchange="renderKassa()" class="w-full bg-white text-slate-900 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+            <option value="ALL">Barcha xodimlar</option>
+          </select>
+        </div>
+        <div>
+          <label id="lbl-f-from" class="block text-[11px] font-bold text-slate-200 mb-1">Sanadan (Dan)</label>
+          <input id="kassa-filter-from" type="date" onchange="renderKassa()" class="w-full bg-white text-slate-900 rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div>
+          <label id="lbl-f-to" class="block text-[11px] font-bold text-slate-200 mb-1">Sanagacha (Gacha)</label>
+          <input id="kassa-filter-to" type="date" onchange="renderKassa()" class="w-full bg-white text-slate-900 rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+        </div>
+        <div class="flex items-end">
+          <button type="button" onclick="resetKassaFilters()" id="btn-reset-f" class="btn-dark w-full py-1.5 text-xs font-bold">Filtrlarni tozalash</button>
+        </div>
+      </div>
+
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-800 text-slate-400">
-              <th class="p-3">Sana</th><th class="p-3">Brend</th><th class="p-3">Kim oldi</th>
-              <th class="p-3">Mahsulot</th><th class="p-3">To‘langan / Jami</th><th class="p-3">Summa</th><th class="p-3 text-right">Amal</th>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="p-3">Sana / Vaqt</th>
+              <th class="p-3">Brend</th>
+              <th class="p-3">Kim oldi</th>
+              <th class="p-3">Mahsulot &amp; Artikul</th>
+              <th class="p-3">To‘langan / Soni</th>
+              <th class="p-3">Summa</th>
+              <th class="p-3">Izoh</th>
+              <th class="p-3 text-right">Amallar</th>
             </tr>
           </thead>
-          <tbody id="kassa-tbody" class="divide-y divide-slate-800"></tbody>
+          <tbody id="kassa-tbody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
 
+    <!-- 4 DEPO STOK / KALAN LİSTESİ -->
     <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="font-black text-red-400">KIA</h3><input id="search-KIA" oninput="renderStocks()" placeholder="Qidiruv..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-36" /><span id="count-KIA" class="text-xs font-bold text-red-300">0</span></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="font-black text-blue-400">HAVAL</h3><input id="search-HAVAL" oninput="renderStocks()" placeholder="Qidiruv..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-36" /><span id="count-HAVAL" class="text-xs font-bold text-blue-300">0</span></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="font-black text-emerald-400">CHANGAN</h3><input id="search-CHANGAN" oninput="renderStocks()" placeholder="Qidiruv..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-36" /><span id="count-CHANGAN" class="text-xs font-bold text-emerald-300">0</span></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="font-black text-amber-400">CHERY</h3><input id="search-CHERY" oninput="renderStocks()" placeholder="Qidiruv..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-36" /><span id="count-CHERY" class="text-xs font-bold text-amber-300">0</span></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-kia p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-red-600">KIA OMBORI</h3>
+          <input id="search-KIA" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-40" />
+          <span id="count-KIA" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-red-50 text-red-700">0 ta</span>
+        </div>
+        <div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+      <div class="panel-box brand-haval p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3>
+          <input id="search-HAVAL" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-40" />
+          <span id="count-HAVAL" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">0 ta</span>
+        </div>
+        <div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+      <div class="panel-box brand-changan p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3>
+          <input id="search-CHANGAN" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-40" />
+          <span id="count-CHANGAN" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">0 ta</span>
+        </div>
+        <div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
+      <div class="panel-box brand-chery p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3>
+          <input id="search-CHERY" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-40" />
+          <span id="count-CHERY" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">0 ta</span>
+        </div>
+        <div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div>
+      </div>
     </section>
 
+    <!-- İŞLEM GEÇMİŞİ (SADECE ADMİN) -->
     <section id="opslog-section" class="hidden panel-box p-5 space-y-3">
-      <h2 class="text-lg font-black text-white">Amallar tarixi</h2>
+      <h2 id="t-ops-title" class="text-base font-black">Amallar tarixi</h2>
       <div id="opslog-list" class="space-y-2 text-xs"></div>
     </section>
   </div>
 
-  <div id="login-modal" class="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+  <!-- ADMİN ÇEKMECE MENÜ -->
+  <div id="admin-drawer" class="hidden fixed inset-0 z-50 flex">
+    <div class="fixed inset-0 bg-black/50" onclick="closeAdminDrawer()"></div>
+    <aside class="relative z-10 w-full max-w-sm h-full panel-box rounded-none p-5 overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h2 class="text-sm font-black text-blue-600">ADMIN MENYU</h2>
+        <button type="button" onclick="closeAdminDrawer()" class="btn-dark px-3 py-1 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2">
+        <div class="flex gap-2">
+          <input id="new-worker-name" type="text" placeholder="Yangi ishchi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+          <button type="button" onclick="addWorker()" class="btn-accent px-3 py-2 text-xs">+</button>
+        </div>
+        <div id="workers-list" class="space-y-1.5"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ÜRÜN VERME MODALI -->
+  <div id="give-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="panel-box max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-base font-black">1. Ishchiga Tovar Berish</h3>
+        <button type="button" onclick="closeGiveModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <select id="give-brand" onchange="renderGiveProducts()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white">
+          <option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option>
+        </select>
+        <select id="give-worker" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
+      </div>
+      <select id="give-product" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="give-qty" type="number" min="1" value="1" placeholder="Soni" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="give-amount" type="number" min="0" placeholder="Summa" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      </div>
+      <input id="give-note" type="text" placeholder="Izoh (ixtiyoriy)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <button type="button" onclick="submitGiveItem()" class="btn-accent w-full py-2.5 text-xs">Saqlash va Berish</button>
+    </div>
+  </div>
+
+  <!-- YENİ ÜRÜN / GİRİŞ MODALI -->
+  <div id="add-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="panel-box max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-base font-black">+ Yangi Tovar Qo‘shish / Kirim</h3>
+        <button type="button" onclick="closeAddModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
+      </div>
+      <select id="np-brand" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white">
+        <option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option>
+      </select>
+      <input id="np-name" type="text" placeholder="Tovar nomi" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="np-artikul" type="text" placeholder="Artikul" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="np-barcode" type="text" placeholder="Shtrix-kod / QR" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      </div>
+      <input id="np-stock" type="number" min="1" value="1" placeholder="Qo‘shiladigan soni" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <button type="button" onclick="submitAddProduct()" class="btn-light w-full py-2.5 text-xs">Saqlash va Qoldiqqa Qo‘shish</button>
+    </div>
+  </div>
+
+  <!-- GİRİŞ MODALI -->
+  <div id="login-modal" class="fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="t-login" class="text-xl font-black text-white">Tizimga Kirish</h3>
+        <h3 id="t-login" class="text-xl font-black">Tizimga Kirish</h3>
         <button type="button" onclick="toggleLang()" class="btn-dark px-3 py-1 text-xs font-bold">RU / UZ</button>
       </div>
-      <input type="text" id="login-user" autocomplete="username" placeholder="Login" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
-      <input type="password" id="login-pass" autocomplete="current-password" placeholder="Parol" onkeydown="if (event.key === 'Enter') doLogin()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
-      <p id="login-error" class="text-xs text-red-400 hidden"></p>
+      <input type="text" id="login-user" autocomplete="username" placeholder="Login" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
+      <input type="password" id="login-pass" autocomplete="current-password" placeholder="Parol" onkeydown="if (event.key === 'Enter') doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
+      <p id="login-error" class="text-xs text-red-600 hidden"></p>
       <button type="button" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
     </div>
   </div>
 
+  <!-- SAĞ ALT TOAST -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
   <script>
     const GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
     const BRANDS = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
+
     const I18N = {
-      uz: { title: "OMBOR & KASSA NAZORATI", login: "Tizimga Kirish", guest: "Mehmon (Faqat 4 ombor)", kassa: "Kassa", admin: "Admin", today: "Bugungi", debt: "Qarz", paid: "To‘langan", pay: "To‘landi", debtPaid: "Qarz to‘landi", sync: "Sinxron (5s)", offline: "Offline navbat" },
-      ru: { title: "КОНТРОЛЬ СКЛАДА И КАССЫ", login: "Вход в систему", guest: "Гость (Только 4 склада)", kassa: "Касса", admin: "Админ", today: "Сегодня", debt: "Долги", paid: "Оплачено", pay: "Оплачено", debtPaid: "Долг оплачен", sync: "Синхр. (5с)", offline: "Офлайн-очередь" }
+      uz: {
+        title: "OMBOR & KASSA NAZORATI",
+        subtitle: "KIA · HAVAL · CHANGAN · CHERY — 4 ta alohida avtosalon qoldig‘i",
+        login: "Tizimga Kirish",
+        guest: "Mehmon (GUEST)",
+        kassa: "Kassa (KASSA)",
+        admin: "Admin (ADMIN)",
+        logout: "Chiqish",
+        allTaken: "Barcha olinganlar",
+        today: "Bugungi",
+        debt: "Qarz",
+        paid: "To‘langan",
+        pay: "To‘landi",
+        debtPaid: "Qarz to‘landi",
+        sync: "Sinxron (5s)",
+        loading: "Yuklanmoqda...",
+        offline: "Offline navbat",
+        empty: "Yozuvlar yo‘q",
+        welcome: "Xush kelibsiz"
+      },
+      ru: {
+        title: "КОНТРОЛЬ СКЛАДА И КАССЫ",
+        subtitle: "KIA · HAVAL · CHANGAN · CHERY — остатки 4 автосалонов",
+        login: "Вход в систему",
+        guest: "Гость (GUEST)",
+        kassa: "Касса (KASSA)",
+        admin: "Админ (ADMIN)",
+        logout: "Выйти",
+        allTaken: "Все выданные",
+        today: "Сегодня",
+        debt: "Долги",
+        paid: "Оплачено",
+        pay: "Оплачено",
+        debtPaid: "Долг оплачен",
+        sync: "Синхр. (5с)",
+        loading: "Загрузка...",
+        offline: "Офлайн-очередь",
+        empty: "Записей нет",
+        welcome: "Добро пожаловать"
+      }
     };
 
     let lang = localStorage.getItem("OMBOR_LANG") || "uz";
@@ -156,16 +397,38 @@
     let viewAs = "ADMIN";
     let state = { today: "", stockGuard: "", products: [], workers: [], records: [], opsLog: [] };
     let queue = JSON.parse(localStorage.getItem("OMBOR_QUEUE") || "[]");
-    let kassaTab = "TODAY";
+    let kassaTab = "ALL";
     let pollTimer = null;
     let syncing = false;
 
     const t = k => (I18N[lang] && I18N[lang][k]) || k;
 
-    function toggleLang() { lang = lang === "uz" ? "ru" : "uz"; localStorage.setItem("OMBOR_LANG", lang); renderAll(); }
-    function toggleTheme() { const light = document.documentElement.classList.toggle("theme-light"); localStorage.setItem("OMBOR_THEME", light ? "light" : "dark"); }
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => box.classList.add("hidden"), 2600);
+    }
+
+    function toggleLang() {
+      lang = lang === "uz" ? "ru" : "uz";
+      localStorage.setItem("OMBOR_LANG", lang);
+      renderAll();
+    }
+
+    function toggleTheme() {
+      const light = document.documentElement.classList.toggle("theme-light");
+      localStorage.setItem("OMBOR_THEME", light ? "light" : "dark");
+      document.getElementById("theme-btn").textContent = light ? "🌙 Tungi rejim" : "☀️ Kunduzgi rejim";
+    }
+
     function openAdminDrawer() { if (session?.role === "ADMIN") document.getElementById("admin-drawer").classList.remove("hidden"); }
     function closeAdminDrawer() { document.getElementById("admin-drawer").classList.add("hidden"); }
+    function openGiveModal() { renderGiveProducts(); document.getElementById("give-modal").classList.remove("hidden"); }
+    function closeGiveModal() { document.getElementById("give-modal").classList.add("hidden"); }
+    function openAddModal() { document.getElementById("add-modal").classList.remove("hidden"); }
+    function closeAddModal() { document.getElementById("add-modal").classList.add("hidden"); }
 
     function saveQueue() {
       localStorage.setItem("OMBOR_QUEUE", JSON.stringify(queue));
@@ -175,7 +438,11 @@
     }
 
     async function apiPost(payload) {
-      const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
       return res.json();
     }
 
@@ -191,53 +458,83 @@
       const pass = document.getElementById("login-pass").value;
       const out = await apiPost({ action: "login", user, pass });
       const err = document.getElementById("login-error");
-      if (!out.ok) { err.textContent = out.error || "Xato"; err.classList.remove("hidden"); return; }
+      if (!out.ok) {
+        err.textContent = out.error || "Login yoki parol noto‘g‘ri";
+        err.classList.remove("hidden");
+        return;
+      }
       err.classList.add("hidden");
       document.getElementById("login-pass").value = "";
       session = { token: out.token, role: out.role, label: out.label };
       viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
       localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
       applyAuthUI();
+      showToast(`${t("welcome")}, ${out.label}`);
       startPolling();
       await syncFromSheets(true);
     }
 
     function doLogout() {
       if (session?.token) apiPost({ action: "logout", token: session.token }).catch(() => {});
-      session = null; viewAs = "ADMIN";
+      session = null;
+      viewAs = "ADMIN";
       state = { today: "", stockGuard: "", products: [], workers: [], records: [], opsLog: [] };
       localStorage.removeItem("OMBOR_SESSION");
       if (pollTimer) clearInterval(pollTimer);
-      closeAdminDrawer(); applyAuthUI();
+      closeAdminDrawer();
+      applyAuthUI();
     }
 
-    function onViewAsChange() { viewAs = document.getElementById("admin-view-as").value; syncFromSheets(true); }
+    function onViewAsChange() {
+      viewAs = document.getElementById("admin-view-as").value;
+      syncFromSheets(true);
+    }
 
     async function flushQueue() {
       if (!navigator.onLine || !queue.length || !session?.token) return;
       const left = [];
       for (const item of queue) {
-        try { const out = await apiPost({ ...item, token: session.token }); if (!out?.ok) left.push(item); }
-        catch (e) { left.push(item); break; }
+        try {
+          const out = await apiPost({ ...item, token: session.token });
+          if (!out?.ok) left.push(item);
+        } catch (e) {
+          left.push(item);
+          break;
+        }
       }
-      queue = left; saveQueue();
+      queue = left;
+      saveQueue();
     }
 
     async function enqueueOrSend(action, data) {
       const stealth = session?.role === "ADMIN" && document.getElementById("admin-stealth")?.checked;
       const payload = { action, opId: "OP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), stealth, ...data };
-      if (!navigator.onLine) { queue.push(payload); saveQueue(); return; }
+      if (!navigator.onLine) {
+        queue.push(payload);
+        saveQueue();
+        showToast(t("offline"));
+        return;
+      }
       try {
         const out = await apiPost({ ...payload, token: session.token });
         if (out.auth) { doLogout(); return; }
-        if (!out.ok) { queue.push(payload); saveQueue(); return; }
+        if (!out.ok) {
+          queue.push(payload);
+          saveQueue();
+          return;
+        }
         await syncFromSheets(true);
-      } catch (e) { queue.push(payload); saveQueue(); }
+      } catch (e) {
+        queue.push(payload);
+        saveQueue();
+      }
     }
 
     async function syncFromSheets(force = false) {
       if (!session?.token || (syncing && !force)) return;
       syncing = true;
+      const badge = document.getElementById("sync-status");
+      if (force) badge.textContent = t("loading");
       try {
         await flushQueue();
         const url = `${GAS_URL}?t=${Date.now()}&token=${encodeURIComponent(session.token)}&viewAs=${encodeURIComponent(viewAs)}`;
@@ -245,31 +542,71 @@
         if (json.auth) { doLogout(); return; }
         if (json.ok && json.data) {
           state = json.data;
-          document.getElementById("sync-status").textContent = `${t("sync")} · ${new Date().toLocaleTimeString()}`;
+          badge.textContent = `${t("sync")} · ${new Date().toLocaleTimeString()}`;
           renderAll();
         }
-      } catch (e) { document.getElementById("sync-status").textContent = t("offline"); }
-      finally { syncing = false; }
+      } catch (e) {
+        badge.textContent = t("offline");
+      } finally {
+        syncing = false;
+      }
     }
 
-    function startPolling() { if (pollTimer) clearInterval(pollTimer); pollTimer = setInterval(() => syncFromSheets(false), 5000); }
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => syncFromSheets(false), 5000);
+    }
 
-    async function giveItem() {
+    function renderGiveProducts() {
+      const brand = document.getElementById("give-brand").value;
+      const list = (state.products || []).filter(p => p.brand === brand);
+      document.getElementById("give-product").innerHTML = list
+        .map(p => `<option value="${p.id}">${p.name} (${p.artikul}) — ${p.stock} dona</option>`).join("");
+    }
+
+    async function submitGiveItem() {
       if (session?.role !== "ADMIN" || viewAs !== "ADMIN") return;
-      const prod = state.products.find(p => p.id === document.getElementById("give-product").value);
+      const prod = (state.products || []).find(p => p.id === document.getElementById("give-product").value);
       const person = document.getElementById("give-worker").value;
       if (!prod || !person) return;
       await enqueueOrSend("stockOp", {
-        id: "R-" + Date.now(), opType: "BERISH", brand: document.getElementById("give-brand").value,
-        productId: prod.id, name: prod.name, artikul: prod.artikul, barcode: prod.barcode,
+        id: "R-" + Date.now(),
+        opType: "BERISH",
+        brand: document.getElementById("give-brand").value,
+        productId: prod.id,
+        name: prod.name,
+        artikul: prod.artikul,
+        barcode: prod.barcode,
         qty: Math.max(1, Number(document.getElementById("give-qty").value || 1)),
-        amount: Math.max(0, Number(document.getElementById("give-amount").value || 0)), person, note: ""
+        amount: Math.max(0, Number(document.getElementById("give-amount").value || 0)),
+        person,
+        note: document.getElementById("give-note").value.trim()
       });
+      closeGiveModal();
+    }
+
+    async function submitAddProduct() {
+      if (session?.role !== "ADMIN" || viewAs !== "ADMIN") return;
+      const name = document.getElementById("np-name").value.trim();
+      if (!name) return;
+      await enqueueOrSend("addProduct", {
+        brand: document.getElementById("np-brand").value,
+        name,
+        artikul: document.getElementById("np-artikul").value.trim() || "-",
+        barcode: document.getElementById("np-barcode").value.trim(),
+        stock: Math.max(1, Number(document.getElementById("np-stock").value || 1))
+      });
+      document.getElementById("np-name").value = "";
+      document.getElementById("np-artikul").value = "";
+      document.getElementById("np-barcode").value = "";
+      closeAddModal();
     }
 
     async function addWorker() {
       const inp = document.getElementById("new-worker-name");
-      const name = inp.value.trim(); if (!name) return; inp.value = "";
+      const name = inp.value.trim();
+      if (!name) return;
+      inp.value = "";
       await enqueueOrSend("addWorker", { name });
     }
 
@@ -278,12 +615,20 @@
       if (q === null) return;
       const payQty = Math.max(0, Math.min(maxRem, Math.trunc(Number(q) || 0)));
       if (!payQty) return;
-      const a = prompt("Summa:", "0");
+      const a = prompt("To‘langan summa:", "0");
       await enqueueOrSend("payRecord", { id, payQty, payAmount: Math.max(0, Number(a || 0) || 0) });
     }
 
     async function payDebt(id) { await enqueueOrSend("payDebt", { id }); }
     function setKassaTab(tab) { kassaTab = tab; renderKassa(); }
+
+    function resetKassaFilters() {
+      document.getElementById("kassa-filter-brand").value = "ALL";
+      document.getElementById("kassa-filter-person").value = "ALL";
+      document.getElementById("kassa-filter-from").value = "";
+      document.getElementById("kassa-filter-to").value = "";
+      renderKassa();
+    }
 
     function exportToExcel() {
       if (session?.role !== "ADMIN") return;
@@ -299,10 +644,13 @@
       const isKassaOrAdmin = effRole === "KASSA" || effRole === "ADMIN";
 
       document.getElementById("t-title").textContent = t("title");
+      document.getElementById("t-subtitle").textContent = t("subtitle");
+      document.getElementById("tab-ALL").textContent = t("allTaken");
       document.getElementById("tab-TODAY").textContent = t("today");
       document.getElementById("tab-DEBT").textContent = t("debt");
       document.getElementById("tab-PAID").textContent = t("paid");
       document.getElementById("role-badge").textContent = effRole === "ADMIN" ? t("admin") : effRole === "KASSA" ? t("kassa") : t("guest");
+      document.getElementById("btn-logout").textContent = `${t("logout")} (${session?.label || ""})`;
 
       document.getElementById("admin-drawer-btn").classList.toggle("hidden", !isAdminFull);
       document.getElementById("admin-view-as").classList.toggle("hidden", actualRole !== "ADMIN");
@@ -316,17 +664,28 @@
 
       document.getElementById("counters-grid").innerHTML = BRANDS.map(b => {
         const total = (state.products || []).filter(p => p.brand === b).reduce((s, p) => s + (Number(p.stock) || 0), 0);
-        return `<div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3"><div class="text-xs text-slate-400 font-bold">${b}</div><div class="text-xl font-black text-white mt-1">${total}</div></div>`;
+        return `
+          <div class="counter-card">
+            <div class="text-[11px] font-extrabold text-slate-500 uppercase">${b} QOLDIQ</div>
+            <div class="text-xl font-black text-blue-600 mt-1">${total} dona</div>
+          </div>`;
       }).join("");
 
-      document.getElementById("give-worker").innerHTML = (state.workers || []).map(w => `<option value="${w}">${w}</option>`).join("");
-      document.getElementById("give-product").innerHTML = (state.products || []).map(p => `<option value="${p.id}">[${p.brand}] ${p.name} (${p.stock})</option>`).join("");
-      document.getElementById("workers-list").innerHTML = (state.workers || []).map(w => `<div class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold">${w}</div>`).join("");
+      const workers = state.workers || [];
+      document.getElementById("give-worker").innerHTML = workers.map(w => `<option value="${w}">${w}</option>`).join("");
+      document.getElementById("workers-list").innerHTML = workers.map(w => `<div class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800">${w}</div>`).join("");
+
+      const pSel = document.getElementById("kassa-filter-person");
+      const prevPerson = pSel.value || "ALL";
+      const people = Array.from(new Set((state.records || []).map(r => r.person).filter(Boolean)));
+      pSel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` + people.map(p => `<option value="${p}">${p}</option>`).join("");
+      pSel.value = people.includes(prevPerson) ? prevPerson : "ALL";
 
       renderStocks();
       if (isKassaOrAdmin) renderKassa();
       if (isAdminFull) {
-        document.getElementById("opslog-list").innerHTML = (state.opsLog || []).slice(0, 30).map(l => `<div class="px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800">${l.date} ${l.time} · <b>${l.type}</b> · ${l.brand} · ${l.itemName} (${l.qty}) — ${l.person}</div>`).join("");
+        document.getElementById("opslog-list").innerHTML = (state.opsLog || []).slice(0, 25)
+          .map(l => `<div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700">${l.date} ${l.time} · <b>${l.type}</b> · ${l.brand} · ${l.itemName} (${l.qty}) — ${l.person}</div>`).join("");
       }
       saveQueue();
     }
@@ -336,28 +695,66 @@
         const q = (document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
         const items = (state.products || []).filter(p => p.brand === b && (!q || p.name.toLowerCase().includes(q) || p.artikul.toLowerCase().includes(q)));
         document.getElementById("count-" + b).textContent = `${items.length} ta`;
-        document.getElementById("list-" + b).innerHTML = items.map(p => `<div class="flex justify-between items-center bg-slate-900/80 border border-slate-800 px-3 py-2 rounded-xl text-xs"><div><div class="font-bold text-white">${p.name}</div><div class="text-slate-400">${p.artikul}</div></div><span class="font-black text-emerald-400 text-sm">${p.stock}</span></div>`).join("");
+        document.getElementById("list-" + b).innerHTML = items.map(p => `
+          <div class="flex justify-between items-center bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs">
+            <div><div class="font-bold text-slate-900">${p.name}</div><div class="text-slate-500">${p.artikul}</div></div>
+            <span class="font-black text-emerald-700 text-sm">${p.stock}</span>
+          </div>`).join("");
       });
     }
 
     function renderKassa() {
       const today = state.today || new Date().toISOString().slice(0, 10);
-      let list = state.records || [];
-      if (kassaTab === "TODAY") list = list.filter(r => r.date === today && !r.paid);
-      else if (kassaTab === "DEBT") list = list.filter(r => !r.paid && r.date && r.date < today);
-      else if (kassaTab === "PAID") list = list.filter(r => r.paid);
-      document.getElementById("kassa-tbody").innerHTML = list.map(r => {
+      const fBrand = document.getElementById("kassa-filter-brand").value;
+      const fPerson = document.getElementById("kassa-filter-person").value;
+      const fFrom = document.getElementById("kassa-filter-from").value;
+      const fTo = document.getElementById("kassa-filter-to").value;
+
+      let list = (state.records || []).filter(r => {
+        if (fBrand !== "ALL" && r.brand !== fBrand) return false;
+        if (fPerson !== "ALL" && r.person !== fPerson) return false;
+        if (fFrom && r.date < fFrom) return false;
+        if (fTo && r.date > fTo) return false;
+        if (kassaTab === "TODAY") return r.date === today && !r.paid;
+        if (kassaTab === "DEBT") return !r.paid && r.date && r.date < today;
+        if (kassaTab === "PAID") return Boolean(r.paid);
+        return true;
+      });
+
+      const tbody = document.getElementById("kassa-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400 font-semibold">${t("empty")}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
         const rem = Math.max(0, (r.qty || 0) - (r.paidQty || 0));
-        const btn = r.paid ? `<span class="text-emerald-400 font-bold">✓</span>`
-          : (kassaTab === "DEBT" ? `<button type="button" onclick="payDebt('${r.id}')" class="btn-warn px-3 py-1 text-xs">${t("debtPaid")}</button>`
-            : `<button type="button" onclick="payPartial('${r.id}', ${rem})" class="btn-accent px-3 py-1 text-xs">${t("pay")}</button>`);
-        return `<tr><td class="p-3">${r.date}</td><td class="p-3 font-bold">${r.brand}</td><td class="p-3 font-bold">${r.person}</td><td class="p-3">${r.itemName}</td><td class="p-3">${r.paidQty || 0} / ${r.qty}</td><td class="p-3">${r.amount}</td><td class="p-3 text-right">${btn}</td></tr>`;
+        const btn = r.paid
+          ? `<span class="text-emerald-600 font-extrabold">✓</span>`
+          : (kassaTab === "DEBT"
+              ? `<button type="button" onclick="payDebt('${r.id}')" class="btn-warn px-3 py-1 text-xs">${t("debtPaid")}</button>`
+              : `<button type="button" onclick="payPartial('${r.id}', ${rem})" class="btn-accent px-3 py-1 text-xs">${t("pay")}</button>`);
+        return `
+          <tr>
+            <td class="p-3 whitespace-nowrap">${r.date} ${r.time || ""}</td>
+            <td class="p-3 font-bold">${r.brand}</td>
+            <td class="p-3 font-bold">${r.person}</td>
+            <td class="p-3">${r.itemName} <span class="text-slate-400">(${r.artikul})</span></td>
+            <td class="p-3 font-semibold">${r.paidQty || 0} / ${r.qty}</td>
+            <td class="p-3 font-semibold">${r.amount}</td>
+            <td class="p-3 text-slate-500">${r.note || "-"}</td>
+            <td class="p-3 text-right">${btn}</td>
+          </tr>`;
       }).join("");
     }
 
     window.addEventListener("online", () => flushQueue().then(() => syncFromSheets(true)));
     applyAuthUI();
-    if (session?.token) { viewAs = session.role === "ADMIN" ? "ADMIN" : session.role; startPolling(); syncFromSheets(true); }
+    if (session?.token) {
+      viewAs = session.role === "ADMIN" ? "ADMIN" : session.role;
+      startPolling();
+      syncFromSheets(true);
+    }
   </script>
 </body>
 </html>
