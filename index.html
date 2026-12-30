@@ -5,2405 +5,405 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OMBOR TIZIMI — KIA · HAVAL · CHANGAN · CHERY</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <style>
-    :root {
-      --bg-main: #090d16;
-      --bg-card: #111827;
-      --bg-soft: #1e293b;
-      --border-line: #334155;
-    }
-    body {
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg-main) 45%);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .panel-box {
-      background: rgba(17, 24, 39, 0.94);
-      border: 1px solid var(--border-line);
-      border-radius: 1rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-    }
-    .brand-kia { border-top: 4px solid #ef4444; }
-    .brand-haval { border-top: 4px solid #3b82f6; }
-    .brand-changan { border-top: 4px solid #10b981; }
-    .brand-chery { border-top: 4px solid #f59e0b; }
-    .btn-dark {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 0.7rem;
-      transition: 0.15s ease;
-    }
-    .btn-dark:hover { background: #334155; }
-    .btn-light {
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 0.7rem;
-      font-weight: 800;
-      transition: 0.15s ease;
-    }
-    .btn-light:hover { background: #e2e8f0; }
-    .btn-accent {
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #ffffff;
-      border-radius: 0.7rem;
-      font-weight: 800;
-      transition: 0.15s ease;
-    }
-    .btn-accent:hover { filter: brightness(1.08); }
-    .btn-warn {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #090d16;
-      border-radius: 0.7rem;
-      font-weight: 800;
-    }
-
-    /* ===== OQ (KUNDUZGI) REJIM — standart. html.theme-light bo'lganda ishlaydi ===== */
-    html { color-scheme: dark; }
-    html.theme-light { color-scheme: light; }
-    html.theme-light body {
-      background: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 45%);
-      color: #0f172a;
-    }
-    html.theme-light .panel-box {
-      background: #ffffff;
-      border-color: #e2e8f0;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
-    }
-    html.theme-light .btn-dark { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
-    html.theme-light .btn-dark:hover { background: #e2e8f0; }
-    html.theme-light .btn-light { background: #0f172a; color: #ffffff; }
-    html.theme-light .btn-light:hover { background: #1e293b; }
-
-    html.theme-light .bg-slate-950,
-    html.theme-light .bg-slate-950\/90 { background-color: #ffffff; }
-    html.theme-light .bg-slate-900,
-    html.theme-light .bg-slate-900\/90 { background-color: #f8fafc; }
-    html.theme-light .bg-slate-800,
-    html.theme-light .bg-slate-800\/80,
-    html.theme-light .hover\:bg-slate-800:hover,
-    html.theme-light .focus\:bg-slate-800:focus { background-color: #f1f5f9; }
-    html.theme-light .bg-black\/85,
-    html.theme-light .bg-black\/90 { background-color: rgba(15, 23, 42, 0.55); }
-
-    html.theme-light .text-white { color: #0f172a; }
-    html.theme-light .text-slate-200 { color: #1e293b; }
-    html.theme-light .text-slate-400 { color: #475569; }
-    html.theme-light .text-slate-500 { color: #64748b; }
-    html.theme-light .text-sky-300,
-    html.theme-light .hover\:text-sky-300:hover { color: #0369a1; }
-    html.theme-light .text-emerald-300 { color: #047857; }
-    html.theme-light .text-emerald-400 { color: #059669; }
-    html.theme-light .text-red-300,
-    html.theme-light .hover\:text-red-300:hover { color: #b91c1c; }
-    html.theme-light .text-red-400 { color: #dc2626; }
-    html.theme-light .text-amber-300 { color: #b45309; }
-    html.theme-light .text-amber-400 { color: #d97706; }
-    html.theme-light .text-blue-300 { color: #1d4ed8; }
-    html.theme-light .text-blue-400 { color: #2563eb; }
-
-    html.theme-light .border-slate-700,
-    html.theme-light .border-slate-700\/80 { border-color: #cbd5e1; }
-    html.theme-light .border-slate-800 { border-color: #e2e8f0; }
-    html.theme-light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
-
-    .berish-group-box {
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      background: rgba(15, 23, 42, 0.72);
-      border-radius: 0.85rem;
-      overflow: hidden;
-    }
-    .berish-group-head {
-      background: rgba(14, 165, 233, 0.14);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    html.theme-light .berish-group-box {
-      background: #f8fafc;
-      border-color: #38bdf8;
-    }
-    html.theme-light .berish-group-head {
-      background: #e0f2fe;
-      border-bottom-color: #7dd3fc;
-    }
+    body { background: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; }
+    .panel { background: #111827; border: 1px solid #334155; border-radius: 1rem; }
+    .btn { background: #1e293b; border: 1px solid #475569; border-radius: .65rem; padding: .45rem .8rem; font-size: .78rem; font-weight: 700; }
+    .btn:hover { background: #334155; }
+    .btn-blue { background: #2563eb; color: #fff; border-radius: .65rem; padding: .45rem .85rem; font-size: .78rem; font-weight: 800; }
+    .btn-green { background: #059669; color: #fff; border-radius: .65rem; padding: .4rem .75rem; font-size: .75rem; font-weight: 800; }
+    .btn-amber { background: #d97706; color: #090d16; border-radius: .65rem; padding: .4rem .75rem; font-size: .75rem; font-weight: 800; }
   </style>
-  <script>
-    try {
-      if (localStorage.getItem("OMBOR_THEME") !== "dark") document.documentElement.classList.add("theme-light");
-    } catch (e) {
-      document.documentElement.classList.add("theme-light");
-    }
-  </script>
 </head>
 <body class="min-h-screen p-3 md:p-6">
-  <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-5">
-
-    <!-- YUQORI PANEL VA SCHOTCHIKLAR -->
-    <header class="panel-box p-4 md:p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <button type="button" id="admin-drawer-btn" onclick="openAdminDrawer()"
-                  class="hidden btn-dark w-10 h-10 flex items-center justify-center text-lg font-black shrink-0"
-                  title="Admin menyu (3 chiziq)" aria-label="Admin menyu">☰</button>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="inline-block w-3 h-3 rounded-full bg-emerald-400"></span>
-              <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">OMBOR &amp; KASSA NAZORATI</h1>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">KIA · HAVAL · CHANGAN · CHERY — 4 ta alohida avtosalon qoldig‘i</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="role-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 border border-slate-700">
-            Rol: Mehmon (Faqat ko‘rish)
-          </span>
-          <span id="sync-status" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300 border border-slate-700">
-            Tayyor
-          </span>
-          <button type="button" onclick="openStocksView()" class="btn-accent px-3.5 py-1.5 text-xs">Qoldiqlarni ko‘rish</button>
-          <button type="button" onclick="syncFromSheets()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
-          <button type="button" onclick="exportToExcel()" class="btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
-          <button type="button" id="theme-btn" onclick="toggleTheme()" class="btn-dark px-3 py-1.5 text-xs font-bold" title="Oq / qorong‘i rejim">🌙 Tungi rejim</button>
-          <button type="button" id="auth-btn" onclick="openLoginModal()" class="btn-light px-4 py-1.5 text-xs">Kirish (Admin / Kassa)</button>
-        </div>
+  <div class="max-w-7xl mx-auto space-y-4">
+    <!-- HEADER -->
+    <header class="panel p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 id="t-title" class="text-xl font-black">OMBOR &amp; KASSA NAZORATI</h1>
+        <p class="text-xs text-slate-400">KIA · HAVAL · CHANGAN · CHERY</p>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="role-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300"></span>
+        <span id="sync-badge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-emerald-300"></span>
+        <span id="queue-badge" class="hidden text-xs px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40"></span>
 
-      <!-- SCHOTCHIKLAR -->
-      <div id="counters-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <button type="button" id="btn-sync" onclick="manualSync()" class="hidden btn">Sinxronlash</button>
+        <button type="button" id="btn-excel" onclick="exportExcel()" class="hidden btn">Excel</button>
+        <button type="button" onclick="toggleLang()" id="btn-lang" class="btn">RU / UZ</button>
+        <button type="button" id="btn-auth" onclick="openLogin()" class="btn-blue">Kirish</button>
+      </div>
     </header>
 
-    <!-- TEZKOR ADMIN TUGMALARI -->
-    <section id="admin-quick-bar" class="hidden panel-box px-4 py-3 border-sky-500/40">
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="focusGiveModal()" class="btn-accent px-4 py-2 text-xs md:text-sm">
-            1. Ishchiga Tovar Berish
-          </button>
-          <button type="button" onclick="openAddProductModal()" class="btn-dark px-3.5 py-2 text-xs md:text-sm font-bold">
-            + Yangi Tovar Qo‘shish
-          </button>
-        </div>
-      </div>
+    <!-- ADMIN TEZKOR PANEL -->
+    <section id="admin-bar" class="hidden panel p-4 flex flex-wrap items-end gap-3">
+      <select id="give-brand" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+        <option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option>
+      </select>
+      <select id="give-worker" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs"></select>
+      <select id="give-product" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs min-w-[220px]"></select>
+      <input id="give-qty" type="number" min="1" value="1" class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+      <input id="give-amount" type="number" min="0" placeholder="Summa" class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs" />
+      <button type="button" onclick="giveItem()" class="btn-blue" id="t-give">Ishchiga berish</button>
     </section>
 
-    <!-- CHAP BURCHAKDAGI 3 CHIZIQLI ADMIN DRAWER -->
-    <div id="admin-drawer" class="hidden fixed inset-0 z-50 flex">
-      <div class="fixed inset-0 bg-black/75" onclick="closeAdminDrawer()"></div>
-      <aside class="relative z-10 w-full max-w-md h-full panel-box rounded-none border-r border-sky-500/50 p-5 overflow-y-auto space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div>
-            <h2 class="text-base font-black text-sky-300">ADMIN BOSHQARUV MENYUSI</h2>
-            <p class="text-[11px] text-slate-400">Bo‘limlar va sozlamalar</p>
-          </div>
-          <button type="button" onclick="closeAdminDrawer()" class="btn-dark px-3 py-1.5 text-xs font-bold">✕ Yopish</button>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-[11px] font-black uppercase tracking-wider text-slate-400">1. Tezkor amallar</div>
-          <div class="grid grid-cols-1 gap-2">
-            <button type="button" onclick="closeAdminDrawer(); focusGiveModal();" class="btn-accent w-full py-2.5 text-xs">
-              1. Ishchiga Tovar Berish
-            </button>
-            <button type="button" onclick="closeAdminDrawer(); openAddProductModal();" class="btn-dark w-full py-2.5 text-xs font-bold">
-              + Yangi Tovar Qo‘shish
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-black text-white uppercase">2. Ishchilar Ro‘yxati</h3>
-            <span class="text-[10px] text-slate-400">Oldindan kiritilgan</span>
-          </div>
-          <div class="flex gap-2">
-            <input id="new-worker-name" type="text" placeholder="Yangi ishchi ism-familiyasi..."
-                   onkeydown="if (event.key === 'Enter') addWorker()"
-                   class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-            <button type="button" onclick="addWorker()" class="btn-accent px-3 py-2 text-xs">
-              + Qo‘shish
-            </button>
-          </div>
-          <div id="workers-list" class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto pt-1"></div>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-black text-white uppercase">3. Qo‘shimcha bo‘limlar</h3>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Kengaytiriladigan</span>
-          </div>
-          <button type="button" onclick="closeAdminDrawer(); document.getElementById('kassa-panel')?.scrollIntoView({behavior:'smooth'});"
-                  class="btn-dark w-full py-2 text-xs font-bold text-left px-3">
-            💰 Kassa — kim nima oldi
-          </button>
-          <button type="button" onclick="closeAdminDrawer(); exportToExcel();"
-                  class="btn-dark w-full py-2 text-xs font-bold text-left px-3">
-            📊 Excel hisobotni yuklash
-          </button>
-          <button type="button" onclick="closeAdminDrawer(); openStocksView();"
-                  class="btn-dark w-full py-2 text-xs font-bold text-left px-3">
-            📦 4 ta ombor qoldiqlari
-          </button>
-        </div>
-      </aside>
-    </div>
-
-    <!-- KASSA VA QARZ NAZORATI (KASSA VA ADMIN UCHUN KO'RINADI) -->
-    <section id="kassa-panel" class="hidden panel-box p-5 space-y-4 border-amber-500/40">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-black text-amber-300">KASSA — KIM NIMA OLDI</h2>
-          <p id="kassa-subtitle" class="text-xs text-slate-400">Ishchilarga berilgan tovarlar ro‘yxati · Admin tahrirlashi va o‘chirishi mumkin</p>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="setKassaTab('ALL')" id="tab-kassa-ALL" class="btn-accent px-3 py-1.5 text-xs">Barcha olinganlar</button>
-          <button type="button" onclick="setKassaTab('TODAY')" id="tab-kassa-TODAY" class="btn-dark px-3 py-1.5 text-xs font-bold">Bugungi</button>
-        </div>
+    <!-- KASSA PANELI: BUGUNGI BERILGANLAR + QARZ + TO'LANGAN -->
+    <section id="kassa-panel" class="hidden panel p-4 space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="setKassaTab('TODAY')" id="tab-TODAY" class="btn-blue">Bugungi berilganlar</button>
+        <button type="button" onclick="setKassaTab('DEBT')" id="tab-DEBT" class="btn">Qarz bo‘limi</button>
+        <button type="button" onclick="setKassaTab('PAID')" id="tab-PAID" class="btn">To‘langan</button>
       </div>
-
-      <!-- KASSA FILTRLARI -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Brend</label>
-          <select id="kassa-filter-brand" onchange="renderKassa()"
-                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <option value="ALL">Barcha brendlar</option>
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Kim oldi / Xodim</label>
-          <select id="kassa-filter-person" onchange="renderKassa()"
-                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <option value="ALL">Barcha xodimlar</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Sanadan (Dan)</label>
-          <input id="kassa-filter-from" type="date" onchange="onKassaDateRangeChange('from')"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Sanagacha (Gacha)</label>
-          <input id="kassa-filter-to" type="date" onchange="onKassaDateRangeChange('to')"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-        </div>
-        <div class="flex items-end">
-          <button type="button" onclick="resetKassaFilters()" class="btn-dark w-full py-1.5 text-xs font-bold">
-            Filtrlarni tozalash
-          </button>
-        </div>
-      </div>
-
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-800 text-xs text-slate-400">
-              <th class="p-3">Sana / Vaqt</th>
-              <th class="p-3">Brend</th>
-              <th class="p-3">Kim oldi</th>
-              <th class="p-3">Mahsulot &amp; Artikul</th>
-              <th class="p-3">Soni</th>
-              <th class="p-3">Summa</th>
-              <th class="p-3">Izoh</th>
-              <th id="kassa-th-actions" class="p-3 text-right">Amallar</th>
+            <tr class="border-b border-slate-800 text-slate-400">
+              <th class="p-2">Sana</th>
+              <th class="p-2">Ishchi</th>
+              <th class="p-2">Tovar</th>
+              <th class="p-2">Jami / To‘langan</th>
+              <th class="p-2">Summa</th>
+              <th class="p-2 text-right">Amal</th>
             </tr>
           </thead>
-          <tbody id="kassa-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
+          <tbody id="kassa-tbody" class="divide-y divide-slate-800"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- AMALIYOTLAR JURNALI -->
-    <section id="opslog-section" class="panel-box p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-black text-white">Oxirgi chiqib ketgan tovarlar va amallar tarixi</h2>
-          <p id="opslog-subtitle" class="text-xs text-slate-400">Bugun chiqib ketgan tovarlar · 00:00 da yangi kunga tozalanadi</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="setOpsTab('OUT')" id="tab-ops-OUT" class="btn-accent px-3 py-1.5 text-xs">Chiqib ketganlar (Bugun)</button>
-          <button type="button" onclick="setOpsTab('ALL')" id="tab-ops-ALL" class="btn-dark px-3 py-1.5 text-xs font-bold">Barcha amallar</button>
-        </div>
-      </div>
-
-      <div id="ops-filters-bar" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Sanadan (Dan)</label>
-          <input id="ops-filter-date-from" type="date" onchange="onOpsDateRangeChange('from')"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Sanagacha (Gacha)</label>
-          <input id="ops-filter-date-to" type="date" onchange="onOpsDateRangeChange('to')"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Kim oldi / Xodim</label>
-          <select id="ops-filter-person" onchange="renderOpsLog()"
-                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <option value="ALL">Barcha xodimlar</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Brend</label>
-          <select id="ops-filter-brand" onchange="renderOpsLog()"
-                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <option value="ALL">Barcha brendlar</option>
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Amal turi</label>
-          <select id="ops-filter-type" onchange="renderOpsLog()"
-                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-            <option value="ALL">Barcha amallar</option>
-            <option value="BERISH">BERISH</option>
-            <option value="KIRIM">KIRIM</option>
-            <option value="VOZVRAT">VOZVRAT</option>
-            <option value="CHIQIM">CHIQIM</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <button type="button" onclick="resetOpsFilters()" class="btn-dark w-full py-1.5 text-xs font-bold">
-            Filtrlarni tozalash
-          </button>
-        </div>
-      </div>
-
-      <div id="opslog-container" class="space-y-3"></div>
-    </section>
-
-    <!-- 4 TA SALON OMBORI -->
-    <section id="stocks-section" class="space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="panel-box brand-kia p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-black text-red-400 shrink-0">KIA OMBORI</h3>
-            <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-KIA" name="stock-search-kia" type="text" autocomplete="search"
-                     placeholder="Pult / artikul / nom..."
-                     oninput="onBrandSearchInput('KIA')" onfocus="onBrandSearchInput('KIA')"
-                     onblur="hideBrandSuggest('KIA')"
-                     onkeydown="onBrandSearchKey(event, 'KIA')"
-                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-400" />
-              <div id="brand-suggest-KIA" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-slate-900 border border-red-400/60 rounded-xl shadow-xl"></div>
-            </div>
-            <span id="count-KIA" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-300 shrink-0">0 ta</span>
-          </div>
-          <div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="panel-box brand-haval p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-black text-blue-400 shrink-0">HAVAL OMBORI</h3>
-            <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-HAVAL" name="stock-search-haval" type="text" autocomplete="search"
-                     placeholder="Pult / artikul / nom..."
-                     oninput="onBrandSearchInput('HAVAL')" onfocus="onBrandSearchInput('HAVAL')"
-                     onblur="hideBrandSuggest('HAVAL')"
-                     onkeydown="onBrandSearchKey(event, 'HAVAL')"
-                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-blue-400" />
-              <div id="brand-suggest-HAVAL" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-slate-900 border border-blue-400/60 rounded-xl shadow-xl"></div>
-            </div>
-            <span id="count-HAVAL" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 shrink-0">0 ta</span>
-          </div>
-          <div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="panel-box brand-changan p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-black text-emerald-400 shrink-0">CHANGAN OMBORI</h3>
-            <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-CHANGAN" name="stock-search-changan" type="text" autocomplete="search"
-                     placeholder="Pult / artikul / nom..."
-                     oninput="onBrandSearchInput('CHANGAN')" onfocus="onBrandSearchInput('CHANGAN')"
-                     onblur="hideBrandSuggest('CHANGAN')"
-                     onkeydown="onBrandSearchKey(event, 'CHANGAN')"
-                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-emerald-400" />
-              <div id="brand-suggest-CHANGAN" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-slate-900 border border-emerald-400/60 rounded-xl shadow-xl"></div>
-            </div>
-            <span id="count-CHANGAN" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 shrink-0">0 ta</span>
-          </div>
-          <div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-        </div>
-
-        <div class="panel-box brand-chery p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-black text-amber-400 shrink-0">CHERY OMBORI</h3>
-            <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-CHERY" name="stock-search-chery" type="text" autocomplete="search"
-                     placeholder="Pult / artikul / nom..."
-                     oninput="onBrandSearchInput('CHERY')" onfocus="onBrandSearchInput('CHERY')"
-                     onblur="hideBrandSuggest('CHERY')"
-                     onkeydown="onBrandSearchKey(event, 'CHERY')"
-                     class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
-              <div id="brand-suggest-CHERY" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-slate-900 border border-amber-400/60 rounded-xl shadow-xl"></div>
-            </div>
-            <span id="count-CHERY" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 shrink-0">0 ta</span>
-          </div>
-          <div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-    </section>
+    <!-- 4 TA OMBOR OSTATKASI (HAMMA KO'RADI) -->
+    <section id="stocks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
   </div>
 
   <!-- LOGIN MODAL -->
-  <div id="login-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="panel-box max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-black text-white">Tizimga Kirish</h3>
-        <button type="button" onclick="closeLoginModal()" class="hidden btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Login (admin yoki kassa)</label>
-          <input type="text" id="login-user" name="username" autocomplete="username" placeholder="admin yoki kassa"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Parol</label>
-          <input type="password" id="login-pass" name="password" autocomplete="current-password" placeholder="Parolni kiriting"
-                 onkeydown="if (event.key === 'Enter') doLogin()"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
-        </div>
-        <p id="login-error" class="text-xs text-red-400 hidden">Login yoki parol noto‘g‘ri!</p>
-        <button type="button" id="login-submit" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- YANGI TOVAR QO'SHISH / KIRIM MODALI -->
-  <div id="add-product-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="panel-box max-w-2xl w-full p-5 md:p-6 space-y-3 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-        <div>
-          <h3 class="text-lg font-black text-white">Yangi Tovar Qo‘shish / Kirim</h3>
-          <p class="text-[11px] text-slate-400">Bazadagi tovarga yozilgan son eski qoldiqqa qo‘shiladi · Pultda har skanerda +1</p>
-        </div>
-        <button type="button" onclick="closeAddProductModal()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yopish</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <select id="np-brand" onchange="onNpBrandChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-          <option value="KIA">KIA</option>
-          <option value="HAVAL">HAVAL</option>
-          <option value="CHANGAN">CHANGAN</option>
-          <option value="CHERY">CHERY</option>
-        </select>
-        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
-          <label class="flex items-center gap-2 text-xs font-bold text-sky-300 cursor-pointer">
-            <input id="np-gun-auto" type="checkbox" checked class="rounded" />
-            Pultda avtomatik +1
-          </label>
-          <button type="button" onclick="focusNpGun()" class="text-[11px] font-extrabold text-amber-300 underline">Pult fokus</button>
-        </div>
-      </div>
-
-      <div class="bg-slate-900/90 border border-sky-500/50 rounded-xl p-2.5 space-y-1.5">
-        <input id="np-gun-input" type="text" autocomplete="off"
-               placeholder="Skaner pult bilan QR / shtrix-kodni shu yerga uring (har urishda +1)..."
-               onkeydown="if (event.key === 'Enter') { event.preventDefault(); handleNpGunScan(this.value); this.value = ''; }"
-               class="w-full bg-slate-950 border border-sky-500/70 rounded-lg px-3 py-2 text-sm text-white focus:outline-none" />
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div class="relative">
-          <input id="np-name" type="text" placeholder="Tovar nomi (yozing — bazadan topadi)" autocomplete="off"
-                 oninput="onNpFieldInput('name')" onfocus="onNpFieldInput('name')" onblur="hideNpSuggest('name')"
-                 onkeydown="onNpFieldKey(event, 'name')"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          <div id="np-name-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-64 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
-        </div>
-        <div class="relative">
-          <input id="np-artikul" type="text" placeholder="Artikul (yozing — bazadan topadi)" autocomplete="off"
-                 oninput="onNpFieldInput('artikul')" onfocus="onNpFieldInput('artikul')" onblur="hideNpSuggest('artikul')"
-                 onkeydown="onNpFieldKey(event, 'artikul')"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          <div id="np-artikul-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-64 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
-        </div>
-      </div>
-
-      <div id="np-selected-info" class="hidden"></div>
-
-      <div class="flex flex-wrap gap-2">
-        <input id="np-barcode" type="text" placeholder="Shtrix-kod / QR" autocomplete="off"
-               onkeydown="if (event.key === 'Enter') { event.preventDefault(); onNpBarcodeEntered(); }"
-               onchange="onNpBarcodeEntered()" class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        <button type="button" onclick="openCameraScanner('np')" class="btn-dark px-3 py-2 text-xs font-bold">Kamera</button>
-        <button type="button" onclick="generateCodeForNewProduct()" class="btn-warn px-3 py-2 text-xs">QR/Kod</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-        <div class="sm:col-span-6">
-          <label id="np-stock-label" class="block text-[11px] text-slate-400 mb-1">Qo‘shiladigan soni (eski qoldiqqa qo‘shiladi)</label>
-          <input id="np-stock" type="number" min="1" value="1" placeholder="Soni" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-        <div class="sm:col-span-6">
-          <button type="button" onclick="addCurrentToNpCart()" class="btn-accent w-full py-2 text-xs">+ Ro‘yxatga qo‘shish (bir nechta tovar)</button>
-        </div>
-      </div>
-
-      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="text-slate-400 font-bold">Qo‘shiladigan tovarlar ro‘yxati</span>
-          <span id="np-cart-count" class="font-black text-emerald-300">0 xil · 0 dona</span>
-        </div>
-        <div id="np-cart-list" class="space-y-1.5 max-h-44 overflow-y-auto text-sm"></div>
-        <div class="flex justify-end">
-          <button type="button" id="np-clear-all-btn" onclick="clearNpCart()"
-                  class="hidden px-3 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold">
-            🗑️ Hammasini o‘chirish
-          </button>
-        </div>
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" id="np-submit" onclick="submitNewProduct()" class="btn-light flex-1 py-2.5 text-sm">Saqlash va Qoldiqqa Qo‘shish</button>
-        <button type="button" onclick="closeAddProductModal()" class="btn-dark px-5 py-2.5 text-sm font-bold">Bekor</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- KAMERA SKANER MODALI -->
-  <div id="camera-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
-    <div class="panel-box max-w-md w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="camera-title" class="text-lg font-black text-white">Shtrix-kod / QR Skaner</h3>
-        <button type="button" onclick="closeCameraScanner()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
-      </div>
-      <p id="camera-subtitle" class="hidden text-xs text-amber-300 font-bold"></p>
-      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
-      <p id="camera-status" class="text-xs text-slate-400 text-center">Kamerani shtrix-kod yoki QR kodga qarating...</p>
+  <div id="login-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div class="panel p-5 w-full max-w-sm space-y-3">
+      <h2 id="t-login" class="text-lg font-black">Kirish</h2>
+      <input id="login-user" type="text" placeholder="Login (admin / kassa)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <input id="login-pass" type="password" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <p id="login-err" class="text-xs text-red-400 hidden"></p>
       <div class="flex gap-2">
-        <input id="camera-manual" type="text" autocomplete="off" placeholder="Yoki kodni yozing / skaner pult bilan o‘qing"
-               onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitManualCode(); }"
-               class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        <button type="button" onclick="submitManualCode()" class="btn-light px-3 py-2 text-xs">OK</button>
-      </div>
-      <button type="button" id="camera-gen-btn" onclick="generateReplacementCode()" class="hidden btn-warn w-full py-2 text-xs">
-        Yoki yangi QR kod yaratish (keyin chop etiladi)
-      </button>
-    </div>
-  </div>
-
-  <!-- YORLIQ (40x30 MM) KO'RISH VA CHOP ETISH OYNASI -->
-  <div id="label-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="panel-box max-w-2xl w-full p-5 md:p-6 space-y-4 max-h-[95vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-lg md:text-xl font-black text-white">Yorliq chop etish</h3>
-          <p class="text-xs text-slate-400">O‘lcham: <b class="text-amber-300">40 × 30 mm</b> · pastda kattalashtirilgan ko‘rinishi</p>
-        </div>
-        <button type="button" onclick="closeLabelModal()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yopish</button>
-      </div>
-
-      <div class="rounded-2xl bg-slate-200 p-4 md:p-6 flex items-center justify-center overflow-x-auto">
-        <div id="label-preview" class="shadow-2xl" style="zoom: 2.6;"></div>
-      </div>
-
-      <div class="flex flex-wrap items-end gap-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Nechta yorliq</label>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="changeLabelCopies(-1)" class="btn-dark w-10 h-10 text-lg font-black">−</button>
-            <input id="label-copies" type="number" min="1" max="50" value="1"
-                   class="w-16 h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-white font-bold" />
-            <button type="button" onclick="changeLabelCopies(1)" class="btn-dark w-10 h-10 text-lg font-black">+</button>
-          </div>
-        </div>
-        <button type="button" onclick="printCurrentLabel()" class="btn-accent flex-1 min-w-[180px] h-10 text-sm">🖨 Chop etish (40×30)</button>
-        <button type="button" onclick="openLabelInTab()" class="btn-dark h-10 px-4 text-xs font-bold">Yangi oynada ochish</button>
+        <button type="button" onclick="doLogin()" class="btn-blue flex-1">OK</button>
+        <button type="button" onclick="closeLogin()" class="btn">X</button>
       </div>
     </div>
   </div>
-
-  <!-- ALOHIDA ISHCHIGA TOVAR BERISH MODALI -->
-  <div id="give-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="panel-box max-w-2xl w-full p-5 md:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-lg md:text-xl font-black text-sky-300">ISHCHIGA TOVAR BERISH</h3>
-          <p class="text-xs text-slate-400">Alohida oyna · Pult bilan har skanerda avtomatik +1 qo‘shiladi</p>
-        </div>
-        <button type="button" onclick="closeGiveModal()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yopish</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Ishchini tanlang *</label>
-          <select id="give-worker" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="">Ishchini tanlang...</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Brend (qidiruv uchun)</label>
-          <select id="give-brand" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="ALL">Barcha 4 salon</option>
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="bg-slate-900/90 border border-sky-500/50 rounded-xl p-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="flex items-center gap-2 text-xs font-extrabold text-sky-300 cursor-pointer">
-            <input id="give-gun-auto" type="checkbox" checked class="rounded" />
-            Pult bilan o‘qiganda avtomatik +1 qo‘shsin
-          </label>
-          <button type="button" onclick="focusGiveGun()" class="btn-dark px-2.5 py-1 text-xs font-bold">Pult maydoniga fokus</button>
-        </div>
-        <input id="give-gun-input" type="text" autocomplete="off"
-               placeholder="Skaner pult bilan shu yerga o‘qing (har o‘qishda +1)..."
-               onkeydown="if (event.key === 'Enter') { event.preventDefault(); handleGiveGunScan(this.value); this.value = ''; }"
-               class="w-full bg-slate-950 border border-sky-500/70 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none" />
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-        <div class="sm:col-span-7 relative">
-          <label class="block text-xs text-slate-400 mb-1">Qo‘lda qidirish (artikul yoki nomi)</label>
-          <input id="give-search" type="text" autocomplete="off"
-                 placeholder="Masalan: 26350 yoki moy filtri..."
-                 oninput="renderGiveSuggest()" onfocus="renderGiveSuggest()"
-                 onblur="setTimeout(() => document.getElementById('give-suggest')?.classList.add('hidden'), 150)"
-                 onkeydown="if (event.key === 'Enter') { event.preventDefault(); addManualToGiveCart(); }"
-                 class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-          <div id="give-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-56 overflow-y-auto bg-slate-900 border border-sky-500/50 rounded-xl shadow-xl"></div>
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs text-slate-400 mb-1">Soni</label>
-          <input id="give-qty" type="number" min="1" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white text-center" />
-        </div>
-        <div class="sm:col-span-3 flex gap-1.5">
-          <button type="button" onclick="addManualToGiveCart()" class="btn-accent flex-1 py-2 text-xs">+ Qo‘shish</button>
-          <button type="button" onclick="openCameraScanner('give', 'Ishchiga berish — skaner')" class="btn-dark px-2.5 py-2 text-xs font-bold">Kamera</button>
-        </div>
-      </div>
-
-      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="text-slate-400 font-bold">Beriladigan tovarlar ro‘yxati</span>
-          <span id="give-total-count" class="font-black text-sky-300">0 xil · 0 dona</span>
-        </div>
-        <div id="give-cart-list" class="space-y-1.5 max-h-56 overflow-y-auto text-sm"></div>
-        <div class="flex justify-end pt-1">
-          <button type="button" id="give-clear-all-btn" onclick="clearGiveCart()"
-                  class="hidden px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
-            🗑️ Hammasini o‘chirish
-          </button>
-        </div>
-      </div>
-
-      <input id="give-note" type="text" placeholder="Izoh (ixtiyoriy)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="submitGiveCart()" class="btn-light flex-1 py-2.5 text-sm">Tasdiqlash va Ishchiga Berish</button>
-        <button type="button" onclick="closeGiveModal()" class="btn-dark px-5 py-2.5 text-sm font-bold">Bekor</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- KASSA YOZUVINI TAHRIRLASH MODALI (FAQAT ADMIN) -->
-  <div id="kassa-edit-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="panel-box max-w-lg w-full p-5 md:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-lg font-black text-amber-300">KASSA YOZUVINI TAHRIRLASH</h3>
-          <p class="text-xs text-slate-400">O‘tgan kunlardagi xatolarni tuzatish · Qoldiq avtomatik qayta hisoblanadi</p>
-        </div>
-        <button type="button" onclick="closeKassaEditModal()" class="btn-dark px-3 py-1.5 text-xs font-bold">Yopish</button>
-      </div>
-      <input type="hidden" id="ke-id" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Brend</label>
-          <select id="ke-brand" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-            <option value="KIA">KIA</option>
-            <option value="HAVAL">HAVAL</option>
-            <option value="CHANGAN">CHANGAN</option>
-            <option value="CHERY">CHERY</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Kim oldi / Xodim</label>
-          <select id="ke-person" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Sana</label>
-          <input id="ke-date" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Vaqt</label>
-          <input id="ke-time" type="text" placeholder="HH:MM:SS" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Soni (dona)</label>
-          <input id="ke-qty" type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Summa</label>
-          <input id="ke-amount" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        </div>
-      </div>
-      <div class="text-xs text-slate-400 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
-        Mahsulot: <span id="ke-item-label" class="font-bold text-white"></span>
-      </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">Izoh</label>
-        <input id="ke-note" type="text" placeholder="Izoh (ixtiyoriy)"
-               class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-      </div>
-      <label class="flex items-center gap-2 text-xs text-emerald-300 font-bold cursor-pointer">
-        <input id="ke-adjust-stock" type="checkbox" checked class="rounded" />
-        Son o‘zgarsa, ombor qoldig‘ini ham farqiga qarab tuzatish
-      </label>
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="saveKassaEdit()" class="btn-accent flex-1 py-2.5 text-sm">Saqlash va Tuzatish</button>
-        <button type="button" onclick="closeKassaEditModal()" class="btn-dark px-5 py-2.5 text-sm font-bold">Bekor</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST XABARNOMA -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-500 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx6mzzIEcwXfCeCZwrWkF4mj-0hf2QsJesnzct3I9RdhzGPsvA8QyVH9VtFzu4wVRLN/exec";
-    const STORAGE_KEY = "OMBOR_4SALON_V2";
-    const PENDING_KEY = "OMBOR_PENDING_OPS_V1";
-    const FAILED_KEY = "OMBOR_FAILED_OPS_V1";
-    const SESSION_KEY = "OMBOR_SESSION_V1";
+    const GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+    const BRANDS = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
 
-    const DEFAULT_WORKERS = [
-      "UMIRBEK", "FERUZ", "JAVLON", "SHERALI", "SUXROB",
-      "HAYITBOY", "JAMSHID", "XASANBOY", "AKBAR", "ELYOR", "SAID", "SHOXRUX"
-    ];
-
-    const DEFAULT_PRODUCTS = [
-      { id: "K-1", brand: "KIA", name: "Moy filtri KIA K5 / Sportage", artikul: "26350-2S000", barcode: "8809001001", stock: 14 },
-      { id: "K-2", brand: "KIA", name: "Havo filtri KIA Cerato", artikul: "28113-M7000", barcode: "8809001002", stock: 2 },
-      { id: "H-1", brand: "HAVAL", name: "Tormoz kolodkasi oldi HAVAL Jolion", artikul: "3501100XKW08A", barcode: "6921002001", stock: 9 },
-      { id: "H-2", brand: "HAVAL", name: "Salon filtri HAVAL H6", artikul: "8104300XKV01A", barcode: "6921002002", stock: 0 },
-      { id: "C-1", brand: "CHANGAN", name: "Svecha komplekt CHANGAN UNI-K", artikul: "1017100-MK01", barcode: "6931003001", stock: 18 },
-      { id: "C-2", brand: "CHANGAN", name: "Antifriz G12+ 5L", artikul: "AF-CHG-5L", barcode: "6931003002", stock: 6 },
-      { id: "CH-1", brand: "CHERY", name: "Moy filtri CHERY Tiggo 7 Pro", artikul: "480-1012010", barcode: "6941004001", stock: 11 },
-      { id: "CH-2", brand: "CHERY", name: "Dvigatel moyi 5W-30 4L", artikul: "CH-OIL-5W30", barcode: "6941004002", stock: 1 }
-    ];
-
-    let state = loadLocalState();
-    let currentUser = loadSession();
-    let kassaTab = "ALL";
-    let html5QrScanner = null;
-    let cameraTarget = "search";
-    let cameraHandled = false;
-
-    function byId(id) { return document.getElementById(id); }
-    function valOf(id, fallback = "") { const el = byId(id); return el ? el.value : fallback; }
-    function setVal(id, v) { const el = byId(id); if (el) el.value = v; }
-    function toSafeInt(v, fallback = 0) {
-      const n = Number(v);
-      return Number.isFinite(n) ? Math.trunc(n) : fallback;
-    }
-    function toSafeMoney(v, fallback = 0) {
-      const n = Number(v);
-      return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : fallback;
-    }
-    function findProductById(id) {
-      return id ? state.products.find(p => String(p.id) === String(id)) || null : null;
-    }
-    function newOpId(prefix = "op") {
-      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    }
-
-    function todayStr() {
-      const d = new Date();
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
-
-    function showToast(msg, isError) {
-      const el = document.getElementById("toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.toggle("bg-emerald-500", !isError);
-      el.classList.toggle("bg-red-500", !!isError);
-      el.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), isError ? 4500 : 2200);
-    }
-
-    function normKey(v) {
-      const s = String(v == null ? "" : v).trim().toLowerCase();
-      return s === "-" ? "" : s;
-    }
-
-    function findLocalProduct(brand, { barcode, artikul, name }) {
-      const inBrand = state.products.filter(p => p.brand === brand);
-      const bc = normKey(barcode), a = normKey(artikul), n = normKey(name);
-      return (bc && inBrand.find(p => normKey(p.barcode) === bc)) ||
-             (a && inBrand.find(p => normKey(p.artikul) === a)) ||
-             (n && inBrand.find(p => normKey(p.name) === n)) ||
-             null;
-    }
-
-    function findByAnyCode(code) {
-      const c = normKey(code);
-      if (!c) return null;
-      const compact = c.replace(/[\s-]/g, "");
-      return state.products.find(p => normKey(p.barcode) === c) ||
-             state.products.find(p => normKey(p.artikul) === c) ||
-             (compact && state.products.find(p => normKey(p.artikul).replace(/[\s-]/g, "") === compact)) ||
-             null;
-    }
-
-    function escHtml(v) {
-      return String(v == null ? "" : v)
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    }
-
-    function searchProducts(q, field, brand) {
-      const qc = q.replace(/[\s-]/g, "");
-      const scored = [];
-      state.products.forEach(p => {
-        const n = normKey(p.name);
-        const a = normKey(p.artikul).replace(/[\s-]/g, "");
-        const bc = normKey(p.barcode);
-        let s = -1;
-        if (field === "artikul") {
-          if (a === qc || bc === q) s = 5;
-          else if (a.startsWith(qc)) s = 4;
-          else if (qc && a.includes(qc)) s = 3;
-          else if (n.includes(q)) s = 1;
-        } else {
-          if (n === q) s = 5;
-          else if (n.startsWith(q)) s = 4;
-          else if (n.includes(q)) s = 3;
-          else if (qc && a.includes(qc)) s = 1;
-        }
-        if (s >= 0) scored.push({ p, s: s + (p.brand === brand ? 0.5 : 0) });
-      });
-      scored.sort((x, y) => y.s - x.s);
-      return scored.slice(0, 10).map(x => x.p);
-    }
-
-    function suggestListHtml(list, selectFn, emptyText) {
-      if (!list.length) return `<div class="px-3 py-2 text-xs text-slate-500">${escHtml(emptyText)}</div>`;
-      return list.map(p => {
-        const stockNum = Number(p.stock || 0);
-        return `
-          <button type="button" onmousedown="event.preventDefault(); ${selectFn}('${escHtml(p.id)}')"
-                  class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800 focus:bg-slate-800">
-            <div class="text-sm font-bold text-white">${escHtml(p.name)}</div>
-            <div class="text-[11px] text-slate-400">
-              <span class="font-bold text-sky-300">${escHtml(p.brand)}</span> ·
-              Artikul: ${escHtml(p.artikul)} ·
-              <span class="${stockNum > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${stockNum} dona</span>
-            </div>
-          </button>`;
-      }).join("");
-    }
-
-    function openStocksView() {
-      const sec = document.getElementById("stocks-section");
-      if (sec) {
-        sec.classList.remove("hidden");
-        sec.scrollIntoView({ behavior: "smooth" });
+    const I18N = {
+      uz: {
+        title: "OMBOR & KASSA NAZORATI",
+        guest: "Mehmon (Faqat qoldiq)",
+        kassa: "Kassa",
+        admin: "Admin",
+        login: "Kirish",
+        logout: "Chiqish",
+        give: "Ishchiga berish",
+        tabToday: "Bugungi berilganlar",
+        tabDebt: "Qarz bo‘limi",
+        tabPaid: "To‘langan",
+        payBtn: "To‘landi",
+        debtPaidBtn: "Qarz to‘landi",
+        synced: "Sinxron (5s)",
+        offline: "Offline navbat",
+        guardWarn: "Qo‘riqchi: qoldiq o‘zgardi, yangilandi",
+        badLogin: "Login yoki parol noto‘g‘ri"
+      },
+      ru: {
+        title: "КОНТРОЛЬ СКЛАДА И КАССЫ",
+        guest: "Гость (Только остатки)",
+        kassa: "Касса",
+        admin: "Админ",
+        login: "Войти",
+        logout: "Выйти",
+        give: "Выдать сотруднику",
+        tabToday: "Выдано сегодня",
+        tabDebt: "Долги",
+        tabPaid: "Оплачено",
+        payBtn: "Оплачено",
+        debtPaidBtn: "Долг оплачен",
+        synced: "Синхр. (5с)",
+        offline: "Офлайн-очередь",
+        guardWarn: "Страж: остатки обновлены",
+        badLogin: "Неверный логин или пароль"
       }
-      document.getElementById("search-input")?.focus();
+    };
+
+    let lang = localStorage.getItem("OMBOR_LANG") || "uz";
+    let session = JSON.parse(localStorage.getItem("OMBOR_SESSION") || "null");
+    let state = { today: "", stockGuard: "", products: [], workers: [], records: [], opsLog: [] };
+    let queue = JSON.parse(localStorage.getItem("OMBOR_QUEUE") || "[]");
+    let kassaTab = "TODAY";
+    let syncing = false;
+
+    function t(key) { return (I18N[lang] && I18N[lang][key]) || key; }
+
+    function toggleLang() {
+      lang = lang === "uz" ? "ru" : "uz";
+      localStorage.setItem("OMBOR_LANG", lang);
+      renderAll();
     }
 
-    function copyText(text, label) {
-      if (!text || text === "-") {
-        showToast("Nusxalash uchun ma'lumot yo'q");
-        return;
+    function saveQueue() {
+      localStorage.setItem("OMBOR_QUEUE", JSON.stringify(queue));
+      const el = document.getElementById("queue-badge");
+      if (queue.length > 0) {
+        el.textContent = `${t("offline")}: ${queue.length}`;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
       }
-      navigator.clipboard?.writeText(text).catch(() => {});
-      showToast(label + " nusxalandi");
     }
 
-    function copyBoth(name, artikul) {
-      const combined = `${name || ""} | Artikul: ${artikul || "-"}`.trim();
-      navigator.clipboard?.writeText(combined).catch(() => {});
-      showToast("Nomi va artikul nusxalandi");
-    }
-
-    function normalizeStateShape(p) {
-      const products = Array.isArray(p.products) && p.products.length ? p.products : DEFAULT_PRODUCTS.slice();
-      const workers = Array.isArray(p.workers) && p.workers.length ? p.workers : DEFAULT_WORKERS.slice();
-      const records = Array.isArray(p.records) ? p.records : [];
-      const opsLog = Array.isArray(p.opsLog) ? p.opsLog : [];
-      records.forEach((r, i) => {
-        if (!r.id) r.id = "R-LEG-" + i + "-" + normalizeLogDate(r.date) + "-" + String(r.time || "").replace(/:/g, "");
-        r.qty = Math.max(0, toSafeInt(r.qty, 0));
-        r.amount = toSafeMoney(r.amount, 0);
-        r.note = String(r.note || "");
-      });
-      opsLog.forEach((o, i) => {
-        if (!o.id) o.id = "L-LEG-" + i + "-" + normalizeLogDate(o.date) + "-" + String(o.time || "").replace(/:/g, "");
-        o.qty = Math.max(0, toSafeInt(o.qty, 0));
-      });
-      return { products, workers, records, opsLog };
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeStateShape(JSON.parse(raw));
-      } catch (e) {}
-      return normalizeStateShape({});
-    }
-
-    function saveLocalState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function setSyncStatus(text) {
-      const el = document.getElementById("sync-status");
-      if (el) el.textContent = text;
-    }
-
-    let pendingOps = loadPendingOps();
-    let failedOps = loadFailedOps();
-    let flushPromise = null;
-
-    function loadQueue(key) {
-      try {
-        const arr = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
-    }
-    function saveQueue(key, arr) {
-      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
-    }
-    function loadPendingOps() { return loadQueue(PENDING_KEY); }
-    function savePendingOps() { saveQueue(PENDING_KEY, pendingOps); }
-    function loadFailedOps() { return loadQueue(FAILED_KEY); }
-    function saveFailedOps() { saveQueue(FAILED_KEY, failedOps); }
-
-    function pushToSheets(payload) {
-      if (!GOOGLE_SHEETS_WEBAPP_URL) return Promise.resolve(true);
-      const op = Object.assign({}, payload, {
-        opId: payload.opId || newOpId("op"),
-        queuedAt: payload.queuedAt || new Date().toISOString()
-      });
-      pendingOps.push(op);
-      savePendingOps();
-      updateSyncBadge();
-      return flushPending();
-    }
-
-    function updateSyncBadge() {
-      if (failedOps.length) setSyncStatus(`Xatoli amallar: ${failedOps.length} ta`);
-      else if (pendingOps.length) setSyncStatus(currentUser ? `Navbatda: ${pendingOps.length} ta` : `Kirish kerak — ${pendingOps.length} ta navbatda`);
-      else setSyncStatus("Sinxronlangan");
-    }
-
-    async function sendToSheets(payload) {
-      const body = Object.assign({}, payload, { token: currentUser ? currentUser.token : (payload.token || "") });
-      const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+    async function apiPost(payload) {
+      const res = await fetch(GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(body)
+        body: JSON.stringify(payload)
       });
-      const text = await res.text();
-      try { return JSON.parse(text); } catch (e) { throw new Error("Sheets javobi o'qilmadi"); }
+      return res.json();
     }
 
-    function flushPending() {
-      if (!flushPromise) flushPromise = doFlushPending().finally(() => { flushPromise = null; updateSyncBadge(); });
-      return flushPromise;
-    }
-
-    async function doFlushPending() {
-      while (pendingOps.length) {
-        if (!currentUser) {
-          setSyncStatus(`Kirish kerak — ${pendingOps.length} ta amal navbatda`);
-          return false;
-        }
-        setSyncStatus(`Sheets'ga yuborilmoqda... (${pendingOps.length})`);
-        const op = pendingOps[0];
-        let json;
-        try { json = await sendToSheets(op); } catch (e) {
-          setSyncStatus(`Ulanish xatosi — ${pendingOps.length} ta amal navbatda`);
-          return false;
-        }
-        if (json && json.auth) { handleSessionExpired(); return false; }
-        pendingOps.shift();
-        savePendingOps();
-        if (json && json.ok) applyServerResult(op, json);
-        else {
-          const errMsg = (json && json.error) || "noma'lum xato";
-          failedOps.push(Object.assign({}, op, { error: errMsg, failedAt: new Date().toISOString() }));
-          saveFailedOps();
-          showToast("Sheets biznes-xatosi (saqlandi): " + errMsg, true);
+    async function flushQueue() {
+      if (!navigator.onLine || queue.length === 0 || !session?.token) return;
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const out = await apiPost({ ...item, token: session.token });
+          if (!out || out.ok === false) remaining.push(item);
+        } catch (e) {
+          remaining.push(item);
+          break;
         }
       }
-      if (failedOps.length) { setSyncStatus(`Xatoli amallar: ${failedOps.length} ta`); return false; }
-      setSyncStatus("Sheets'ga saqlandi");
-      return true;
+      queue = remaining;
+      saveQueue();
     }
 
-    function applyServerResult(op, json) {
-      if (!op.localId) return;
-      const p = findProductById(op.localId);
-      if (!p) return;
-      if (json.id && json.id !== p.id) {
-        const oldId = p.id;
-        p.id = json.id;
-        pendingOps.forEach(o => { if (o.localId === oldId) o.localId = json.id; if (o.productId === oldId) o.productId = json.id; });
-        failedOps.forEach(o => { if (o.localId === oldId) o.localId = json.id; if (o.productId === oldId) o.productId = json.id; });
-        savePendingOps();
-        saveFailedOps();
+    async function enqueueOrSend(action, data) {
+      const opId = "OP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+      const payload = { action, opId, ...data };
+      if (!navigator.onLine) {
+        queue.push(payload);
+        saveQueue();
+        return { queued: true };
       }
-      const stillPending = pendingOps.some(o => o.action === "stockOp" && (o.localId === p.id || o.productId === p.id));
-      if (typeof json.stock === "number" && Number.isFinite(json.stock) && !stillPending) {
-        p.stock = toSafeInt(json.stock, p.stock);
-      }
-      saveLocalState();
-      renderAll();
-    }
-
-    async function syncFromSheets() {
-      if (!GOOGLE_SHEETS_WEBAPP_URL || !currentUser) return;
-      if (pendingOps.length) { await flushPending(); if (pendingOps.length) return; }
-      setSyncStatus("Yuklanmoqda...");
       try {
-        const json = await sendToSheets({ action: "getData" });
-        if (json && json.auth) { handleSessionExpired(); return; }
-        if (pendingOps.length || flushPromise) { flushPending().then(ok => { if (ok) syncFromSheets(); }); return; }
-        if (json && json.ok && json.data) {
-          if (Array.isArray(json.data.products) && json.data.products.length) {
-            const remoteProducts = json.data.products;
-            const queuedIds = new Set(pendingOps.concat(failedOps).filter(o => o.action === "addProduct" && o.localId).map(o => String(o.localId)));
-            const remoteIdSet = new Set(remoteProducts.map(x => String(x.id)));
-            const preservedLocal = state.products.filter(p => queuedIds.has(String(p.id)) && !remoteIdSet.has(String(p.id)));
-            state.products = preservedLocal.concat(remoteProducts);
+        const out = await apiPost({ ...payload, token: session?.token || "" });
+        if (!out.ok && !out.auth) {
+          queue.push(payload);
+          saveQueue();
+          return { queued: true };
+        }
+        await syncLoop(true);
+        return out;
+      } catch (e) {
+        queue.push(payload);
+        saveQueue();
+        return { queued: true };
+      }
+    }
+
+    async function syncLoop(force = false) {
+      if (syncing && !force) return;
+      syncing = true;
+      try {
+        await flushQueue();
+        const tok = session?.token ? `&token=${encodeURIComponent(session.token)}` : "";
+        const res = await fetch(`${GAS_URL}?t=${Date.now()}${tok}`);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          const prevGuard = state.stockGuard;
+          state = json.data;
+          const badge = document.getElementById("sync-badge");
+          if (prevGuard && prevGuard !== state.stockGuard && session?.role !== "ADMIN") {
+            badge.textContent = t("guardWarn");
+          } else {
+            badge.textContent = `${t("synced")} · ${new Date().toLocaleTimeString()}`;
           }
-          if (Array.isArray(json.data.workers) && json.data.workers.length) state.workers = json.data.workers;
-          if (Array.isArray(json.data.records)) state.records = json.data.records;
-          if (Array.isArray(json.data.opsLog)) state.opsLog = json.data.opsLog;
-          normalizeStateShape(state);
-          saveLocalState();
           renderAll();
-          updateSyncBadge();
-        } else setSyncStatus("Javob xatosi");
-      } catch (e) { setSyncStatus("Offline / xato"); }
+        }
+      } catch (e) {
+        document.getElementById("sync-badge").textContent = t("offline");
+      } finally {
+        syncing = false;
+      }
     }
 
-    function loadSession() {
-      try {
-        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (s && s.token && (s.role === "ADMIN" || s.role === "KASSA")) return s;
-      } catch (e) {}
-      return null;
+    function manualSync() {
+      if (session?.role === "ADMIN") syncLoop(true);
     }
 
-    function saveSession() {
-      try {
-        if (currentUser) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        else localStorage.removeItem(SESSION_KEY);
-      } catch (e) {}
-    }
-
-    function updateAuthButton() {
-      const btn = document.getElementById("auth-btn");
-      if (btn) btn.textContent = currentUser ? "Chiqish (" + currentUser.label + ")" : "Kirish (Admin / Kassa)";
-    }
-
-    function clearPrivateData() {
-      state.records = [];
-      saveLocalState();
-    }
-
-    function handleSessionExpired() {
-      currentUser = null;
-      saveSession();
-      updateAuthButton();
-      renderAll();
-      setSyncStatus(pendingOps.length ? `Kirish kerak — ${pendingOps.length} ta amal navbatda` : "Kirish muddati tugadi");
-      showToast("Kirish muddati tugadi. Qayta kiring.", true);
-      openLoginModal();
-    }
-
-    function openLoginModal() {
-      if (currentUser) {
-        if (pendingOps.length && !confirm(`${pendingOps.length} ta amal hali Sheets'ga yuborilmagan. Baribir chiqasizmi?`)) return;
-        const token = currentUser.token;
-        currentUser = null;
-        saveSession();
-        clearPrivateData();
-        updateAuthButton();
+    function openLogin() {
+      if (session?.token) {
+        apiPost({ action: "logout", token: session.token }).catch(() => {});
+        session = null;
+        localStorage.removeItem("OMBOR_SESSION");
         renderAll();
-        document.getElementById("login-modal")?.classList.remove("hidden");
-        document.getElementById("login-user")?.focus();
-        sendToSheets({ action: "logout", token }).catch(() => {});
-        showToast("Tizimdan chiqildi");
+        syncLoop(true);
         return;
       }
-      document.getElementById("login-error")?.classList.add("hidden");
-      document.getElementById("login-modal")?.classList.remove("hidden");
-      document.getElementById("login-user")?.focus();
+      document.getElementById("login-err").classList.add("hidden");
+      document.getElementById("login-modal").classList.remove("hidden");
     }
+    function closeLogin() { document.getElementById("login-modal").classList.add("hidden"); }
 
-    function closeLoginModal() {
-      if (!currentUser) return;
-      document.getElementById("login-modal")?.classList.add("hidden");
-    }
-
-    let loginInProgress = false;
     async function doLogin() {
-      if (loginInProgress) return;
-      const u = (document.getElementById("login-user")?.value || "").trim().toLowerCase();
-      const passEl = document.getElementById("login-pass");
-      const p = passEl?.value || "";
-      const errEl = document.getElementById("login-error");
-      const btn = document.getElementById("login-submit");
-      if (!u || !p) return;
-
-      loginInProgress = true;
-      errEl?.classList.add("hidden");
-      if (btn) { btn.disabled = true; btn.textContent = "Tekshirilmoqda..."; }
-      let json = null;
-      try {
-        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "login", user: u, pass: p })
-        });
-        json = JSON.parse(await res.text());
-      } catch (e) { json = { ok: false, error: "Internet yoki server bilan aloqa yo'q" }; }
-      finally { loginInProgress = false; if (btn) { btn.disabled = false; btn.textContent = "Kirish"; } }
-
-      if (json && json.ok && json.token) {
-        currentUser = { token: json.token, role: json.role, label: json.label };
-        saveSession();
-        if (passEl) passEl.value = "";
-        closeLoginModal();
-        updateAuthButton();
-        showToast("Xush kelibsiz, " + currentUser.label);
-        renderAll();
-        syncFromSheets();
-      } else if (errEl) {
-        errEl.textContent = (json && json.error) || "Login yoki parol noto‘g‘ri!";
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    function openAdminDrawer() { if (isAdmin()) document.getElementById("admin-drawer")?.classList.remove("hidden"); }
-    function closeAdminDrawer() { document.getElementById("admin-drawer")?.classList.add("hidden"); }
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeAdminDrawer(); });
-
-    function isAdmin() { return currentUser && currentUser.role === "ADMIN"; }
-    function isKassaOrAdmin() { return currentUser && (currentUser.role === "KASSA" || currentUser.role === "ADMIN"); }
-
-    let giveCart = [];
-    let giveSelectedId = null;
-
-    function focusGiveModal() {
-      if (!isAdmin()) return;
-      const modal = document.getElementById("give-modal");
-      if (!modal) return;
-      syncGiveWorkers();
-      modal.classList.remove("hidden");
-      renderGiveCart();
-      setTimeout(focusGiveGun, 80);
-    }
-
-    function closeGiveModal() {
-      document.getElementById("give-modal")?.classList.add("hidden");
-      document.getElementById("give-suggest")?.classList.add("hidden");
-    }
-
-    function syncGiveWorkers() {
-      const dst = document.getElementById("give-worker");
-      if (!dst) return;
-      const prev = dst.value || "";
-      dst.innerHTML = `<option value="">Ishchini tanlang...</option>` +
-        state.workers.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join("");
-      if (prev) dst.value = prev;
-    }
-
-    function focusGiveGun() {
-      const el = document.getElementById("give-gun-input");
-      if (el) { el.focus(); el.select(); }
-    }
-
-    function addProductToGiveCart(p, qtyToAdd) {
-      if (!p) return;
-      const addQty = Math.max(1, Math.floor(Number(qtyToAdd) || 1));
-      const existing = giveCart.find(x => x.productId === p.id);
-      if (existing) existing.qty += addQty;
-      else giveCart.push({ productId: p.id, brand: p.brand, name: p.name, artikul: p.artikul || "-", barcode: p.barcode || "", qty: addQty, amount: 0 });
-      renderGiveCart();
-      showToast(`${p.name}: +${addQty} dona qo‘shildi`);
-    }
-
-    function handleGiveGunScan(codeRaw) {
-      const code = String(codeRaw || "").trim();
-      if (!code) return;
-      const found = findByAnyCode(code);
-      if (!found) { showToast("Kod bazada topilmadi: " + code + " — pastdan qo‘lda qidiring", true); return; }
-      const autoOne = document.getElementById("give-gun-auto")?.checked !== false;
-      const manualQty = Math.max(1, Math.floor(Number(document.getElementById("give-qty")?.value) || 1));
-      addProductToGiveCart(found, autoOne ? 1 : manualQty);
-      focusGiveGun();
-    }
-
-    function renderGiveSuggest() {
-      const input = document.getElementById("give-search");
-      const box = document.getElementById("give-suggest");
-      if (!input || !box) return;
-      giveSelectedId = null;
-      const q = normKey(input.value);
-      const brand = document.getElementById("give-brand")?.value || "ALL";
-      if (q.length < 2) { box.classList.add("hidden"); return; }
-      const list = searchProducts(q, "artikul", brand === "ALL" ? undefined : brand).filter(p => brand === "ALL" || p.brand === brand);
-      box.innerHTML = suggestListHtml(list, "selectGiveProduct", "Bazada topilmadi");
-      box.classList.remove("hidden");
-    }
-
-    function selectGiveProduct(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      giveSelectedId = p.id;
-      document.getElementById("give-search").value = `${p.name} (${p.artikul || "-"})`;
-      document.getElementById("give-suggest")?.classList.add("hidden");
-      document.getElementById("give-qty")?.select();
-    }
-
-    function addManualToGiveCart() {
-      const q = document.getElementById("give-search")?.value.trim() || "";
-      const qty = Math.max(1, Math.floor(Number(document.getElementById("give-qty")?.value) || 1));
-      let product = giveSelectedId ? state.products.find(x => x.id === giveSelectedId) : null;
-      if (!product && q) product = findByAnyCode(q) || searchProducts(normKey(q), "name", undefined)[0] || null;
-      if (!product) { showToast("Tovar topilmadi — artikul yoki nomini yozib ro‘yxatdan tanlang", true); return; }
-      addProductToGiveCart(product, qty);
-      giveSelectedId = null;
-      document.getElementById("give-search").value = "";
-      document.getElementById("give-qty").value = "1";
-      focusGiveGun();
-    }
-
-    function removeGiveItem(index) {
-      const item = giveCart[index];
-      if (!item) return;
-      giveCart.splice(index, 1);
-      renderGiveCart();
-      showToast(`O‘chirildi: ${item.name}`);
-      focusGiveGun();
-    }
-
-    function clearGiveCart() {
-      if (!giveCart.length) return;
-      giveCart = [];
-      renderGiveCart();
-      showToast("Beriladigan tovarlar ro‘yxati tozalandi");
-      focusGiveGun();
-    }
-
-    function changeGiveQty(index, delta) {
-      const item = giveCart[index];
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) giveCart.splice(index, 1);
-      renderGiveCart();
-    }
-
-    function setGiveQty(index, value) {
-      const item = giveCart[index];
-      if (!item) return;
-      const n = Math.floor(Number(value));
-      if (!Number.isFinite(n) || n <= 0) giveCart.splice(index, 1);
-      else item.qty = n;
-      renderGiveCart();
-    }
-
-    function renderGiveCart() {
-      const list = document.getElementById("give-cart-list");
-      const totalEl = document.getElementById("give-total-count");
-      const clearBtn = document.getElementById("give-clear-all-btn");
-      if (!list || !totalEl) return;
-      const totalQty = giveCart.reduce((s, x) => s + x.qty, 0);
-      totalEl.textContent = `${giveCart.length} xil · ${totalQty} dona`;
-      if (clearBtn) clearBtn.classList.toggle("hidden", giveCart.length === 0);
-
-      if (!giveCart.length) {
-        list.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Hali tovar qo‘shilmagan. Pult bilan o‘qing yoki qo‘lda qidiring.</div>`;
+      const user = document.getElementById("login-user").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      const out = await apiPost({ action: "login", user, pass });
+      if (!out.ok) {
+        const err = document.getElementById("login-err");
+        err.textContent = out.error || t("badLogin");
+        err.classList.remove("hidden");
         return;
       }
-
-      list.innerHTML = giveCart.map((it, idx) => {
-        const p = state.products.find(x => x.id === it.productId);
-        const have = p ? Number(p.stock || 0) : 0;
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${escHtml(it.name)}</div>
-              <div class="text-[11px] text-slate-400">${escHtml(it.brand)} · Art: ${escHtml(it.artikul)} · Omborda: <b class="${have > 0 ? "text-emerald-300" : "text-red-400"}">${have}</b></div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="removeGiveItem(${idx})" class="w-7 h-7 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center" title="Bu tovarni ro‘yxatdan o‘chirish">🗑️×</button>
-              <button type="button" onclick="changeGiveQty(${idx}, -1)" class="btn-dark w-7 h-7 text-xs font-black">−</button>
-              <input type="number" min="1" value="${it.qty}" onchange="setGiveQty(${idx}, this.value)" class="w-14 h-7 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white font-bold" />
-              <button type="button" onclick="changeGiveQty(${idx}, 1)" class="btn-dark w-7 h-7 text-xs font-black">+</button>
-            </div>
-          </div>`;
-      }).join("");
+      session = { token: out.token, role: out.role, label: out.label };
+      localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
+      document.getElementById("login-pass").value = "";
+      closeLogin();
+      await syncLoop(true);
     }
 
-    function submitGiveCart() {
-      if (!isAdmin()) return;
-      const worker = document.getElementById("give-worker")?.value || "";
-      const note = document.getElementById("give-note")?.value.trim() || "";
-      if (!worker) { showToast("Ishchini tanlang!", true); return; }
-      if (!giveCart.length) { showToast("Kamida 1 ta tovar qo‘shing!", true); return; }
-      const short = giveCart.map(it => {
-        const p = state.products.find(x => x.id === it.productId);
-        return p && it.qty > Number(p.stock || 0) ? `• ${p.name}: omborda ${Number(p.stock || 0)}, so‘ralgan ${it.qty}` : null;
-      }).filter(Boolean);
-      if (short.length && !confirm("Omborda yetarli emas:\n" + short.join("\n") + "\n\nBaribir davom etilsinmi?")) return;
-
-      const done = giveCart.map((it, i) => applyStockItem(it, "BERISH", worker, note, i));
-      const totalQty = giveCart.reduce((s, x) => s + x.qty, 0);
-      saveLocalState();
-      giveCart = [];
-      document.getElementById("give-note").value = "";
-      renderGiveCart();
-      renderAll();
-      closeGiveModal();
-      showToast(`${done.length} xil tovar (${totalQty} dona) ${worker}ga berildi`);
-    }
-
-    function addWorker() {
-      if (!isAdmin()) return;
-      const input = document.getElementById("new-worker-name");
-      const name = (input?.value || "").trim().toUpperCase();
-      if (!name) return;
-      if (!state.workers.includes(name)) {
-        state.workers.push(name);
-        saveLocalState();
-        pushToSheets({ action: "addWorker", name });
-        showToast("Ishchi qo‘shildi: " + name);
-      }
-      input.value = "";
-      renderWorkers();
-    }
-
-    function removeWorker(name) {
-      if (!isAdmin()) return;
-      state.workers = state.workers.filter(w => w !== name);
-      saveLocalState();
-      renderWorkers();
-      pushToSheets({ action: "removeWorker", name });
-      showToast("Ishchi o‘chirildi: " + name);
-    }
-
-    function generateUniqueCode(brand) {
-      const prefix = (brand || "GEN").slice(0, 3).toUpperCase();
-      let code;
-      do { code = `QR-${prefix}-${Math.floor(100000 + Math.random() * 900000)}`; }
-      while (state.products.some(p => normKey(p.barcode) === normKey(code)));
-      return code;
-    }
-
-    function saveProductBarcode(p, code) {
-      p.barcode = code;
-      saveLocalState();
-      renderAll();
-      pushToSheets({ action: "setBarcode", productId: p.id, localId: p.id, brand: p.brand, name: p.name, artikul: p.artikul, barcode: code });
-    }
-
-    function generateCodeForNewProduct() {
-      const brand = document.getElementById("np-brand")?.value || "KIA";
-      const el = document.getElementById("np-barcode");
-      const selected = npSelectedId && state.products.find(x => x.id === npSelectedId);
-      if (selected && selected.barcode) { showToast("Bu tovarning kodi bor: " + selected.barcode + " — u o‘zgarmaydi", true); return; }
-      if (el) el.value = generateUniqueCode(brand);
-      showToast("Yangi QR/kod yaratildi");
-    }
-
-    function generateCodeForExistingProduct(id) {
-      if (!isAdmin()) return;
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      if (p.barcode) { showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true); return; }
-      saveProductBarcode(p, generateUniqueCode(p.brand));
-      showToast("Tovarga QR kod berildi: " + p.barcode);
-    }
-
-    function assignCodeByCamera(id) {
-      if (!isAdmin()) return;
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      if (p.barcode) { showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true); return; }
-      openCameraScanner("assign:" + p.id, "Kod biriktirish: " + p.name);
-    }
-
-    function assignCodeToProduct(id, codeRaw) {
-      const code = String(codeRaw || "").trim();
-      const p = state.products.find(x => x.id === id);
-      if (!p || !code) return;
-      if (p.barcode) { showToast("Bu tovarning kodi bor: " + p.barcode + " — u o‘zgarmaydi", true); return; }
-      const other = state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
-      if (other) { showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true); return; }
-      saveProductBarcode(p, code);
-      showToast("Kod biriktirildi va Sheets'ga yozilmoqda: " + code);
-    }
-
-    function startReplaceCode(id) {
-      if (!isAdmin()) return;
-      const p = state.products.find(x => x.id === id);
-      if (!p || !p.barcode) return;
-      if (!confirm(`DIQQAT: tovar kodini almashtirish\n\n${p.name}\nArtikul: ${p.artikul}\nHozirgi kod: ${p.barcode}\n\nAlmashtirasizmi?`)) return;
-      openCameraScanner("replace:" + p.id, "Yangi kod: " + p.name + " (eski: " + p.barcode + ")");
-    }
-
-    function generateReplacementCode() {
-      if (!cameraTarget.startsWith("replace:") || cameraHandled) return;
-      const id = cameraTarget.slice(8);
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      cameraHandled = true;
-      closeCameraScanner();
-      replaceProductCode(id, generateUniqueCode(p.brand), true);
-    }
-
-    function replaceProductCode(id, codeRaw, generated) {
-      if (!isAdmin()) return;
-      const code = String(codeRaw || "").trim();
-      const p = state.products.find(x => x.id === id);
-      if (!p || !code) return;
-      const oldCode = p.barcode || "";
-      if (normKey(oldCode) === normKey(code)) { showToast("Bu tovarning hozirgi kodi aynan shu: " + code, true); return; }
-      const other = state.products.find(x => x.id !== p.id && normKey(x.barcode) === normKey(code));
-      if (other) { showToast("Bu kod boshqa tovarga biriktirilgan: " + other.name, true); return; }
-      if (!confirm(`Tasdiqlang:\n\n${p.name}\nEski kod: ${oldCode || "yo‘q"}\nYangi kod: ${code}\n\nAlmashtirilsinmi?`)) return;
-      p.barcode = code;
-      state.opsLog.unshift({
-        date: todayStr(), time: new Date().toLocaleTimeString("uz-UZ"), type: "KOD ALMASHTIRILDI",
-        brand: p.brand, itemName: p.name, artikul: p.artikul, qty: 0, person: "Admin",
-        note: "Eski: " + (oldCode || "-") + " → Yangi: " + code
-      });
-      saveLocalState();
-      renderAll();
-      pushToSheets({ action: "setBarcode", replace: true, productId: p.id, localId: p.id, brand: p.brand, name: p.name, artikul: p.artikul, barcode: code, person: "Admin" });
-      showToast("Kod almashtirildi: " + code);
-      if (generated && confirm("Yangi QR kod yaratildi: " + code + "\n\nYorliqni hozir chop etasizmi?")) printLabelById(p.id);
-    }
-
-    function adjustStock(id, delta) {
-      if (!isAdmin()) return;
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      p.stock = Number(p.stock || 0) + Number(delta);
-      state.opsLog.unshift({
-        date: todayStr(), time: new Date().toLocaleTimeString("uz-UZ"), type: delta >= 0 ? "KIRIM (+)" : "CHIQIM (-)",
-        brand: p.brand, itemName: p.name, artikul: p.artikul, qty: Math.abs(delta), person: "Admin", note: "Tezkor qoldiq o‘zgartirish"
-      });
-      saveLocalState();
-      renderAll();
-      pushToSheets({
-        action: "stockOp", productId: p.id, localId: p.id, brand: p.brand,
-        opType: delta >= 0 ? "KIRIM" : "CHIQIM", name: p.name, artikul: p.artikul, barcode: p.barcode || "",
-        qty: Math.abs(delta), person: "Admin", note: "Tezkor qoldiq o‘zgartirish"
+    async function giveItem() {
+      if (session?.role !== "ADMIN") return;
+      const brand = document.getElementById("give-brand").value;
+      const person = document.getElementById("give-worker").value;
+      const prodId = document.getElementById("give-product").value;
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod || !person) return;
+      const qty = Math.max(1, Number(document.getElementById("give-qty").value || 1));
+      const amount = Math.max(0, Number(document.getElementById("give-amount").value || 0));
+      await enqueueOrSend("stockOp", {
+        id: "R-" + Date.now(),
+        opType: "BERISH",
+        brand,
+        productId: prod.id,
+        name: prod.name,
+        artikul: prod.artikul,
+        barcode: prod.barcode,
+        qty,
+        amount,
+        person,
+        note: ""
       });
     }
 
-    let npSelectedId = null;
-    let npSuggestions = { name: [], artikul: [] };
-    let npCart = [];
-
-    function focusNpGun() { const el = document.getElementById("np-gun-input"); if (el) { el.focus(); el.select(); } }
-
-    function openAddProductModal() {
-      if (!isAdmin()) return;
-      resetNpForm();
-      renderNpCart();
-      document.getElementById("add-product-modal")?.classList.remove("hidden");
-      setTimeout(focusNpGun, 80);
+    async function payPartial(recId, maxRemaining) {
+      const qtyInput = prompt(`Necha dona to‘landi? (Qolgan: ${maxRemaining})`, String(maxRemaining));
+      if (qtyInput === null) return;
+      const payQty = Math.max(0, Math.min(maxRemaining, Math.trunc(Number(qtyInput) || 0)));
+      if (payQty <= 0) return;
+      const amtInput = prompt("To‘langan summa (ixtiyoriy):", "0");
+      const payAmount = Math.max(0, Number(amtInput || 0) || 0);
+      await enqueueOrSend("payRecord", { id: recId, payQty, payAmount });
     }
 
-    function closeAddProductModal() {
-      document.getElementById("add-product-modal")?.classList.add("hidden");
-      hideNpSuggest("name", true);
-      hideNpSuggest("artikul", true);
-    }
-
-    function resetNpForm() {
-      npSelectedId = null;
-      ["np-name", "np-artikul", "np-barcode"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      const st = document.getElementById("np-stock");
-      if (st) st.value = "1";
-      renderNpSelectedInfo();
-    }
-
-    function addProductToNpCart(p, qtyToAdd, brandOverride, nameOverride, artikulOverride, barcodeOverride) {
-      const addQty = Math.max(1, Math.floor(Number(qtyToAdd) || 1));
-      if (p) {
-        const existing = npCart.find(x => x.productId === p.id);
-        if (existing) existing.qty += addQty;
-        else npCart.push({ productId: p.id, brand: p.brand, name: p.name, artikul: p.artikul || "-", barcode: p.barcode || barcodeOverride || "", qty: addQty, isNew: false });
-        renderNpCart();
-        showToast(`${p.name}: +${addQty} dona qo‘shildi`);
-        return;
-      }
-      const brand = brandOverride || document.getElementById("np-brand")?.value || "KIA";
-      const name = (nameOverride || "").trim();
-      const artikul = (artikulOverride || "-").trim() || "-";
-      const barcode = (barcodeOverride || "").trim() || generateUniqueCode(brand);
-      const key = "new:" + brand + ":" + normKey(barcode || name);
-      const existingNew = npCart.find(x => x.newKey === key);
-      if (existingNew) existingNew.qty += addQty;
-      else npCart.push({ productId: null, newKey: key, brand, name: name || ("Yangi tovar " + barcode), artikul, barcode, qty: addQty, isNew: true });
-      renderNpCart();
-      showToast(`Yangi tovar ro‘yxatga: +${addQty} dona`);
-    }
-
-    function handleNpGunScan(codeRaw) {
-      const code = String(codeRaw || "").trim();
-      if (!code) return;
-      const autoOne = document.getElementById("np-gun-auto")?.checked !== false;
-      const manualQty = Math.max(1, Math.floor(Number(document.getElementById("np-stock")?.value) || 1));
-      const addQty = autoOne ? 1 : manualQty;
-      const found = findByAnyCode(code);
-      if (found) { selectNpProduct(found.id); addProductToNpCart(found, addQty); }
-      else {
-        const brand = document.getElementById("np-brand")?.value || "KIA";
-        document.getElementById("np-barcode").value = code;
-        addProductToNpCart(null, addQty, brand, "Tovar " + code, "-", code);
-      }
-      focusNpGun();
-    }
-
-    function addCurrentToNpCart() {
-      const brand = document.getElementById("np-brand").value;
-      const name = document.getElementById("np-name").value.trim();
-      const artikul = document.getElementById("np-artikul").value.trim() || "-";
-      const barcode = document.getElementById("np-barcode").value.trim();
-      const qty = Math.max(1, Math.floor(Number(document.getElementById("np-stock").value || 1)));
-      let existing = npSelectedId ? state.products.find(p => p.id === npSelectedId) : null;
-      if (!existing && (name || artikul !== "-" || barcode)) existing = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
-      if (!existing && !name && !barcode) { showToast("Avval tovarni tanlang, kod urib o‘qing yoki nomini yozing", true); return; }
-      addProductToNpCart(existing, qty, brand, name, artikul, barcode);
-      resetNpForm();
-      focusNpGun();
-    }
-
-    function removeNpItem(index) { npCart.splice(index, 1); renderNpCart(); focusNpGun(); }
-    function clearNpCart() { if (!npCart.length) return; npCart = []; renderNpCart(); focusNpGun(); }
-    function changeNpQty(index, delta) { const item = npCart[index]; if (!item) return; item.qty += delta; if (item.qty <= 0) npCart.splice(index, 1); renderNpCart(); }
-    function setNpQty(index, value) { const item = npCart[index]; if (!item) return; const n = Math.floor(Number(value)); if (!Number.isFinite(n) || n <= 0) npCart.splice(index, 1); else item.qty = n; renderNpCart(); }
-
-    function renderNpCart() {
-      const list = document.getElementById("np-cart-list");
-      const countEl = document.getElementById("np-cart-count");
-      const clearBtn = document.getElementById("np-clear-all-btn");
-      if (!list || !countEl) return;
-      const totalQty = npCart.reduce((s, x) => s + x.qty, 0);
-      countEl.textContent = `${npCart.length} xil · ${totalQty} dona`;
-      if (clearBtn) clearBtn.classList.toggle("hidden", npCart.length === 0);
-      if (!npCart.length) { list.innerHTML = `<div class="text-xs text-slate-500 py-3 text-center">Skaner pult bilan uring (har urishda +1) yoki sonini yozib ro‘yxatga qo‘shing.</div>`; return; }
-      list.innerHTML = npCart.map((it, idx) => {
-        const p = it.productId ? state.products.find(x => x.id === it.productId) : null;
-        const oldStock = p ? Number(p.stock || 0) : 0;
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${escHtml(it.name)}</div>
-              <div class="text-[11px] text-slate-400">${escHtml(it.brand)} · Art: ${escHtml(it.artikul)} · ${p ? `Eski qoldiq: <b class="text-sky-300">${oldStock}</b> → Yangi: <b class="text-emerald-300">${oldStock + it.qty}</b>` : `<span class="text-amber-300 font-bold">Yangi tovar</span>`}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="removeNpItem(${idx})" class="w-7 h-7 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-black flex items-center justify-center">🗑️×</button>
-              <button type="button" onclick="changeNpQty(${idx}, -1)" class="btn-dark w-7 h-7 text-xs font-black">−</button>
-              <input type="number" min="1" value="${it.qty}" onchange="setNpQty(${idx}, this.value)" class="w-14 h-7 bg-slate-950 border border-slate-700 rounded text-center text-xs text-white font-bold" />
-              <button type="button" onclick="changeNpQty(${idx}, 1)" class="btn-dark w-7 h-7 text-xs font-black">+</button>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    function onNpFieldInput(field) {
-      const input = document.getElementById("np-" + field);
-      if (npSelectedId) {
-        const p = state.products.find(x => x.id === npSelectedId);
-        if (!p || input.value.trim() !== String(field === "name" ? p.name : p.artikul)) { npSelectedId = null; renderNpSelectedInfo(); }
-      }
-      const box = document.getElementById("np-" + field + "-suggest");
-      const q = normKey(input.value);
-      if (!box) return;
-      if (q.length < 2 || npSelectedId) { box.classList.add("hidden"); return; }
-      npSuggestions[field] = searchProducts(q, field, document.getElementById("np-brand")?.value);
-      box.innerHTML = suggestListHtml(npSuggestions[field], "selectNpProduct", "Bazada yo‘q — yangi tovar sifatida saqlanadi");
-      box.classList.remove("hidden");
-    }
-
-    function onNpFieldKey(event, field) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        const first = npSuggestions[field] && npSuggestions[field][0];
-        const box = document.getElementById("np-" + field + "-suggest");
-        if (first && box && !box.classList.contains("hidden")) selectNpProduct(first.id);
-      } else if (event.key === "Escape") hideNpSuggest(field, true);
-    }
-
-    function hideNpSuggest(field, now) {
-      const hide = () => document.getElementById("np-" + field + "-suggest")?.classList.add("hidden");
-      if (now) hide(); else setTimeout(hide, 150);
-    }
-
-    function selectNpProduct(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      npSelectedId = p.id;
-      document.getElementById("np-brand").value = p.brand;
-      document.getElementById("np-name").value = p.name;
-      document.getElementById("np-artikul").value = p.artikul;
-      const bcEl = document.getElementById("np-barcode");
-      if (p.barcode || !bcEl.value.trim()) bcEl.value = p.barcode || "";
-      hideNpSuggest("name", true);
-      hideNpSuggest("artikul", true);
-      renderNpSelectedInfo();
-      document.getElementById("np-stock")?.select();
-    }
-
-    function onNpBrandChange() {
-      const p = npSelectedId && state.products.find(x => x.id === npSelectedId);
-      if (p && p.brand !== document.getElementById("np-brand").value) { npSelectedId = null; renderNpSelectedInfo(); }
-    }
-
-    function onNpBarcodeEntered() {
-      const code = document.getElementById("np-barcode").value.trim();
-      if (!code) return;
-      const found = findByAnyCode(code);
-      if (found && found.id !== npSelectedId) { selectNpProduct(found.id); showToast("Bu tovar bazada bor: " + found.name); }
-    }
-
-    function renderNpSelectedInfo() {
-      const el = document.getElementById("np-selected-info");
-      const label = document.getElementById("np-stock-label");
-      const btn = document.getElementById("np-submit");
-      const p = npSelectedId && state.products.find(x => x.id === npSelectedId);
-      if (label) label.textContent = p ? "Qo‘shiladigan soni (eski qoldiqqa qo‘shiladi)" : "Qo‘shiladigan soni (boshlang‘ich qoldiq)";
-      if (btn) btn.textContent = npCart.length ? `Saqlash (${npCart.length} xil tovar)` : (p ? "Eski qoldiqqa qo‘shish" : "Saqlash");
-      if (!el) return;
-      if (!p) { el.className = "hidden"; el.innerHTML = ""; return; }
-      const stockNum = Number(p.stock || 0);
-      el.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs";
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="font-extrabold text-emerald-300">✓ Bazada bor — yozilgan son eski qoldiqqa qo‘shiladi</div>
-            <div class="text-white font-bold">${escHtml(p.name)}</div>
-            <div class="text-slate-400">${escHtml(p.brand)} · Artikul: ${escHtml(p.artikul)} · Kod: ${escHtml(p.barcode || "yo‘q")}</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] text-slate-400">Eski qoldiq</div>
-            <div class="text-base font-black ${stockNum > 0 ? "text-emerald-300" : "text-red-400"}">${stockNum} dona</div>
-          </div>
-        </div>
-        <button type="button" onclick="resetNpForm(); focusNpGun();" class="mt-1 text-[11px] text-slate-400 underline">Bu boshqa tovar — yangisini kiritaman</button>`;
-    }
-
-    function submitNewProduct() {
-      if (!isAdmin()) return;
-      const brand = document.getElementById("np-brand").value;
-      const name = document.getElementById("np-name").value.trim();
-      const artikul = document.getElementById("np-artikul").value.trim() || "-";
-      const barcode = document.getElementById("np-barcode").value.trim();
-      const qty = Math.max(1, Math.floor(Number(document.getElementById("np-stock").value || 1)));
-
-      const items = npCart.slice();
-      if (!items.length) {
-        let existing = npSelectedId ? state.products.find(p => p.id === npSelectedId) : null;
-        if (!existing && (name || artikul !== "-" || barcode)) existing = findLocalProduct(brand, { barcode, artikul: artikul === "-" ? "" : artikul, name });
-        if (existing) items.push({ productId: existing.id, brand: existing.brand, name: existing.name, artikul: existing.artikul, barcode: existing.barcode || barcode || "", qty, isNew: false });
-        else {
-          if (!name && !barcode) { showToast("Tovar tanlang, kod uring yoki ro‘yxatga qo‘shing", true); return; }
-          items.push({ productId: null, brand, name: name || ("Tovar " + barcode), artikul, barcode: barcode || generateUniqueCode(brand), qty, isNew: true });
-        }
-      }
-
-      let addedCount = 0, totalQty = 0;
-      items.forEach((it, idx) => {
-        totalQty += it.qty;
-        if (it.productId) {
-          const existing = state.products.find(p => p.id === it.productId);
-          if (existing) {
-            applyStockItem({ productId: existing.id, brand: existing.brand, name: existing.name, artikul: existing.artikul, barcode: existing.barcode || it.barcode || "", qty: it.qty, amount: 0 }, "KIRIM", "", "Yangi tovar / Kirim oynasidan", idx);
-            addedCount++;
-            return;
-          }
-        }
-        const finalCode = it.barcode || generateUniqueCode(it.brand);
-        const newItem = { id: it.brand + "-" + Date.now() + "-" + idx, brand: it.brand, name: it.name, artikul: it.artikul || "-", barcode: finalCode, stock: it.qty };
-        state.products.unshift(newItem);
-        state.opsLog.unshift({ date: todayStr(), time: new Date().toLocaleTimeString("uz-UZ"), type: "KIRIM (+)", brand: newItem.brand, itemName: newItem.name, artikul: newItem.artikul, qty: newItem.qty, person: "Admin", note: "Yangi tovar qo‘shildi" });
-        pushToSheets({ action: "addProduct", localId: newItem.id, brand: newItem.brand, name: newItem.name, artikul: newItem.artikul, barcode: finalCode, stock: newItem.qty });
-        addedCount++;
-      });
-
-      saveLocalState();
-      npCart = [];
-      resetNpForm();
-      renderNpCart();
-      renderAll();
-      closeAddProductModal();
-      showToast(`Saqlandi: ${addedCount} xil tovar (${totalQty} dona) eski qoldiqqa qo‘shildi`);
-    }
-
-    function applyStockItem(item, opType, worker, note, seq) {
-      const delta = (opType === "KIRIM" || opType === "VOZVRAT") ? item.qty : -item.qty;
-      let product = item.productId ? state.products.find(p => p.id === item.productId) : null;
-      let target = product;
-      if (target) {
-        target.stock = Number(target.stock || 0) + delta;
-        if (!target.barcode && item.barcode) target.barcode = item.barcode;
-      } else {
-        target = { id: item.brand + "-" + Date.now() + "-" + seq, brand: item.brand, name: item.name, artikul: item.artikul || "-", barcode: item.barcode, stock: delta };
-        state.products.push(target);
-      }
-
-      const personLabel = opType === "BERISH" ? worker : "Admin";
-      const nowTime = new Date().toLocaleTimeString("uz-UZ");
-      const recordId = opType === "BERISH" ? ("R-" + Date.now() + "-" + seq) : "";
-      state.opsLog.unshift({
-        id: "L-" + Date.now() + "-" + seq, recordId: recordId || undefined, date: todayStr(), time: nowTime,
-        type: opType, brand: target.brand, itemName: target.name, artikul: target.artikul, qty: item.qty, person: personLabel, note
-      });
-
-      if (opType === "BERISH") {
-        state.records.unshift({
-          id: recordId, date: todayStr(), time: nowTime, brand: target.brand, person: worker,
-          itemName: target.name, artikul: target.artikul, qty: item.qty, amount: item.amount, note: note || "", paid: false
-        });
-      }
-
-      pushToSheets({
-        action: "stockOp", id: opType === "BERISH" ? recordId : undefined, productId: product ? product.id : "",
-        localId: target.id, brand: target.brand, opType, name: target.name, artikul: target.artikul,
-        barcode: item.barcode, qty: item.qty, amount: item.amount, person: personLabel, note, date: todayStr()
-      });
-      return target;
+    async function payDebt(recId) {
+      await enqueueOrSend("payDebt", { id: recId });
     }
 
     function setKassaTab(tab) {
       kassaTab = tab;
-      ["ALL", "TODAY"].forEach(t => {
-        const btn = document.getElementById("tab-kassa-" + t);
-        if (btn) btn.className = t === tab ? "btn-accent px-3 py-1.5 text-xs" : "btn-dark px-3 py-1.5 text-xs font-bold";
-      });
       renderKassa();
     }
 
-    function makeQrDataUrl(text, cellSize) {
-      if (typeof qrcode === "undefined" || !text) return "";
-      const qr = qrcode(0, "M");
-      qr.addData(String(text));
-      qr.make();
-      return qr.createDataURL(cellSize || 6, 2);
-    }
-
-    const LABEL_CSS = `
-      .lbl-page { width: 40mm; height: 30mm; box-sizing: border-box; padding: 1.2mm 1.4mm; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; }
-      .lbl-top { flex: 1; display: flex; gap: 1.2mm; min-height: 0; }
-      .lbl-qr { width: 21mm; height: 21mm; flex: none; image-rendering: pixelated; display: block; max-width: none; }
-      .lbl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
-      .lbl-brand { font-size: 8pt; font-weight: 900; line-height: 1; margin-bottom: 0.8mm; }
-      .lbl-name { font-size: 6pt; font-weight: 700; line-height: 1.15; overflow: hidden; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
-      .lbl-art { font-size: 5.5pt; line-height: 1.1; margin-top: auto; word-break: break-all; }
-      .lbl-code { font-family: "Courier New", monospace; font-size: 7pt; font-weight: 700; text-align: center; line-height: 1; margin-top: 0.6mm; white-space: nowrap; overflow: hidden; }
-    `;
-    let labelProductId = null;
-
-    function ensureLabelCss() {
-      if (document.getElementById("label-css")) return;
-      const st = document.createElement("style");
-      st.id = "label-css";
-      st.textContent = LABEL_CSS;
-      document.head.appendChild(st);
-    }
-
-    function labelHtml(p, qrUrl) {
-      return `<div class="lbl-page"><div class="lbl-top"><img class="lbl-qr" src="${qrUrl}" alt="QR"><div class="lbl-info"><div class="lbl-brand">${escHtml(p.brand)}</div><div class="lbl-name">${escHtml(p.name)}</div><div class="lbl-art">${p.artikul && p.artikul !== "-" ? "Art: " + escHtml(p.artikul) : ""}</div></div></div><div class="lbl-code">${escHtml(p.barcode)}</div></div>`;
-    }
-
-    function labelCopies() {
-      const el = document.getElementById("label-copies");
-      const n = Math.min(50, Math.max(1, Math.floor(Number(el?.value) || 1)));
-      if (el) el.value = String(n);
-      return n;
-    }
-
-    function changeLabelCopies(delta) {
-      const el = document.getElementById("label-copies");
-      if (el) el.value = String(Math.min(50, Math.max(1, (Number(el.value) || 1) + delta)));
-    }
-
-    function labelPrintDocument(p, copies, withToolbar) {
-      const qrUrl = makeQrDataUrl(p.barcode, 8);
-      const pages = Array.from({ length: copies }, () => labelHtml(p, qrUrl)).join("");
-      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Yorliq ${escHtml(p.barcode)}</title><style>@page{size:40mm 30mm;margin:0}html,body{margin:0;padding:0;background:#fff}${LABEL_CSS}@media screen{body{background:#e2e8f0;font-family:Arial,sans-serif;padding:16px}.lbl-page{zoom:2.6;margin:0 auto 6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}.toolbar{max-width:420px;margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1;font-size:16px;font-weight:800;padding:12px 16px;border:0;border-radius:10px;cursor:pointer}.toolbar .p{background:#2563eb;color:#fff}.toolbar .c{background:#334155;color:#fff}.toolbar .hint{width:100%;font-size:12px;color:#334155;margin:4px 0 0;text-align:center}}@media print{html,body{width:40mm!important;margin:0!important;padding:0!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lbl-page{width:39.5mm!important;height:29.2mm!important;padding:1mm 1.2mm!important;margin:0!important;box-shadow:none!important;zoom:1!important;page-break-after:always;break-after:page}.lbl-page:last-child{page-break-after:auto;break-after:auto}.toolbar{display:none!important}}</style></head><body>${withToolbar ? `<div class="toolbar"><button class="p" onclick="window.print()">🖨 Chop etish (${copies} ta)</button><button class="c" onclick="window.close()">Yopish</button><div class="hint">Qog‘oz: D 40 x 30 mm · Margins: None · Headers and footers: O‘chiq</div></div>` : ""}${pages}</body></html>`;
-    }
-
-    function printLabelById(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p || !p.barcode) { showToast("Avval tovarga QR kod bering", true); return; }
-      const qrUrl = makeQrDataUrl(p.barcode, 8);
-      if (!qrUrl) { showToast("QR kutubxonasi yuklanmadi", true); return; }
-      ensureLabelCss();
-      labelProductId = p.id;
-      document.getElementById("label-preview").innerHTML = labelHtml(p, qrUrl);
-      document.getElementById("label-copies").value = "1";
-      document.getElementById("label-modal").classList.remove("hidden");
-    }
-
-    function closeLabelModal() { document.getElementById("label-modal")?.classList.add("hidden"); }
-
-    function printCurrentLabel() {
-      const p = labelProductId && state.products.find(x => x.id === labelProductId);
-      if (!p || !p.barcode) return;
-      const copies = labelCopies();
-      document.getElementById("label-print-frame")?.remove();
-      const frame = document.createElement("iframe");
-      frame.id = "label-print-frame";
-      frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
-      document.body.appendChild(frame);
-      const doc = frame.contentWindow.document;
-      doc.open(); doc.write(labelPrintDocument(p, copies, false)); doc.close();
-      const go = () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { openLabelInTab(); } };
-      Promise.all(Array.from(doc.images).map(img => img.complete ? null : new Promise(res => { img.onload = img.onerror = res; }))).then(() => setTimeout(go, 50));
-    }
-
-    function openLabelInTab() {
-      const p = labelProductId && state.products.find(x => x.id === labelProductId);
-      if (!p || !p.barcode) return;
-      const win = window.open("", "_blank");
-      if (!win) { showToast("Pop-up bloklandi", true); return; }
-      win.document.write(labelPrintDocument(p, labelCopies(), true));
-      win.document.close();
-    }
-
-    function openCameraScanner(target, title) {
-      cameraTarget = target || "search";
-      cameraHandled = false;
-      document.getElementById("camera-title").textContent = "Shtrix-kod / QR Skaner";
-      const sub = document.getElementById("camera-subtitle");
-      if (sub) { sub.textContent = title || ""; sub.classList.toggle("hidden", !title); }
-      const manual = document.getElementById("camera-manual");
-      if (manual) manual.value = "";
-      const st = document.getElementById("camera-status");
-      if (st) st.textContent = "Kamerani shtrix-kod yoki QR kodga qarating...";
-      document.getElementById("camera-gen-btn")?.classList.toggle("hidden", !cameraTarget.startsWith("replace:"));
-      document.getElementById("camera-modal")?.classList.remove("hidden");
-      if (!window.Html5Qrcode || html5QrScanner) return;
-      const scanner = new Html5Qrcode("qr-reader");
-      html5QrScanner = scanner;
-      scanner.start({ facingMode: "environment" }, { fps: 10 }, decodedText => handleScannedCode(decodedText), () => {})
-        .catch(() => { if (html5QrScanner === scanner) html5QrScanner = null; if (st) st.textContent = "Kamera ochilmadi"; });
-    }
-
-    function submitManualCode() { handleScannedCode(document.getElementById("camera-manual")?.value || ""); }
-
-    function handleScannedCode(text) {
-      const code = String(text || "").trim();
-      if (!code || cameraHandled) return;
-      cameraHandled = true;
-      closeCameraScanner();
-      if (cameraTarget === "np") handleNpGunScan(code);
-      else if (cameraTarget === "give") handleGiveGunScan(code);
-      else if (cameraTarget.startsWith("assign:")) assignCodeToProduct(cameraTarget.slice(7), code);
-      else if (cameraTarget.startsWith("replace:")) replaceProductCode(cameraTarget.slice(8), code, false);
-    }
-
-    function closeCameraScanner() {
-      document.getElementById("camera-modal")?.classList.add("hidden");
-      const scanner = html5QrScanner;
-      if (!scanner) return;
-      html5QrScanner = null;
-      try { Promise.resolve(scanner.stop()).catch(() => {}).finally(() => { try { scanner.clear(); } catch (e) {} }); } catch (e) {}
-    }
-
-    function exportToExcel() {
-      if (typeof XLSX === "undefined") return;
+    function exportExcel() {
+      if (session?.role !== "ADMIN") return;
       const wb = XLSX.utils.book_new();
-      ["KIA", "HAVAL", "CHANGAN", "CHERY"].forEach(b => {
-        const ws = XLSX.utils.json_to_sheet(state.products.filter(p => p.brand === b));
-        XLSX.utils.book_append_sheet(wb, ws, b);
-      });
-      XLSX.writeFile(wb, "4_Salon_Ombor_" + todayStr() + ".xlsx");
-    }
-
-    function renderCounters() {
-      const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
-      const grid = document.getElementById("counters-grid");
-      if (!grid) return;
-      grid.innerHTML = brands.map(b => {
-        const sum = state.products.filter(p => p.brand === b).reduce((s, x) => s + Number(x.stock || 0), 0);
-        return `<div class="rounded-xl p-3 border border-slate-700/80 text-sky-300 bg-slate-800/80"><div class="text-[11px] font-bold opacity-80">${b} QOLDIQ</div><div class="text-lg font-black mt-0.5">${sum} dona</div></div>`;
-      }).join("");
-    }
-
-    function productAdminControls(p) {
-      const id = escHtml(p.id);
-      const codeButtons = p.barcode
-        ? `<button type="button" onclick="printLabelById('${id}')" class="btn-warn px-2 py-1">QR chop etish</button>
-           <button type="button" onclick="startReplaceCode('${id}')" class="btn-dark px-2 py-1 font-bold text-amber-300">🔄 Kodni almashtirish</button>`
-        : `<button type="button" onclick="generateCodeForExistingProduct('${id}')" class="btn-warn px-2 py-1">QR yarat</button>
-           <button type="button" onclick="assignCodeByCamera('${id}')" class="btn-dark px-2 py-1 font-bold">📷 Kod biriktirish</button>`;
-      return `<div class="flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-slate-800 text-xs"><button type="button" onclick="adjustStock('${id}', 1)" class="btn-dark px-2 py-1 font-bold text-emerald-300">+1</button><button type="button" onclick="adjustStock('${id}', -1)" class="btn-dark px-2 py-1 font-bold text-red-300">-1</button>${codeButtons}</div>`;
-    }
-
-    const brandSuggestMap = { KIA: [], HAVAL: [], CHANGAN: [], CHERY: [] };
-
-    function selectBrandProduct(brand, id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      const inp = document.getElementById("brand-search-" + brand);
-      if (inp) inp.value = p.artikul && p.artikul !== "-" ? p.artikul : p.name;
-      document.getElementById("brand-suggest-" + brand)?.classList.add("hidden");
-      renderBrandBlocks();
-      showToast(`${p.brand}: ${p.name} — ${Number(p.stock || 0)} dona`);
-    }
-
-    function hideBrandSuggest(brand, now) {
-      const hide = () => document.getElementById("brand-suggest-" + brand)?.classList.add("hidden");
-      if (now) hide(); else setTimeout(hide, 150);
-    }
-
-    function onBrandSearchInput(brand) {
-      const inp = document.getElementById("brand-search-" + brand);
-      const box = document.getElementById("brand-suggest-" + brand);
-      renderBrandBlocks();
-      if (!inp || !box) return;
-      const q = normKey(inp.value);
-      if (!q) { box.classList.add("hidden"); return; }
-      const qc = q.replace(/[\s-]/g, "");
-      const matches = state.products.filter(p => p.brand === brand).filter(p => {
-        const n = normKey(p.name), a = normKey(p.artikul).replace(/[\s-]/g, ""), bc = normKey(p.barcode);
-        return n.includes(q) || (qc && a.includes(qc)) || bc.includes(q);
-      }).slice(0, 10);
-      brandSuggestMap[brand] = matches;
-      box.innerHTML = matches.length
-        ? matches.map(p => {
-            const st = Number(p.stock || 0);
-            return `<button type="button" onmousedown="event.preventDefault(); selectBrandProduct('${brand}', '${escHtml(p.id)}')" class="w-full text-left px-3 py-2 border-b border-slate-800 hover:bg-slate-800"><div class="text-xs font-bold text-white truncate">${escHtml(p.name)}</div><div class="text-[10px] text-slate-400">Art: <span class="text-sky-300">${escHtml(p.artikul || "-")}</span> · <span class="${st > 0 ? "text-emerald-300" : "text-red-400"} font-bold">${st} dona</span></div></button>`;
-          }).join("")
-        : `<div class="px-3 py-2 text-xs text-slate-500">${escHtml(brand)} bazasida topilmadi</div>`;
-      box.classList.remove("hidden");
-    }
-
-    function onBrandSearchKey(event, brand) {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        const first = brandSuggestMap[brand] && brandSuggestMap[brand][0];
-        if (first) selectBrandProduct(brand, first.id);
-      } else if (event.key === "Escape") hideBrandSuggest(brand, true);
-    }
-
-    function renderBrandBlocks() {
-      const brands = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
-      brands.forEach(b => {
-        const container = document.getElementById("list-" + b);
-        const badge = document.getElementById("count-" + b);
-        const bq = (document.getElementById("brand-search-" + b)?.value || "").trim().toLowerCase();
-        if (!container) return;
-        const items = state.products.filter(p => p.brand === b && (!bq || `${p.name} ${p.artikul} ${p.barcode || ""}`.toLowerCase().includes(bq)));
-        if (badge) badge.textContent = items.length + " ta tovar";
-        if (!items.length) { container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Mos tovar topilmadi</div>`; return; }
-        container.innerHTML = items.map(p => {
-          const stockNum = Number(p.stock || 0);
-          const stockColor = stockNum <= 0 ? "text-red-400 bg-red-500/15" : "text-emerald-300 bg-emerald-500/15";
-          return `
-            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5" data-pid="${escHtml(p.id)}">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="font-bold text-sm text-white">${escHtml(p.name)}</div>
-                  <div class="text-xs text-slate-400">Artikul: <span class="text-slate-200 font-semibold">${escHtml(p.artikul || "-")}</span> · Kod: <span class="text-sky-300 font-mono">${escHtml(p.barcode || "Yo‘q")}</span></div>
-                </div>
-                <span class="text-xs font-black px-2.5 py-1 rounded-lg whitespace-nowrap ${stockColor}">${stockNum} dona</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" class="js-copy-name btn-dark px-2.5 py-1 text-[11px] font-bold">1. Nomini nusxalash</button>
-                <button type="button" class="js-copy-art btn-dark px-2.5 py-1 text-[11px] font-bold">2. Artikulni nusxalash</button>
-                <button type="button" class="js-copy-both btn-accent px-2.5 py-1 text-[11px]">3. Ikkalasini nusxalash</button>
-              </div>
-              ${isAdmin() ? productAdminControls(p) : ""}
-            </div>`;
-        }).join("");
-        container.querySelectorAll("[data-pid]").forEach(card => {
-          const p = findProductById(card.dataset.pid);
-          if (!p) return;
-          card.querySelector(".js-copy-name")?.addEventListener("click", () => copyText(p.name || "", "Tovar nomi"));
-          card.querySelector(".js-copy-art")?.addEventListener("click", () => copyText(p.artikul || "-", "Artikul"));
-          card.querySelector(".js-copy-both")?.addEventListener("click", () => copyBoth(p.name || "", p.artikul || "-"));
-        });
-      });
-    }
-
-    function renderWorkers() {
-      const listEl = document.getElementById("workers-list");
-      if (!listEl) return;
-      listEl.innerHTML = state.workers.map((w, idx) => `
-        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-          <button type="button" data-worker-idx="${idx}" class="js-worker-pick font-bold text-white hover:text-sky-300 text-left flex-1">${escHtml(w)}</button>
-          <button type="button" data-worker-idx="${idx}" class="js-worker-del text-red-400 hover:text-red-300 font-bold ml-2">O‘chirish</button>
-        </div>`).join("");
-      listEl.querySelectorAll(".js-worker-pick").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const w = state.workers[Number(btn.dataset.workerIdx)];
-          if (w) { setVal("give-worker", w); closeAdminDrawer(); focusGiveModal(); }
-        });
-      });
-      listEl.querySelectorAll(".js-worker-del").forEach(btn => {
-        btn.addEventListener("click", () => { const w = state.workers[Number(btn.dataset.workerIdx)]; if (w) removeWorker(w); });
-      });
-    }
-
-    function onKassaDateRangeChange(changed) {
-      const fromEl = document.getElementById("kassa-filter-from");
-      const toEl = document.getElementById("kassa-filter-to");
-      if (fromEl && toEl && fromEl.value && toEl.value && fromEl.value > toEl.value) {
-        if (changed === "from") toEl.value = fromEl.value; else fromEl.value = toEl.value;
-      }
-      renderKassa();
-    }
-
-    function resetKassaFilters() {
-      ["kassa-filter-from", "kassa-filter-to"].forEach(id => setVal(id, ""));
-      ["kassa-filter-brand", "kassa-filter-person"].forEach(id => setVal(id, "ALL"));
-      renderKassa();
-    }
-
-    function syncKassaPersonFilter() {
-      const sel = document.getElementById("kassa-filter-person");
-      if (!sel) return;
-      const prev = sel.value || "ALL";
-      const set = new Set(state.workers.map(w => String(w || "").trim()).filter(Boolean));
-      state.records.forEach(r => { const person = String(r.person || "").trim(); if (person) set.add(person); });
-      const list = Array.from(set).sort((a, b) => a.localeCompare(b, "uz"));
-      sel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` + list.map(w => `<option value="${escHtml(w.toUpperCase())}">${escHtml(w)}</option>`).join("");
-      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "ALL";
-    }
-
-    function ensureRecordIds() {
-      state.records.forEach((r, idx) => {
-        if (!r.id) r.id = "R-LEG-" + idx + "-" + normalizeLogDate(r.date) + "-" + String(r.time || "").replace(/:/g, "");
-      });
-    }
-
-    function openKassaEditModal(recId) {
-      if (!isAdmin()) return;
-      ensureRecordIds();
-      const rec = state.records.find(r => r.id === recId);
-      if (!rec) return;
-      const personSel = document.getElementById("ke-person");
-      const people = Array.from(new Set([...state.workers, rec.person].filter(Boolean)));
-      personSel.innerHTML = people.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join("");
-      document.getElementById("ke-id").value = rec.id;
-      document.getElementById("ke-brand").value = rec.brand || "KIA";
-      personSel.value = rec.person || "";
-      document.getElementById("ke-date").value = normalizeLogDate(rec.date) || todayStr();
-      document.getElementById("ke-time").value = rec.time || "";
-      document.getElementById("ke-qty").value = String(Math.max(1, Number(rec.qty || 1)));
-      document.getElementById("ke-amount").value = String(Math.max(0, Number(rec.amount || 0)));
-      document.getElementById("ke-item-label").textContent = `${rec.itemName || ""} (${rec.artikul || "-"})`;
-      document.getElementById("ke-note").value = rec.note || "";
-      document.getElementById("ke-adjust-stock").checked = true;
-      document.getElementById("kassa-edit-modal")?.classList.remove("hidden");
-    }
-
-    function closeKassaEditModal() { document.getElementById("kassa-edit-modal")?.classList.add("hidden"); }
-
-    function saveKassaEdit() {
-      if (!isAdmin()) return;
-      const recId = document.getElementById("ke-id")?.value;
-      const rec = state.records.find(r => r.id === recId);
-      if (!rec) return;
-      const oldQty = Math.max(0, Number(rec.qty || 0));
-      const newBrand = document.getElementById("ke-brand")?.value || rec.brand;
-      const newPerson = document.getElementById("ke-person")?.value || rec.person;
-      const newDate = document.getElementById("ke-date")?.value || normalizeLogDate(rec.date);
-      const newTime = (document.getElementById("ke-time")?.value || rec.time || "").trim();
-      const newQty = Math.max(1, Math.floor(Number(document.getElementById("ke-qty")?.value || 1)));
-      const newAmount = Math.max(0, Number(document.getElementById("ke-amount")?.value || 0));
-      const newNote = (document.getElementById("ke-note")?.value || "").trim();
-      const adjustStockFlag = !!document.getElementById("ke-adjust-stock")?.checked;
-
-      const oldDate = normalizeLogDate(rec.date), oldPerson = rec.person, oldBrand = rec.brand;
-      let matchedProduct = null;
-      if (adjustStockFlag && newQty !== oldQty) {
-        matchedProduct = findLocalProduct(newBrand, { artikul: rec.artikul, name: rec.itemName }) || findLocalProduct(oldBrand, { artikul: rec.artikul, name: rec.itemName });
-        if (matchedProduct) matchedProduct.stock = toSafeInt(matchedProduct.stock, 0) - (newQty - oldQty);
-      }
-
-      rec.brand = newBrand; rec.person = newPerson; rec.date = newDate; rec.time = newTime; rec.qty = newQty; rec.amount = newAmount; rec.note = newNote;
-      const linkedLog = state.opsLog.find(item => String(item.recordId || "") === String(rec.id));
-      if (linkedLog) { linkedLog.brand = newBrand; linkedLog.person = newPerson; linkedLog.date = newDate; linkedLog.time = newTime; linkedLog.qty = newQty; linkedLog.note = newNote; }
-
-      saveLocalState();
-      closeKassaEditModal();
-      renderAll();
-
-      pushToSheets({
-        action: "updateRecord", id: rec.id, oldDate, oldPerson, oldBrand, oldQty,
-        brand: newBrand, person: newPerson, date: newDate, time: newTime, itemName: rec.itemName, artikul: rec.artikul,
-        qty: newQty, amount: newAmount, note: newNote, adjustStock: adjustStockFlag,
-        productId: matchedProduct ? matchedProduct.id : "", localId: matchedProduct ? matchedProduct.id : ""
-      });
-      showToast("Kassa yozuvi tahrirlandi va tuzatildi");
-    }
-
-    function deleteKassaRecord(recId) {
-      if (!isAdmin()) return;
-      ensureRecordIds();
-      const idx = state.records.findIndex(r => r.id === recId);
-      if (idx === -1) return;
-      const rec = state.records[idx];
-      if (!confirm(`Yozuvni butunlay o‘chirish:\n\n${rec.date} · ${rec.brand} · ${rec.person}\n${rec.itemName} (${rec.qty} dona)\n\nOK — o‘chirish va qoldiqqa qaytarish.`)) return;
-      const matchedProduct = findLocalProduct(rec.brand, { artikul: rec.artikul, name: rec.itemName });
-      if (matchedProduct) matchedProduct.stock = Number(matchedProduct.stock || 0) + Number(rec.qty || 0);
-      const recDate = normalizeLogDate(rec.date);
-      state.records.splice(idx, 1);
-      state.opsLog = state.opsLog.filter(item => String(item.recordId || "") !== String(rec.id));
-      saveLocalState();
-      renderAll();
-      pushToSheets({
-        action: "deleteRecord", id: rec.id, date: recDate, person: rec.person, brand: rec.brand,
-        itemName: rec.itemName, artikul: rec.artikul, qty: Number(rec.qty || 0), restoreStock: true,
-        productId: matchedProduct ? matchedProduct.id : "", localId: matchedProduct ? matchedProduct.id : ""
-      });
-      showToast("Yozuv o‘chirildi va qoldiq qaytarildi");
-    }
-
-    function renderKassa() {
-      const panel = document.getElementById("kassa-panel");
-      const tbody = document.getElementById("kassa-tbody");
-      const thActions = document.getElementById("kassa-th-actions");
-      const subtitle = document.getElementById("kassa-subtitle");
-      if (!panel || !tbody) return;
-      if (!isKassaOrAdmin()) { panel.classList.add("hidden"); return; }
-      panel.classList.remove("hidden");
-      ensureRecordIds();
-      syncKassaPersonFilter();
-
-      const adminMode = isAdmin();
-      if (thActions) thActions.classList.toggle("hidden", !adminMode);
-
-      const today = todayStr();
-      const fBrand = document.getElementById("kassa-filter-brand")?.value || "ALL";
-      const fPerson = document.getElementById("kassa-filter-person")?.value || "ALL";
-      const fFrom = document.getElementById("kassa-filter-from")?.value || "";
-      const fTo = document.getElementById("kassa-filter-to")?.value || "";
-
-      const rows = state.records.filter(r => {
-        const day = normalizeLogDate(r.date);
-        if (kassaTab === "TODAY" && day !== today) return false;
-        if (fBrand !== "ALL" && String(r.brand || "").toUpperCase() !== fBrand) return false;
-        if (fPerson !== "ALL" && String(r.person || "").trim().toUpperCase() !== fPerson) return false;
-        if (fFrom && fTo && (day < fFrom || day > fTo)) return false;
-        else if (fFrom && day < fFrom) return false;
-        else if (fTo && day > fTo) return false;
-        return true;
-      });
-
-      if (subtitle) subtitle.textContent = `Ishchilarga berilgan tovarlar (${rows.length} ta yozuv)` + (adminMode ? " · Admin tahrirlashi va o‘chirishi mumkin" : " · Faqat ko‘rish");
-      const colSpan = adminMode ? 8 : 7;
-      if (!rows.length) { tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-4 text-center text-slate-500">Yozuvlar yo‘q</td></tr>`; return; }
-
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td class="p-3 text-slate-400 text-xs whitespace-nowrap">${escHtml(normalizeLogDate(r.date))} ${escHtml(r.time || "")}</td>
-          <td class="p-3 font-bold">${escHtml(r.brand)}</td>
-          <td class="p-3 font-bold text-white">${escHtml(r.person)}</td>
-          <td class="p-3">${escHtml(r.itemName)} <span class="text-xs text-slate-400">(${escHtml(r.artikul)})</span></td>
-          <td class="p-3 font-extrabold">${escHtml(r.qty)}</td>
-          <td class="p-3 font-bold text-sky-300">${Number(r.amount || 0).toLocaleString()}</td>
-          <td class="p-3 text-slate-300 text-xs max-w-[220px] truncate" title="${escHtml(r.note || "")}">${escHtml(r.note || "-")}</td>
-          ${adminMode ? `
-          <td class="p-3 text-right whitespace-nowrap">
-            <div class="inline-flex gap-1.5">
-              <button type="button" onclick="openKassaEditModal('${escHtml(r.id)}')" class="btn-dark px-2.5 py-1 text-xs font-bold text-amber-300">✎ Tahrir</button>
-              <button type="button" onclick="deleteKassaRecord('${escHtml(r.id)}')" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">🗑 O‘chirish</button>
-            </div>
-          </td>` : ""}
-        </tr>`).join("");
-    }
-
-    let opsTab = "OUT";
-    function isOutgoingOp(item) { const t = String(item.type || "").toUpperCase(); return t.includes("CHIQIM") || t.includes("BERISH"); }
-    function normalizeLogDate(d) { const s = String(d || "").trim(); const m = s.match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : s; }
-    function timeToSeconds(t) { const parts = String(t || "00:00:00").split(":").map(n => parseInt(n, 10) || 0); return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0); }
-
-    function setOpsTab(tab) {
-      opsTab = tab;
-      ["OUT", "ALL"].forEach(t => {
-        const btn = document.getElementById("tab-ops-" + t);
-        if (btn) btn.className = t === tab ? "btn-accent px-3 py-1.5 text-xs" : "btn-dark px-3 py-1.5 text-xs font-bold";
-      });
-      document.getElementById("ops-filters-bar")?.classList.toggle("hidden", tab !== "ALL");
-      renderOpsLog();
-    }
-
-    function onOpsDateRangeChange(changed) {
-      const fromEl = document.getElementById("ops-filter-date-from"), toEl = document.getElementById("ops-filter-date-to");
-      if (fromEl && toEl && fromEl.value && toEl.value && fromEl.value > toEl.value) {
-        if (changed === "from") toEl.value = fromEl.value; else fromEl.value = toEl.value;
-      }
-      renderOpsLog();
-    }
-
-    function resetOpsFilters() {
-      ["ops-filter-date-from", "ops-filter-date-to"].forEach(id => setVal(id, ""));
-      ["ops-filter-person", "ops-filter-brand", "ops-filter-type"].forEach(id => setVal(id, "ALL"));
-      renderOpsLog();
-    }
-
-    function syncOpsPersonFilter() {
-      const sel = document.getElementById("ops-filter-person");
-      if (!sel) return;
-      const prev = sel.value || "ALL";
-      const peopleSet = new Set(state.workers.map(w => String(w || "").trim()).filter(Boolean));
-      state.opsLog.forEach(item => { const person = String(item.person || "").trim(); if (person) peopleSet.add(person); });
-      const people = Array.from(peopleSet).sort((a, b) => a.localeCompare(b, "uz"));
-      sel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` + people.map(w => `<option value="${escHtml(w.toUpperCase())}">${escHtml(w)}</option>`).join("");
-      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "ALL";
-    }
-
-    function buildOpsEntries(rows) {
-      const sorted = rows.slice().sort((a, b) => {
-        const da = normalizeLogDate(a.date), db = normalizeLogDate(b.date);
-        return da !== db ? db.localeCompare(da) : timeToSeconds(b.time) - timeToSeconds(a.time);
-      });
-      const entries = [];
-      let currentGroup = null;
-      for (const item of sorted) {
-        const isBerish = String(item.type || "").toUpperCase().includes("BERISH");
-        const day = normalizeLogDate(item.date), personKey = String(item.person || "").trim().toUpperCase(), sec = timeToSeconds(item.time);
-        if (isBerish && personKey && currentGroup && currentGroup.day === day && currentGroup.personKey === personKey && Math.abs(currentGroup.anchorSec - sec) <= 90) {
-          currentGroup.items.push(item);
-          if (!currentGroup.brands.includes(item.brand)) currentGroup.brands.push(item.brand);
-          currentGroup.totalQty += Number(item.qty || 0);
-        } else if (isBerish && personKey) {
-          currentGroup = { kind: "berish-group", day, time: item.time || "", anchorSec: sec, person: item.person, personKey, brands: [item.brand].filter(Boolean), totalQty: Number(item.qty || 0), items: [item] };
-          entries.push(currentGroup);
-        } else {
-          currentGroup = null;
-          entries.push({ kind: "single", item });
-        }
-      }
-      return entries;
-    }
-
-    function renderOpsLog() {
-      const container = document.getElementById("opslog-container"), subtitle = document.getElementById("opslog-subtitle");
-      if (!container) return;
-      syncOpsPersonFilter();
-      const today = todayStr();
-      let rows = state.opsLog.slice();
-      if (opsTab === "OUT") {
-        rows = rows.filter(item => isOutgoingOp(item) && normalizeLogDate(item.date) === today);
-        if (subtitle) subtitle.textContent = `Bugun (${today}) chiqib ketgan tovarlar · 24:00 dan keyin yangi kunga tozalanadi`;
-      } else {
-        const fFrom = document.getElementById("ops-filter-date-from")?.value || "", fTo = document.getElementById("ops-filter-date-to")?.value || "";
-        const fPerson = document.getElementById("ops-filter-person")?.value || "ALL", fBrand = document.getElementById("ops-filter-brand")?.value || "ALL", fType = document.getElementById("ops-filter-type")?.value || "ALL";
-        rows = rows.filter(item => {
-          const itemDay = normalizeLogDate(item.date);
-          if (fFrom && fTo && (itemDay < fFrom || itemDay > fTo)) return false;
-          else if (fFrom && itemDay < fFrom) return false;
-          else if (fTo && itemDay > fTo) return false;
-          if (fPerson !== "ALL" && String(item.person || "").trim().toUpperCase() !== fPerson) return false;
-          if (fBrand !== "ALL" && String(item.brand || "").toUpperCase() !== fBrand) return false;
-          if (fType !== "ALL" && !String(item.type || "").toUpperCase().includes(fType)) return false;
-          return true;
-        });
-        if (subtitle) subtitle.textContent = `Barcha amallar tarixi (${rows.length} ta yozuv)`;
-      }
-      const entries = buildOpsEntries(rows).slice(0, 80);
-      if (!entries.length) { container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 border border-slate-800 rounded-xl">Yozuvlar topilmadi.</div>`; return; }
-
-      container.innerHTML = entries.map(entry => {
-        if (entry.kind === "berish-group") {
-          const itemsHtml = entry.items.map(it => `<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-slate-800/80 text-xs sm:text-sm"><div class="flex flex-wrap items-center gap-2 min-w-0"><span class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold text-[11px]">${escHtml(it.brand)}</span><span class="font-bold text-white">${escHtml(it.itemName)}</span><span class="text-slate-400 text-xs">(${escHtml(it.artikul || "-")})</span></div><div class="flex items-center gap-3 shrink-0"><span class="text-xs text-slate-400">${escHtml(it.time || "")}</span><span class="font-black text-amber-300">${escHtml(it.qty)} dona</span></div></div>`).join("");
-          return `<div class="berish-group-box"><div class="berish-group-head px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 font-black text-xs">BERISH</span><span class="font-black text-white text-sm">${escHtml(entry.person)}</span><span class="text-xs font-bold text-sky-300">· ${escHtml(entry.brands.join(" · "))}</span><span class="text-[11px] text-slate-400">${escHtml(entry.day)} ${escHtml(entry.time)}</span></div><div class="text-xs font-black text-emerald-300">${entry.items.length} xil · jami ${entry.totalQty} dona</div></div><div>${itemsHtml}</div></div>`;
-        }
-        const item = entry.item, out = isOutgoingOp(item);
-        return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><tbody><tr class="border border-slate-800 rounded-xl text-sm"><td class="p-3 text-slate-400 text-xs whitespace-nowrap w-40">${escHtml(item.date)} ${escHtml(item.time || "")}</td><td class="p-3 font-extrabold ${out ? "text-red-300" : "text-emerald-300"} w-28">${escHtml(item.type)}</td><td class="p-3 font-bold w-28">${escHtml(item.brand)}</td><td class="p-3">${escHtml(item.itemName)} <span class="text-xs text-slate-400">(${escHtml(item.artikul || "-")})</span></td><td class="p-3 font-bold whitespace-nowrap w-24">${escHtml(item.qty)} dona</td><td class="p-3 font-bold text-white whitespace-nowrap w-36">${escHtml(item.person)}</td><td class="p-3 text-slate-400 w-44">${escHtml(item.note || "-")}</td></tr></tbody></table></div>`;
-      }).join("");
+      const ws = XLSX.utils.json_to_sheet(state.products);
+      XLSX.utils.book_append_sheet(wb, ws, "Qoldiq");
+      XLSX.writeFile(wb, "ombor_qoldiq.xlsx");
     }
 
     function renderAll() {
-      const appShell = document.getElementById("app-shell");
-      if (!currentUser) {
-        appShell?.classList.add("hidden");
-        return;
-      }
-      appShell?.classList.remove("hidden");
-      const badge = document.getElementById("role-badge");
-      if (badge) badge.textContent = currentUser ? `Rol: ${currentUser.label} (${currentUser.role})` : "Rol: Mehmon (Faqat ko‘rish)";
-      document.getElementById("admin-drawer-btn")?.classList.toggle("hidden", !isAdmin());
-      document.getElementById("admin-quick-bar")?.classList.toggle("hidden", !isAdmin());
-      if (!isAdmin()) closeAdminDrawer();
-      renderCounters();
-      renderBrandBlocks();
-      renderWorkers();
+      const role = session?.role || "GUEST";
+      document.getElementById("t-title").textContent = t("title");
+      document.getElementById("t-give").textContent = t("give");
+      document.getElementById("tab-TODAY").textContent = t("tabToday");
+      document.getElementById("tab-DEBT").textContent = t("tabDebt");
+      document.getElementById("tab-PAID").textContent = t("tabPaid");
+      document.getElementById("btn-auth").textContent = session ? t("logout") : t("login");
+      document.getElementById("role-badge").textContent =
+        role === "ADMIN" ? t("admin") : role === "KASSA" ? t("kassa") : t("guest");
+
+      // Faqat ADMIN da Excel va qo'lda sinxronlash tugmalari ko'rinadi
+      document.getElementById("btn-excel").classList.toggle("hidden", role !== "ADMIN");
+      document.getElementById("btn-sync").classList.toggle("hidden", role !== "ADMIN");
+      document.getElementById("admin-bar").classList.toggle("hidden", role !== "ADMIN");
+      document.getElementById("kassa-panel").classList.toggle("hidden", role !== "KASSA" && role !== "ADMIN");
+
+      // Admin selectlari
+      const wSel = document.getElementById("give-worker");
+      wSel.innerHTML = state.workers.map(w => `<option value="${w}">${w}</option>`).join("");
+      const pSel = document.getElementById("give-product");
+      pSel.innerHTML = state.products.map(p => `<option value="${p.id}">[${p.brand}] ${p.name} (${p.stock})</option>`).join("");
+
+      // 4 ombor qoldig'i (tovar nomi bazadagidek o'zgarishsiz)
+      const grid = document.getElementById("stocks-grid");
+      grid.innerHTML = BRANDS.map(b => {
+        const items = state.products.filter(p => p.brand === b);
+        return `
+          <div class="panel p-4 space-y-2">
+            <div class="flex justify-between items-center">
+              <h3 class="font-black text-sm">${b}</h3>
+              <span class="text-xs text-slate-400">${items.length}</span>
+            </div>
+            <div class="space-y-1 max-h-72 overflow-y-auto text-xs">
+              ${items.map(p => `
+                <div class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-lg">
+                  <span>${p.name} <span class="text-slate-500">(${p.artikul})</span></span>
+                  <span class="font-bold text-emerald-300">${p.stock}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      }).join("");
+
       renderKassa();
-      renderOpsLog();
+      saveQueue();
     }
 
-    function updateThemeButton() {
-      const btn = document.getElementById("theme-btn");
-      if (!btn) return;
-      const light = document.documentElement.classList.contains("theme-light");
-      btn.textContent = light ? "🌙 Tungi rejim" : "☀️ Kunduzgi rejim";
-    }
-
-    function toggleTheme() {
-      const light = document.documentElement.classList.toggle("theme-light");
-      try { localStorage.setItem("OMBOR_THEME", light ? "light" : "dark"); } catch (e) {}
-      updateThemeButton();
-    }
-
-    function clearBrandSearchInputs() {
-      ["KIA", "HAVAL", "CHANGAN", "CHERY"].forEach(brand => {
-        const input = document.getElementById("brand-search-" + brand);
-        if (input) input.value = "";
-      });
-    }
-
-    updateThemeButton();
-    if (!currentUser) clearPrivateData();
-    clearBrandSearchInputs();
-    window.addEventListener("pageshow", clearBrandSearchInputs);
-    updateAuthButton();
-    renderAll();
-    if (currentUser) syncFromSheets();
-    else openLoginModal();
-
-    setInterval(() => { if (pendingOps.length) flushPending(); }, 20000);
-
-    // Har 45 soniyada, agar navbatda yuborilmagan amal bo'lmasa va modal ochiq bo'lmasa, Sheets'dan yangilash:
-    setInterval(() => {
-      const modalOpen = [
-        "add-product-modal", "give-modal", "kassa-edit-modal", "camera-modal", "label-modal", "login-modal"
-      ].some(id => !document.getElementById(id)?.classList.contains("hidden"));
-      if (currentUser && !pendingOps.length && !modalOpen && document.visibilityState === "visible") {
-        syncFromSheets();
+    function renderKassa() {
+      if (session?.role !== "KASSA" && session?.role !== "ADMIN") return;
+      const today = state.today || new Date().toISOString().slice(0, 10);
+      let list = state.records || [];
+      if (kassaTab === "TODAY") {
+        list = list.filter(r => r.date === today && !r.paid);
+      } else if (kassaTab === "DEBT") {
+        list = list.filter(r => !r.paid && r.date && r.date < today);
+      } else if (kassaTab === "PAID") {
+        list = list.filter(r => r.paid);
       }
-    }, 45000);
 
-    window.addEventListener("online", () => { if (pendingOps.length) flushPending(); });
-    window.addEventListener("beforeunload", e => { if (pendingOps.length) { e.preventDefault(); e.returnValue = ""; } });
+      const tbody = document.getElementById("kassa-tbody");
+      tbody.innerHTML = list.map(r => {
+        const rem = Math.max(0, (r.qty || 0) - (r.paidQty || 0));
+        const actionHtml = r.paid
+          ? `<span class="text-emerald-400 font-bold">✓</span>`
+          : (kassaTab === "DEBT"
+              ? `<button type="button" onclick="payDebt('${r.id}')" class="btn-amber">${t("debtPaidBtn")}</button>`
+              : `<button type="button" onclick="payPartial('${r.id}', ${rem})" class="btn-green">${t("payBtn")}</button>`);
+        return `
+          <tr>
+            <td class="p-2">${r.date}</td>
+            <td class="p-2 font-bold">${r.person}</td>
+            <td class="p-2">${r.itemName}</td>
+            <td class="p-2">${r.paidQty || 0} / ${r.qty}</td>
+            <td class="p-2">${r.amount}</td>
+            <td class="p-2 text-right">${actionHtml}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    window.addEventListener("online", () => flushQueue().then(() => syncLoop(true)));
+    renderAll();
+    syncLoop(true);
+    setInterval(() => syncLoop(false), 5000);
   </script>
 </body>
 </html>
