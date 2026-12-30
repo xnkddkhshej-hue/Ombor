@@ -104,13 +104,12 @@
 </head>
 <body class="min-h-screen p-3 md:p-6">
   <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-4">
-    <!-- ÜST PANEL -->
     <header class="panel-box p-4 md:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <button type="button" id="admin-drawer-btn" onclick="openAdminDrawer()"
                   class="hidden btn-dark w-10 h-10 flex items-center justify-center text-lg font-black shrink-0"
-                  title="Menü">☰</button>
+                  title="Menyu">☰</button>
           <div>
             <div class="flex items-center gap-2">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
@@ -135,7 +134,7 @@
           </select>
           <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
             <input id="admin-stealth" type="checkbox" />
-            <span>İzsiz</span>
+            <span>Izsiz</span>
           </label>
           <button type="button" id="btn-sync" onclick="syncFromSheets(true)" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
           <button type="button" id="btn-excel" onclick="exportToExcel()" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
@@ -148,7 +147,6 @@
       <div id="counters-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </header>
 
-    <!-- ADMIN AKSİYON ÇUBUĞU -->
     <section id="admin-quick-bar" class="hidden panel-box px-4 py-3">
       <div class="flex flex-wrap items-center justify-end gap-2">
         <button type="button" onclick="openGiveModal()" id="btn-give-open" class="btn-accent px-4 py-2 text-xs md:text-sm">
@@ -160,7 +158,6 @@
       </div>
     </section>
 
-    <!-- KASSA / BORÇ / ÖDENEN PANELİ -->
     <section id="kassa-panel" class="hidden panel-box p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -224,7 +221,6 @@
       </div>
     </section>
 
-    <!-- 4 DEPO STOK / KALAN LİSTESİ -->
     <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="panel-box brand-kia p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -260,14 +256,12 @@
       </div>
     </section>
 
-    <!-- İŞLEM GEÇMİŞİ (SADECE ADMİN) -->
     <section id="opslog-section" class="hidden panel-box p-5 space-y-3">
       <h2 id="t-ops-title" class="text-base font-black">Amallar tarixi</h2>
       <div id="opslog-list" class="space-y-2 text-xs"></div>
     </section>
   </div>
 
-  <!-- ADMİN ÇEKMECE MENÜ -->
   <div id="admin-drawer" class="hidden fixed inset-0 z-50 flex">
     <div class="fixed inset-0 bg-black/50" onclick="closeAdminDrawer()"></div>
     <aside class="relative z-10 w-full max-w-sm h-full panel-box rounded-none p-5 overflow-y-auto space-y-4">
@@ -285,7 +279,6 @@
     </aside>
   </div>
 
-  <!-- ÜRÜN VERME MODALI -->
   <div id="give-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -308,7 +301,6 @@
     </div>
   </div>
 
-  <!-- YENİ ÜRÜN / GİRİŞ MODALI -->
   <div id="add-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -328,7 +320,6 @@
     </div>
   </div>
 
-  <!-- GİRİŞ MODALI -->
   <div id="login-modal" class="fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -342,11 +333,10 @@
     </div>
   </div>
 
-  <!-- SAĞ ALT TOAST -->
   <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
   <script>
-    const GAS_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzZ9TR7UiAtOn0O37LSGadtzXkCxcWuwOhkWo7bvhBDxPV8-Y9F8_Bb6lqhXzlcwzqR/exec";
     const BRANDS = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
 
     const I18N = {
@@ -456,22 +446,27 @@
     async function doLogin() {
       const user = document.getElementById("login-user").value.trim();
       const pass = document.getElementById("login-pass").value;
-      const out = await apiPost({ action: "login", user, pass });
       const err = document.getElementById("login-error");
-      if (!out.ok) {
-        err.textContent = out.error || "Login yoki parol noto‘g‘ri";
+      try {
+        const out = await apiPost({ action: "login", user, pass });
+        if (!out.ok) {
+          err.textContent = out.error || "Login yoki parol noto‘g‘ri";
+          err.classList.remove("hidden");
+          return;
+        }
+        err.classList.add("hidden");
+        document.getElementById("login-pass").value = "";
+        session = { token: out.token, role: out.role, label: out.label };
+        viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
+        localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
+        applyAuthUI();
+        showToast(`${t("welcome")}, ${out.label}`);
+        startPolling();
+        await syncFromSheets(true);
+      } catch (e) {
+        err.textContent = "Server bilan ulanishda xato: " + (e.message || e);
         err.classList.remove("hidden");
-        return;
       }
-      err.classList.add("hidden");
-      document.getElementById("login-pass").value = "";
-      session = { token: out.token, role: out.role, label: out.label };
-      viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
-      localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
-      applyAuthUI();
-      showToast(`${t("welcome")}, ${out.label}`);
-      startPolling();
-      await syncFromSheets(true);
     }
 
     function doLogout() {
