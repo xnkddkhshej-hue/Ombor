@@ -138,7 +138,7 @@
   </script>
 </head>
 <body class="min-h-screen p-3 md:p-6">
-  <div class="max-w-7xl mx-auto space-y-5">
+  <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-5">
 
     <!-- YUQORI PANEL VA SCHOTCHIKLAR -->
     <header class="panel-box p-4 md:p-5 space-y-4">
@@ -389,7 +389,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-black text-red-400 shrink-0">KIA OMBORI</h3>
             <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-KIA" type="text" autocomplete="off"
+              <input id="brand-search-KIA" name="stock-search-kia" type="text" autocomplete="search"
                      placeholder="Pult / artikul / nom..."
                      oninput="onBrandSearchInput('KIA')" onfocus="onBrandSearchInput('KIA')"
                      onblur="hideBrandSuggest('KIA')"
@@ -406,7 +406,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-black text-blue-400 shrink-0">HAVAL OMBORI</h3>
             <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-HAVAL" type="text" autocomplete="off"
+              <input id="brand-search-HAVAL" name="stock-search-haval" type="text" autocomplete="search"
                      placeholder="Pult / artikul / nom..."
                      oninput="onBrandSearchInput('HAVAL')" onfocus="onBrandSearchInput('HAVAL')"
                      onblur="hideBrandSuggest('HAVAL')"
@@ -423,7 +423,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-black text-emerald-400 shrink-0">CHANGAN OMBORI</h3>
             <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-CHANGAN" type="text" autocomplete="off"
+              <input id="brand-search-CHANGAN" name="stock-search-changan" type="text" autocomplete="search"
                      placeholder="Pult / artikul / nom..."
                      oninput="onBrandSearchInput('CHANGAN')" onfocus="onBrandSearchInput('CHANGAN')"
                      onblur="hideBrandSuggest('CHANGAN')"
@@ -440,7 +440,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-black text-amber-400 shrink-0">CHERY OMBORI</h3>
             <div class="relative flex-1 min-w-[160px]">
-              <input id="brand-search-CHERY" type="text" autocomplete="off"
+              <input id="brand-search-CHERY" name="stock-search-chery" type="text" autocomplete="search"
                      placeholder="Pult / artikul / nom..."
                      oninput="onBrandSearchInput('CHERY')" onfocus="onBrandSearchInput('CHERY')"
                      onblur="hideBrandSuggest('CHERY')"
@@ -461,17 +461,17 @@
     <div class="panel-box max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-xl font-black text-white">Tizimga Kirish</h3>
-        <button type="button" onclick="closeLoginModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
+        <button type="button" onclick="closeLoginModal()" class="hidden btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-slate-400 mb-1">Login (admin yoki kassa)</label>
-          <input type="text" id="login-user" placeholder="admin yoki kassa"
+          <input type="text" id="login-user" name="username" autocomplete="username" placeholder="admin yoki kassa"
                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Parol</label>
-          <input type="password" id="login-pass" placeholder="Parolni kiriting"
+          <input type="password" id="login-pass" name="password" autocomplete="current-password" placeholder="Parolni kiriting"
                  onkeydown="if (event.key === 'Enter') doLogin()"
                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white" />
         </div>
@@ -1010,7 +1010,7 @@
     }
 
     async function sendToSheets(payload) {
-      const body = Object.assign({}, payload, { token: currentUser ? currentUser.token : "" });
+      const body = Object.assign({}, payload, { token: currentUser ? currentUser.token : (payload.token || "") });
       const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1075,18 +1075,12 @@
     }
 
     async function syncFromSheets() {
-      if (!GOOGLE_SHEETS_WEBAPP_URL) return;
+      if (!GOOGLE_SHEETS_WEBAPP_URL || !currentUser) return;
       if (pendingOps.length) { await flushPending(); if (pendingOps.length) return; }
       setSyncStatus("Yuklanmoqda...");
       try {
-        let json;
-        if (currentUser) {
-          json = await sendToSheets({ action: "getData" });
-          if (json && json.auth) { handleSessionExpired(); return; }
-        } else {
-          const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, { cache: "no-store" });
-          json = await res.json();
-        }
+        const json = await sendToSheets({ action: "getData" });
+        if (json && json.auth) { handleSessionExpired(); return; }
         if (pendingOps.length || flushPromise) { flushPending().then(ok => { if (ok) syncFromSheets(); }); return; }
         if (json && json.ok && json.data) {
           if (Array.isArray(json.data.products) && json.data.products.length) {
@@ -1151,6 +1145,8 @@
         clearPrivateData();
         updateAuthButton();
         renderAll();
+        document.getElementById("login-modal")?.classList.remove("hidden");
+        document.getElementById("login-user")?.focus();
         sendToSheets({ action: "logout", token }).catch(() => {});
         showToast("Tizimdan chiqildi");
         return;
@@ -1160,7 +1156,10 @@
       document.getElementById("login-user")?.focus();
     }
 
-    function closeLoginModal() { document.getElementById("login-modal")?.classList.add("hidden"); }
+    function closeLoginModal() {
+      if (!currentUser) return;
+      document.getElementById("login-modal")?.classList.add("hidden");
+    }
 
     let loginInProgress = false;
     async function doLogin() {
@@ -2344,6 +2343,12 @@
     }
 
     function renderAll() {
+      const appShell = document.getElementById("app-shell");
+      if (!currentUser) {
+        appShell?.classList.add("hidden");
+        return;
+      }
+      appShell?.classList.remove("hidden");
       const badge = document.getElementById("role-badge");
       if (badge) badge.textContent = currentUser ? `Rol: ${currentUser.label} (${currentUser.role})` : "Rol: Mehmon (Faqat ko‘rish)";
       document.getElementById("admin-drawer-btn")?.classList.toggle("hidden", !isAdmin());
@@ -2369,11 +2374,21 @@
       updateThemeButton();
     }
 
+    function clearBrandSearchInputs() {
+      ["KIA", "HAVAL", "CHANGAN", "CHERY"].forEach(brand => {
+        const input = document.getElementById("brand-search-" + brand);
+        if (input) input.value = "";
+      });
+    }
+
     updateThemeButton();
     if (!currentUser) clearPrivateData();
+    clearBrandSearchInputs();
+    window.addEventListener("pageshow", clearBrandSearchInputs);
     updateAuthButton();
     renderAll();
-    syncFromSheets();
+    if (currentUser) syncFromSheets();
+    else openLoginModal();
 
     setInterval(() => { if (pendingOps.length) flushPending(); }, 20000);
 
@@ -2382,7 +2397,7 @@
       const modalOpen = [
         "add-product-modal", "give-modal", "kassa-edit-modal", "camera-modal", "label-modal", "login-modal"
       ].some(id => !document.getElementById(id)?.classList.contains("hidden"));
-      if (!pendingOps.length && !modalOpen && document.visibilityState === "visible") {
+      if (currentUser && !pendingOps.length && !modalOpen && document.visibilityState === "visible") {
         syncFromSheets();
       }
     }, 45000);
