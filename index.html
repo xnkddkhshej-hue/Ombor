@@ -44,8 +44,10 @@
     .btn-accent {
       background: #2563eb;
       color: #ffffff;
+      border: 1px solid #1d4ed8;
       border-radius: 0.65rem;
       font-weight: 800;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
       transition: 0.15s ease;
     }
     .btn-accent:hover { background: #1d4ed8; }
@@ -56,29 +58,17 @@
       font-weight: 800;
     }
 
-    html.theme-light body {
-      background: #eef3f8;
-      color: #0f172a;
-    }
+    html.theme-light body { background: #eef3f8; color: #0f172a; }
     html.theme-light .panel-box {
       background: #ffffff;
       border-color: #e2e8f0;
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
     }
-    html.theme-light .btn-dark {
-      background: #ffffff;
-      color: #0f172a;
-      border-color: #cbd5e1;
-    }
+    html.theme-light .btn-dark { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
     html.theme-light .btn-dark:hover { background: #f1f5f9; }
-    html.theme-light .counter-card {
-      background: #f3f6fa;
-      border-color: #dbe3ee;
-    }
-    html.theme-light .filter-bar {
-      background: #4b5563;
-      border-color: #374151;
-    }
+    html.theme-light .counter-card { background: #f3f6fa; border-color: #dbe3ee; }
+    html.theme-light .filter-bar { background: #4b5563; border-color: #374151; }
+
     .counter-card {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid #334155;
@@ -134,7 +124,7 @@
           </select>
           <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
             <input id="admin-stealth" type="checkbox" />
-            <span>Izsiz</span>
+            <span id="t-stealth">Izsiz</span>
           </label>
           <button type="button" id="btn-sync" onclick="syncFromSheets(true)" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
           <button type="button" id="btn-excel" onclick="exportToExcel()" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
@@ -144,7 +134,8 @@
         </div>
       </div>
 
-      <div id="counters-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <!-- FAQAT ADMIN REJIMIDA KO'RINADI (MEHMON VA KASSAGA YASHIRILGAN) -->
+      <div id="counters-grid" class="hidden grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </header>
 
     <section id="admin-quick-bar" class="hidden panel-box px-4 py-3">
@@ -164,7 +155,7 @@
           <h2 id="t-kassa-title" class="text-lg font-black text-amber-600">KASSA — KIM NIMA OLDI</h2>
           <p id="kassa-subtitle" class="text-xs text-slate-500">Ishchilarga berilgan tovarlar · Kun almashganda to‘lanmaganlar Qarz bo‘limiga o‘tadi</p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2" role="tablist">
           <button type="button" onclick="setKassaTab('ALL')" id="tab-ALL" class="btn-accent px-3.5 py-1.5 text-xs">Barcha olinganlar</button>
           <button type="button" onclick="setKassaTab('TODAY')" id="tab-TODAY" class="btn-dark px-3.5 py-1.5 text-xs font-bold">Bugungi</button>
           <button type="button" onclick="setKassaTab('DEBT')" id="tab-DEBT" class="btn-dark px-3.5 py-1.5 text-xs font-bold">Qarz</button>
@@ -206,14 +197,14 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-slate-200 text-slate-500">
-              <th class="p-3">Sana / Vaqt</th>
-              <th class="p-3">Brend</th>
-              <th class="p-3">Kim oldi</th>
-              <th class="p-3">Mahsulot &amp; Artikul</th>
-              <th class="p-3">To‘langan / Soni</th>
-              <th class="p-3">Summa</th>
-              <th class="p-3">Izoh</th>
-              <th class="p-3 text-right">Amallar</th>
+              <th id="th-date" class="p-3">Sana / Vaqt</th>
+              <th id="th-brand" class="p-3">Brend</th>
+              <th id="th-person" class="p-3">Kim oldi</th>
+              <th id="th-item" class="p-3">Mahsulot &amp; Artikul</th>
+              <th id="th-qty" class="p-3">To‘langan / Soni</th>
+              <th id="th-sum" class="p-3">Summa</th>
+              <th id="th-note" class="p-3">Izoh</th>
+              <th id="th-act" class="p-3 text-right">Amallar</th>
             </tr>
           </thead>
           <tbody id="kassa-tbody" class="divide-y divide-slate-100"></tbody>
@@ -324,12 +315,12 @@
     <div class="panel-box max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="t-login" class="text-xl font-black">Tizimga Kirish</h3>
-        <button type="button" onclick="toggleLang()" class="btn-dark px-3 py-1 text-xs font-bold">RU / UZ</button>
+        <button type="button" onclick="toggleLang()" id="btn-login-lang" class="btn-dark px-3 py-1 text-xs font-bold">RU / UZ</button>
       </div>
       <input type="text" id="login-user" autocomplete="username" placeholder="Login" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
       <input type="password" id="login-pass" autocomplete="current-password" placeholder="Parol" onkeydown="if (event.key === 'Enter') doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
       <p id="login-error" class="text-xs text-red-600 hidden"></p>
-      <button type="button" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
+      <button type="button" id="btn-login-submit" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
     </div>
   </div>
 
@@ -344,10 +335,20 @@
         title: "OMBOR & KASSA NAZORATI",
         subtitle: "KIA · HAVAL · CHANGAN · CHERY — 4 ta alohida avtosalon qoldig‘i",
         login: "Tizimga Kirish",
+        loginUser: "Login",
+        loginPass: "Parol",
+        loginBtn: "Kirish",
         guest: "Mehmon (GUEST)",
         kassa: "Kassa (KASSA)",
         admin: "Admin (ADMIN)",
         logout: "Chiqish",
+        stocksJump: "Qoldiqlarni ko‘rish",
+        syncBtn: "Yangilash",
+        stealth: "Izsiz",
+        giveOpen: "1. Ishchiga Tovar Berish",
+        addOpen: "+ Yangi Tovar Qo‘shish",
+        kassaTitle: "KASSA — KIM NIMA OLDI",
+        kassaSub: "Ishchilarga berilgan tovarlar · Kun almashganda to‘lanmaganlar Qarz bo‘limiga o‘tadi",
         allTaken: "Barcha olinganlar",
         today: "Bugungi",
         debt: "Qarz",
@@ -358,16 +359,43 @@
         loading: "Yuklanmoqda...",
         offline: "Offline navbat",
         empty: "Yozuvlar yo‘q",
-        welcome: "Xush kelibsiz"
+        welcome: "Xush kelibsiz",
+        opsTitle: "Amallar tarixi",
+        resetFilters: "Filtrlarni tozalash",
+        allBrands: "Barcha brendlar",
+        allWorkers: "Barcha xodimlar",
+        lblBrand: "Brend",
+        lblPerson: "Kim oldi / Xodim",
+        lblFrom: "Sanadan (Dan)",
+        lblTo: "Sanagacha (Gacha)",
+        thDate: "Sana / Vaqt",
+        thBrand: "Brend",
+        thPerson: "Kim oldi",
+        thItem: "Mahsulot & Artikul",
+        thQty: "To‘langan / Soni",
+        thSum: "Summa",
+        thNote: "Izoh",
+        thAct: "Amallar",
+        search: "Qidiruv..."
       },
       ru: {
         title: "КОНТРОЛЬ СКЛАДА И КАССЫ",
         subtitle: "KIA · HAVAL · CHANGAN · CHERY — остатки 4 автосалонов",
         login: "Вход в систему",
+        loginUser: "Логин",
+        loginPass: "Пароль",
+        loginBtn: "Войти",
         guest: "Гость (GUEST)",
         kassa: "Касса (KASSA)",
         admin: "Админ (ADMIN)",
         logout: "Выйти",
+        stocksJump: "Смотреть остатки",
+        syncBtn: "Обновить",
+        stealth: "Скрытно",
+        giveOpen: "1. Выдать сотруднику",
+        addOpen: "+ Добавить товар",
+        kassaTitle: "КАССА — КТО ЧТО ВЗЯЛ",
+        kassaSub: "Выданные товары · При смене дня неоплаченные переходят в Долги",
         allTaken: "Все выданные",
         today: "Сегодня",
         debt: "Долги",
@@ -378,14 +406,33 @@
         loading: "Загрузка...",
         offline: "Офлайн-очередь",
         empty: "Записей нет",
-        welcome: "Добро пожаловать"
+        welcome: "Добро пожаловать",
+        opsTitle: "История операций",
+        resetFilters: "Сбросить фильтры",
+        allBrands: "Все бренды",
+        allWorkers: "Все сотрудники",
+        lblBrand: "Бренд",
+        lblPerson: "Кто взял / Сотрудник",
+        lblFrom: "С даты",
+        lblTo: "По дату",
+        thDate: "Дата / Время",
+        thBrand: "Бренд",
+        thPerson: "Кто взял",
+        thItem: "Товар и Артикул",
+        thQty: "Оплачено / Кол-во",
+        thSum: "Сумма",
+        thNote: "Комментарий",
+        thAct: "Действия",
+        search: "Поиск..."
       }
     };
 
     let lang = localStorage.getItem("OMBOR_LANG") || "uz";
     let session = JSON.parse(localStorage.getItem("OMBOR_SESSION") || "null");
     let viewAs = "ADMIN";
-    let state = { today: "", stockGuard: "", products: [], workers: [], records: [], opsLog: [] };
+    let state = JSON.parse(localStorage.getItem("OMBOR_BACKUP_SNAPSHOT") || "null") || {
+      today: "", stockGuard: "", products: [], workers: [], records: [], opsLog: []
+    };
     let queue = JSON.parse(localStorage.getItem("OMBOR_QUEUE") || "[]");
     let kassaTab = "ALL";
     let pollTimer = null;
@@ -401,9 +448,19 @@
       showToast._timer = setTimeout(() => box.classList.add("hidden"), 2600);
     }
 
+    function applyLoginTexts() {
+      document.getElementById("t-login").textContent = t("login");
+      document.getElementById("login-user").placeholder = t("loginUser");
+      document.getElementById("login-pass").placeholder = t("loginPass");
+      document.getElementById("btn-login-submit").textContent = t("loginBtn");
+      document.getElementById("btn-login-lang").textContent = lang === "uz" ? "RU" : "UZ";
+      document.getElementById("btn-lang").textContent = lang === "uz" ? "RU" : "UZ";
+    }
+
     function toggleLang() {
       lang = lang === "uz" ? "ru" : "uz";
       localStorage.setItem("OMBOR_LANG", lang);
+      applyLoginTexts();
       renderAll();
     }
 
@@ -440,7 +497,7 @@
       const authed = Boolean(session?.token);
       document.getElementById("login-modal").classList.toggle("hidden", authed);
       document.getElementById("app-shell").classList.toggle("hidden", !authed);
-      document.getElementById("t-login").textContent = t("login");
+      applyLoginTexts();
     }
 
     async function doLogin() {
@@ -460,6 +517,7 @@
         viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
         localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
         applyAuthUI();
+        renderAll();
         showToast(`${t("welcome")}, ${out.label}`);
         startPolling();
         await syncFromSheets(true);
@@ -473,7 +531,6 @@
       if (session?.token) apiPost({ action: "logout", token: session.token }).catch(() => {});
       session = null;
       viewAs = "ADMIN";
-      state = { today: "", stockGuard: "", products: [], workers: [], records: [], opsLog: [] };
       localStorage.removeItem("OMBOR_SESSION");
       if (pollTimer) clearInterval(pollTimer);
       closeAdminDrawer();
@@ -482,6 +539,7 @@
 
     function onViewAsChange() {
       viewAs = document.getElementById("admin-view-as").value;
+      renderAll();
       syncFromSheets(true);
     }
 
@@ -516,12 +574,14 @@
         if (!out.ok) {
           queue.push(payload);
           saveQueue();
+          showToast(out.error || t("offline"));
           return;
         }
         await syncFromSheets(true);
       } catch (e) {
         queue.push(payload);
         saveQueue();
+        showToast(t("offline"));
       }
     }
 
@@ -535,8 +595,9 @@
         const url = `${GAS_URL}?t=${Date.now()}&token=${encodeURIComponent(session.token)}&viewAs=${encodeURIComponent(viewAs)}`;
         const json = await (await fetch(url)).json();
         if (json.auth) { doLogout(); return; }
-        if (json.ok && json.data) {
+        if (json.ok && json.data && Array.isArray(json.data.products)) {
           state = json.data;
+          try { localStorage.setItem("OMBOR_BACKUP_SNAPSHOT", JSON.stringify(state)); } catch (e) {}
           badge.textContent = `${t("sync")} · ${new Date().toLocaleTimeString()}`;
           renderAll();
         }
@@ -615,7 +676,22 @@
     }
 
     async function payDebt(id) { await enqueueOrSend("payDebt", { id }); }
-    function setKassaTab(tab) { kassaTab = tab; renderKassa(); }
+
+    function syncTabStyles() {
+      ["ALL", "TODAY", "DEBT", "PAID"].forEach(tab => {
+        const el = document.getElementById("tab-" + tab);
+        if (!el) return;
+        const active = kassaTab === tab;
+        el.className = (active ? "btn-accent" : "btn-dark") + " px-3.5 py-1.5 text-xs font-bold";
+        el.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function setKassaTab(tab) {
+      kassaTab = tab;
+      syncTabStyles();
+      renderKassa();
+    }
 
     function resetKassaFilters() {
       document.getElementById("kassa-filter-brand").value = "ALL";
@@ -640,12 +716,38 @@
 
       document.getElementById("t-title").textContent = t("title");
       document.getElementById("t-subtitle").textContent = t("subtitle");
+      document.getElementById("btn-stocks-jump").textContent = t("stocksJump");
+      document.getElementById("btn-sync").textContent = t("syncBtn");
+      document.getElementById("t-stealth").textContent = t("stealth");
+      document.getElementById("btn-give-open").textContent = t("giveOpen");
+      document.getElementById("btn-add-open").textContent = t("addOpen");
+      document.getElementById("t-kassa-title").textContent = t("kassaTitle");
+      document.getElementById("kassa-subtitle").textContent = t("kassaSub");
       document.getElementById("tab-ALL").textContent = t("allTaken");
       document.getElementById("tab-TODAY").textContent = t("today");
       document.getElementById("tab-DEBT").textContent = t("debt");
       document.getElementById("tab-PAID").textContent = t("paid");
+      document.getElementById("btn-reset-f").textContent = t("resetFilters");
+      document.getElementById("lbl-f-brand").textContent = t("lblBrand");
+      document.getElementById("lbl-f-person").textContent = t("lblPerson");
+      document.getElementById("lbl-f-from").textContent = t("lblFrom");
+      document.getElementById("lbl-f-to").textContent = t("lblTo");
+      document.getElementById("th-date").textContent = t("thDate");
+      document.getElementById("th-brand").textContent = t("thBrand");
+      document.getElementById("th-person").textContent = t("thPerson");
+      document.getElementById("th-item").textContent = t("thItem");
+      document.getElementById("th-qty").textContent = t("thQty");
+      document.getElementById("th-sum").textContent = t("thSum");
+      document.getElementById("th-note").textContent = t("thNote");
+      document.getElementById("th-act").textContent = t("thAct");
+      document.getElementById("t-ops-title").textContent = t("opsTitle");
       document.getElementById("role-badge").textContent = effRole === "ADMIN" ? t("admin") : effRole === "KASSA" ? t("kassa") : t("guest");
       document.getElementById("btn-logout").textContent = `${t("logout")} (${session?.label || ""})`;
+
+      const bSel = document.getElementById("kassa-filter-brand");
+      const prevB = bSel.value || "ALL";
+      bSel.innerHTML = `<option value="ALL">${t("allBrands")}</option>` + BRANDS.map(b => `<option value="${b}">${b}</option>`).join("");
+      bSel.value = BRANDS.includes(prevB) ? prevB : "ALL";
 
       document.getElementById("admin-drawer-btn").classList.toggle("hidden", !isAdminFull);
       document.getElementById("admin-view-as").classList.toggle("hidden", actualRole !== "ADMIN");
@@ -657,14 +759,20 @@
       document.getElementById("kassa-panel").classList.toggle("hidden", !isKassaOrAdmin);
       document.getElementById("opslog-section").classList.toggle("hidden", !isAdminFull);
 
-      document.getElementById("counters-grid").innerHTML = BRANDS.map(b => {
-        const total = (state.products || []).filter(p => p.brand === b).reduce((s, p) => s + (Number(p.stock) || 0), 0);
-        return `
-          <div class="counter-card">
-            <div class="text-[11px] font-extrabold text-slate-500 uppercase">${b} QOLDIQ</div>
-            <div class="text-xl font-black text-blue-600 mt-1">${total} dona</div>
-          </div>`;
-      }).join("");
+      // Yuqoridagi 4 ta ombor schotchigi FAQAT ADMIN uchun ko'rinadi
+      const countersEl = document.getElementById("counters-grid");
+      countersEl.classList.toggle("hidden", !isAdminFull);
+      countersEl.classList.toggle("grid", isAdminFull);
+      if (isAdminFull) {
+        countersEl.innerHTML = BRANDS.map(b => {
+          const total = (state.products || []).filter(p => p.brand === b).reduce((s, p) => s + (Number(p.stock) || 0), 0);
+          return `
+            <div class="counter-card">
+              <div class="text-[11px] font-extrabold text-slate-500 uppercase">${b} QOLDIQ</div>
+              <div class="text-xl font-black text-blue-600 mt-1">${total} dona</div>
+            </div>`;
+        }).join("");
+      }
 
       const workers = state.workers || [];
       document.getElementById("give-worker").innerHTML = workers.map(w => `<option value="${w}">${w}</option>`).join("");
@@ -673,9 +781,10 @@
       const pSel = document.getElementById("kassa-filter-person");
       const prevPerson = pSel.value || "ALL";
       const people = Array.from(new Set((state.records || []).map(r => r.person).filter(Boolean)));
-      pSel.innerHTML = `<option value="ALL">Barcha xodimlar</option>` + people.map(p => `<option value="${p}">${p}</option>`).join("");
+      pSel.innerHTML = `<option value="ALL">${t("allWorkers")}</option>` + people.map(p => `<option value="${p}">${p}</option>`).join("");
       pSel.value = people.includes(prevPerson) ? prevPerson : "ALL";
 
+      syncTabStyles();
       renderStocks();
       if (isKassaOrAdmin) renderKassa();
       if (isAdminFull) {
@@ -687,7 +796,9 @@
 
     function renderStocks() {
       BRANDS.forEach(b => {
-        const q = (document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
+        const inp = document.getElementById("search-" + b);
+        if (inp) inp.placeholder = t("search");
+        const q = (inp?.value || "").trim().toLowerCase();
         const items = (state.products || []).filter(p => p.brand === b && (!q || p.name.toLowerCase().includes(q) || p.artikul.toLowerCase().includes(q)));
         document.getElementById("count-" + b).textContent = `${items.length} ta`;
         document.getElementById("list-" + b).innerHTML = items.map(p => `
@@ -747,6 +858,7 @@
     applyAuthUI();
     if (session?.token) {
       viewAs = session.role === "ADMIN" ? "ADMIN" : session.role;
+      renderAll();
       startPolling();
       syncFromSheets(true);
     }
