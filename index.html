@@ -149,18 +149,25 @@
         <h3 class="text-xs font-black uppercase text-blue-800">Yangi Profil Yaratish (Brend ruxsati bilan)</h3>
         <input id="prof-name" placeholder="Profil nomi (masalan: Kia Omborchi)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
         <input id="prof-user" placeholder="Login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
-        <input id="prof-pass" type="password" placeholder="Parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <div class="relative flex items-center">
+          <input id="prof-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+          <button type="button" onclick="togglePasswordVisibility('prof-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 hover:text-slate-900 text-sm font-bold px-1">👁</button>
+        </div>
         <select id="prof-role" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
           <option value="GUEST">Mehmon (faqat ruxsat berilgan brend)</option>
           <option value="KASSA">Kassa</option>
         </select>
-        <div class="space-y-1">
-          <div class="text-[11px] font-bold text-slate-700">Ruxsat berilgan omborlar (brendlar):</div>
-          <div class="flex flex-wrap gap-2 text-xs">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-700">Ruxsat berilgan omborlar (brendlar) va huquq:</div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <label class="flex items-center gap-1"><input type="checkbox" class="prof-brand" value="KIA" checked /> KIA</label>
             <label class="flex items-center gap-1"><input type="checkbox" class="prof-brand" value="HAVAL" /> HAVAL</label>
             <label class="flex items-center gap-1"><input type="checkbox" class="prof-brand" value="CHANGAN" /> CHANGAN</label>
             <label class="flex items-center gap-1"><input type="checkbox" class="prof-brand" value="CHERY" /> CHERY</label>
+            <label class="flex items-center gap-1.5 bg-amber-100 border border-amber-300 rounded-md px-2 py-0.5 font-bold text-amber-900">
+              <input id="prof-can-issue" type="checkbox" class="accent-amber-600" />
+              <span>Ishchiga tovar berish</span>
+            </label>
           </div>
         </div>
         <button type="button" onclick="createProfile()" class="btn-accent w-full py-2 text-xs">Profil yaratish</button>
@@ -173,13 +180,19 @@
       <div id="adm-sec-creds" class="hidden space-y-3 border border-amber-300 rounded-xl p-3 bg-amber-50/40">
         <h3 class="text-xs font-black uppercase text-amber-800">Kassa Login / Parol</h3>
         <input id="cred-kassa-user" placeholder="Kassa login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
-        <input id="cred-kassa-pass" type="password" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <div class="relative flex items-center">
+          <input id="cred-kassa-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+          <button type="button" onclick="togglePasswordVisibility('cred-kassa-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 hover:text-slate-900 text-sm font-bold px-1">👁</button>
+        </div>
         <button type="button" onclick="saveCreds('KASSA')" class="btn-warn w-full py-1.5 text-xs">Kassa parolini saqlash</button>
 
         <hr class="border-slate-200" />
         <h3 class="text-xs font-black uppercase text-slate-800">Mehmon Login / Parol</h3>
         <input id="cred-guest-user" placeholder="Mehmon login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
-        <input id="cred-guest-pass" type="password" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <div class="relative flex items-center">
+          <input id="cred-guest-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+          <button type="button" onclick="togglePasswordVisibility('cred-guest-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 hover:text-slate-900 text-sm font-bold px-1">👁</button>
+        </div>
         <button type="button" onclick="saveCreds('GUEST')" class="btn-dark w-full py-1.5 text-xs font-bold">Mehmon parolini saqlash</button>
       </div>
     </aside>
@@ -334,7 +347,10 @@
         <button type="button" onclick="toggleLang()" id="btn-login-lang" class="btn-dark px-3 py-1 text-xs font-bold">RU</button>
       </div>
       <input id="login-user" placeholder="Login" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
-      <input id="login-pass" type="password" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
+      <div class="relative flex items-center">
+        <input id="login-pass" type="password" autocomplete="current-password" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-11 text-slate-900 bg-white" />
+        <button type="button" onclick="togglePasswordVisibility('login-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2.5 text-slate-600 hover:text-slate-900 text-base font-bold px-1">👁</button>
+      </div>
       <p id="login-error" class="text-xs text-red-600 hidden"></p>
       <button type="button" id="btn-login-submit" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
     </div>
@@ -385,7 +401,18 @@
         document.getElementById("cred-kassa-user").value = state.accounts.kassaUser || "kassa";
         document.getElementById("cred-guest-user").value = state.accounts.guestUser || "Mehmon";
       }
+      document.getElementById("prof-pass").value = "";
+      document.getElementById("cred-kassa-pass").value = "";
+      document.getElementById("cred-guest-pass").value = "";
       document.getElementById("admin-drawer").classList.remove("hidden");
+    }
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.removeAttribute("readonly");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) btn.textContent = show ? "🙈" : "👁";
     }
     function closeAdminDrawer() { document.getElementById("admin-drawer").classList.add("hidden"); }
 
@@ -430,7 +457,8 @@
           token: out.token,
           role: out.role,
           label: out.label,
-          allowedBrands: out.allowedBrands || matchedProf?.allowedBrands || null
+          allowedBrands: out.allowedBrands || matchedProf?.allowedBrands || null,
+          canIssue: Boolean(out.canIssue ?? matchedProf?.canIssue)
         };
         viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
         localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
@@ -440,7 +468,7 @@
         if (prof) {
           err.classList.add("hidden");
           document.getElementById("login-pass").value = "";
-          session = { token: "LOCAL-" + Date.now(), role: prof.role || "GUEST", label: prof.name || prof.user, allowedBrands: prof.allowedBrands || ["KIA"] };
+          session = { token: "LOCAL-" + Date.now(), role: prof.role || "GUEST", label: prof.name || prof.user, allowedBrands: prof.allowedBrands || ["KIA"], canIssue: Boolean(prof.canIssue) };
           viewAs = session.role;
           localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
           applyAuthUI();
@@ -846,7 +874,10 @@
       document.getElementById("admin-stealth-wrap").classList.toggle("flex", actualRole === "ADMIN");
       document.getElementById("btn-sync").classList.toggle("hidden", !isAdminFull);
       document.getElementById("btn-excel").classList.toggle("hidden", !isAdminFull);
-      document.getElementById("admin-quick-bar").classList.toggle("hidden", !isAdminFull);
+      const canIssueProfile = Boolean(session?.canIssue);
+      document.getElementById("admin-quick-bar").classList.toggle("hidden", !(isAdminFull || canIssueProfile));
+      document.getElementById("pult-scanner-input").classList.toggle("hidden", !isAdminFull);
+      document.querySelectorAll('#admin-quick-bar button[onclick="openAddModal()"], #admin-quick-bar button[onclick="openLowStockModal()"]').forEach(b => b.classList.toggle("hidden", !isAdminFull));
       document.getElementById("kassa-panel").classList.toggle("hidden", !isKassaOrAdmin);
 
       const counters = document.getElementById("counters-grid");
@@ -986,13 +1017,20 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="font-bold text-slate-900">${esc(p.name || p.user)} <span class="text-blue-600">(${esc(p.role || "GUEST")})</span></div>
-              <div class="text-[11px] text-slate-500">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc((p.allowedBrands || []).join(", ") || "Yo‘q")}</b></div>
+              <div class="text-[11px] text-slate-500">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc((p.allowedBrands || []).join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>
             </div>
             <button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button>
           </div>
-          <div class="flex gap-1.5">
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
+            <input id="prof-edit-issue-${i}" type="checkbox" ${p.canIssue ? "checked" : ""} class="accent-amber-600" />
+            <span>Ishchiga tovar berish huquqi</span>
+          </label>
+          <div class="flex gap-1.5 items-center">
             <input id="prof-edit-user-${i}" value="${esc(p.user)}" placeholder="Yangi login" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
-            <input id="prof-edit-pass-${i}" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
+            <div class="relative flex-1 flex items-center">
+              <input id="prof-edit-pass-${i}" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi parol" class="w-full border border-slate-300 rounded px-2 py-1 pr-7 text-[11px] text-slate-900" />
+              <button type="button" onclick="togglePasswordVisibility('prof-edit-pass-${i}', this)" aria-label="Parolni ko‘rsatish" class="absolute right-1.5 text-slate-600 hover:text-slate-900 text-xs font-bold">👁</button>
+            </div>
             <button type="button" onclick="updateProfileCreds(${i})" class="btn-warn px-2 py-1 text-[11px]">Saqlash</button>
           </div>
         </div>
@@ -1007,7 +1045,8 @@
       const allowedBrands = [...document.querySelectorAll(".prof-brand:checked")].map(el => el.value);
       if (!user || !pass) { alert("Login va parol kiriting!"); return; }
       if (!allowedBrands.length) { alert("Kamida bitta ombor (brend) tanlang!"); return; }
-      const prof = { id: "PROF-" + Date.now(), name: name || user, user, pass, role, allowedBrands };
+      const canIssue = Boolean(document.getElementById("prof-can-issue")?.checked);
+      const prof = { id: "PROF-" + Date.now(), name: name || user, user, pass, role, allowedBrands, canIssue };
       localProfiles = [...localProfiles.filter(x => x.user !== user), prof];
       localStorage.setItem("OMBOR_PROFILES", JSON.stringify(localProfiles));
       state.profiles = localProfiles;
@@ -1024,7 +1063,9 @@
       if (!prof) return;
       const newUser = document.getElementById(`prof-edit-user-${i}`).value.trim() || prof.user;
       const newPass = document.getElementById(`prof-edit-pass-${i}`).value;
+      const canIssue = Boolean(document.getElementById(`prof-edit-issue-${i}`)?.checked);
       prof.user = newUser;
+      prof.canIssue = canIssue;
       if (newPass) prof.pass = newPass;
       localProfiles = list;
       localStorage.setItem("OMBOR_PROFILES", JSON.stringify(localProfiles));
