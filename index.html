@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root { --bg-main: #090d16; --border-line: #334155; }
+    html, body { overflow-y: auto; overflow-x: hidden; }
     body { background: radial-gradient(circle at top right, #172554 0%, var(--bg-main) 45%); color: #f8fafc; font-family: system-ui, -apple-system, Arial, sans-serif; }
     .panel-box { background: rgba(17, 24, 39, 0.95); border: 1px solid var(--border-line); border-radius: 1rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); }
     .brand-kia { border-top: 4px solid #ef4444; }
@@ -178,11 +179,11 @@
     try { if (localStorage.getItem("OMBOR_THEME") !== "dark") document.documentElement.classList.add("theme-light"); } catch (e) {}
   </script>
 </head>
-<body class="min-h-screen p-3 md:p-6">
+<body class="min-h-screen p-3 md:p-6 pb-20">
   <!-- Chop etish uchun alohida toza root (body ning bevosita bolasi) -->
   <div id="print-root"></div>
 
-  <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-4">
+  <div id="app-shell" class="hidden max-w-7xl mx-auto space-y-4 pb-16">
     <header class="panel-box p-4 md:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
