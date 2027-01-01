@@ -557,7 +557,7 @@
     let lang = localStorage.getItem("OMBOR_LANG") || "uz";
     let session = JSON.parse(localStorage.getItem("OMBOR_SESSION") || "null");
     let viewAs = "ADMIN";
-    let state = { today: "", products: [], workers: [], records: [], accounts: null, profiles: [], ignoredLowStock: [] };
+    let state = { today: "", products: [], workers: [], records: [], accounts: null, profiles: [], ignoredLowStock: [], sessionPerms: null };
     let localProfiles = JSON.parse(localStorage.getItem("OMBOR_PROFILES") || "[]");
     let localIgnoredLow = JSON.parse(localStorage.getItem("OMBOR_IGNORED_LOW") || "[]");
     let localPrices = JSON.parse(localStorage.getItem("OMBOR_PRICES") || "{}");
@@ -616,7 +616,13 @@
       if (actualRole === "ADMIN" && effRole === "ADMIN") return getDefaultPerms("ADMIN");
       if (actualRole === "ADMIN") return getBaseRolePerms(effRole);
 
-      // Oddiy foydalanuvchi: avval qo'shimcha profillardan qidiramiz
+      // Oddiy foydalanuvchi: avval serverdan kelgan joriy sessionPerms ni olamiz
+      if (state.sessionPerms && typeof state.sessionPerms === "object") {
+        return normalizePerms(state.sessionPerms, effRole);
+      }
+      if (session?.perms && typeof session.perms === "object") {
+        return normalizePerms(session.perms, effRole);
+      }
       const userKey = norm(session?.user || "");
       const labelKey = norm(session?.label || "");
       const matched = (state.profiles || []).find(p =>
@@ -781,7 +787,8 @@
           role: out.role,
           label: out.label,
           allowedBrands: out.allowedBrands || ["KIA"],
-          canIssue: Boolean(out.canIssue)
+          canIssue: Boolean(out.canIssue),
+          perms: out.perms || null
         };
         viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
         localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
@@ -848,8 +855,13 @@
             records: Array.isArray(d.records) ? d.records.filter(Boolean) : [],
             accounts: d.accounts || null,
             profiles: Array.isArray(d.profiles) ? d.profiles : [],
-            ignoredLowStock: Array.isArray(d.ignoredLowStock) ? d.ignoredLowStock : []
+            ignoredLowStock: Array.isArray(d.ignoredLowStock) ? d.ignoredLowStock : [],
+            sessionPerms: d.sessionPerms || null
           };
+          if (d.sessionPerms && session) {
+            session.perms = d.sessionPerms;
+            session.canIssue = Boolean(d.sessionPerms.canIssue);
+          }
           setSyncStatus(`${t("sync")} · ${new Date().toLocaleTimeString()}`, false);
           if (force || (!isEditingStock && !isEditingSearch)) {
             renderAll();
