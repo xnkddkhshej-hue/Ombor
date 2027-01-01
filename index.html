@@ -546,6 +546,18 @@
     </div>
   </div>
 
+  <!-- HA / YO'Q TASDIQLASH MODALI -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-black/75 z-[60] flex items-center justify-center p-4">
+    <div class="panel-box max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="confirm-title" class="text-base font-black text-red-600">Tasdiqlash</h3>
+      <p id="confirm-msg" class="text-xs font-semibold text-slate-700 leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="confirm-yes" class="bg-red-600 hover:bg-red-700 text-white font-black rounded-xl flex-1 py-2 text-xs">Ha, o‘chirilsin</button>
+        <button type="button" id="confirm-no" class="btn-dark flex-1 py-2 text-xs font-bold">Yo‘q</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzZ9TR7UiAtOn0O37LSGadtzXkCxcWuwOhkWo7bvhBDxPV8-Y9F8_Bb6lqhXzlcwzqR/exec";
     const BRANDS = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
@@ -831,6 +843,7 @@
 
     async function syncFromSheets(force = false) {
       if (!session?.token) return;
+      if (!force && opBusy) return;
       try {
         const url = `${GAS_URL}?t=${Date.now()}&action=state&token=${encodeURIComponent(session.token)}&viewAs=${encodeURIComponent(viewAs)}`;
         let json;
@@ -950,12 +963,37 @@
       return `${prefix}-${Date.now()}`;
     }
 
-    function findCodeConflict(code, ignoreId = null) {
+    function findCodeConflict(code, ignoreId = null, brand = null) {
       const target = norm(code);
+      const targetBrand = brand ? norm(brand) : "";
       if (!target) return null;
       return (state.products || []).find(p =>
-        p && (!ignoreId || p.id !== ignoreId) && (norm(p.barcode) === target || norm(p.qrCode) === target)
+        p && (!ignoreId || p.id !== ignoreId) &&
+        (!targetBrand || norm(p.brand) === targetBrand) &&
+        (norm(p.barcode) === target || norm(p.qrCode) === target)
       ) || null;
+    }
+
+    function askYesNo(title, msg) {
+      return new Promise(resolve => {
+        const modal = document.getElementById("confirm-modal");
+        const tEl = document.getElementById("confirm-title");
+        const mEl = document.getElementById("confirm-msg");
+        const yesBtn = document.getElementById("confirm-yes");
+        const noBtn = document.getElementById("confirm-no");
+        if (!modal || !yesBtn || !noBtn) { resolve(confirm(msg)); return; }
+        tEl.textContent = title || "Tasdiqlash";
+        mEl.textContent = msg || "Haqiqatan ham o‘chirmoqchimisiz?";
+        modal.classList.remove("hidden");
+        const cleanup = (ans) => {
+          modal.classList.add("hidden");
+          yesBtn.onclick = null;
+          noBtn.onclick = null;
+          resolve(ans);
+        };
+        yesBtn.onclick = () => cleanup(true);
+        noBtn.onclick = () => cleanup(false);
+      });
     }
 
     // ===== ISHCHIGA TOVAR BERISH (OMBOR IZOLYATSIYASI BILAN) =====
@@ -1011,22 +1049,35 @@
       const selectedBrand = document.getElementById("cart-brand").value;
       const status = document.getElementById("cart-status");
 
-      // Avval tanlangan brenddan qidiramiz
-      let found = (state.products || []).find(p =>
-        p && (!selectedBrand || p.brand === selectedBrand) &&
-        [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)
-      );
-
-      // Agar boshqa brendda topilsa, aralashtirib yubormasdan ogohlantiramiz!
-      if (!found && selectedBrand) {
-        const other = (state.products || []).find(p =>
+      // Agar brend tanlangan bo'lsa, FAQAT o'sha brenddan qidiramiz
+      let found = null;
+      if (selectedBrand) {
+        found = (state.products || []).find(p =>
+          p && p.brand === selectedBrand &&
+          [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)
+        );
+        if (!found) {
+          const other = (state.products || []).find(p =>
+            p && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)
+          );
+          if (other) {
+            status.textContent = `DIQQAT! "${other.name}" ${other.brand} omborida bor, lekin ${selectedBrand} omborida yo‘q!`;
+            alert(`Omborlar aralashmasligi uchun bloklandi!\nSiz ${selectedBrand} omborini tanlagansiz, bu kod esa ${other.brand} omborida.`);
+            return;
+          }
+        }
+      } else {
+        // Brend tanlanmagan -> bir nechta brendda bir xil kod bo'lsa, aralashtirmasdan brend tanlashni so'raymiz
+        const matches = (state.products || []).filter(p =>
           p && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)
         );
-        if (other) {
-          status.textContent = `DIQQAT! "${other.name}" ${other.brand} omboriga tegishli (hozir ${selectedBrand} tanlangan)!`;
-          alert(`Omborlar aralashmasligi uchun bloklandi!\n"${other.name}" tovari ${other.brand} omborida.\nHozir esa ${selectedBrand} tanlangan.`);
+        if (matches.length > 1) {
+          const brandsList = [...new Set(matches.map(m => m.brand))].join(", ");
+          status.textContent = `Bu kod bir nechta brendda bor (${brandsList})! Avval Brend (Ombor) ni tanlang.`;
+          alert(`Bu kod bir nechta omborda mavjud: ${brandsList}.\nAralashib ketmasligi uchun avval Brend (Ombor) ni tanlang!`);
           return;
         }
+        found = matches[0] || null;
       }
 
       if (!found) { status.textContent = `Topilmadi: ${q}`; return; }
@@ -1203,10 +1254,27 @@
       const status = document.getElementById("np-status");
       const stockEl = document.getElementById("np-stock");
 
-      // 1) Avval bazada shu shtrix-kod / QR / artikul bor-yo'qligini tekshiramiz
-      const found = (state.products || []).find(p =>
-        p && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === code)
-      );
+      const selectedBrand = document.getElementById("np-brand").value;
+
+      // 1) Agar brend tanlangan bo'lsa, FAQAT o'sha brend ichidan qidiramiz (boshqa brend bilan aralashmasin!)
+      let found = null;
+      if (selectedBrand) {
+        found = (state.products || []).find(p =>
+          p && p.brand === selectedBrand && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === code)
+        ) || null;
+      } else {
+        const matches = (state.products || []).filter(p =>
+          p && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === code)
+        );
+        if (matches.length > 1) {
+          const brandsList = [...new Set(matches.map(m => m.brand))].join(", ");
+          addMatchedProductId = null;
+          status.textContent = `Bu kod bir nechta brendda bor (${brandsList}). Avval brendni tanlang!`;
+          alert(`Bu kod bir nechta brendda mavjud: ${brandsList}.\nQaysi brend omboriga qo‘shishni bilish uchun avval Brendni tanlang!`);
+          return;
+        }
+        found = matches[0] || null;
+      }
 
       if (found) {
         const isSameAlreadyLoaded = addMatchedProductId === found.id;
@@ -1282,8 +1350,8 @@
         return;
       }
 
-      if (barcode && findCodeConflict(barcode)) { alert("Bu shtrix-kod allaqachon boshqa tovarda band!"); return; }
-      if (qrCode && findCodeConflict(qrCode)) { alert("Bu QR-kod allaqachon boshqa tovarda band!"); return; }
+      if (barcode && findCodeConflict(barcode, null, brand)) { alert(`Bu shtrix-kod allaqachon ${brand} omboridagi boshqa tovarda band!`); return; }
+      if (qrCode && findCodeConflict(qrCode, null, brand)) { alert(`Bu QR-kod allaqachon ${brand} omboridagi boshqa tovarda band!`); return; }
       const out = await sendOp("addProduct", {
         brand, name, artikul, barcode, qrCode, stock,
         autoGenerate: document.getElementById("np-autogen").checked
@@ -1347,8 +1415,10 @@
       const qrCode = document.getElementById("code-input-qrcode").value.trim();
       const allowOverwrite = Boolean(document.getElementById("code-overwrite").checked);
       if (!barcode && !qrCode) { alert("Kamida bitta kod kiriting!"); return; }
-      if (barcode && findCodeConflict(barcode, activeCodeProductId)) { alert("Bu shtrix-kod boshqa tovarda band!"); return; }
-      if (qrCode && findCodeConflict(qrCode, activeCodeProductId)) { alert("Bu QR-kod boshqa tovarda band!"); return; }
+      const curProd = (state.products || []).find(x => x && x.id === activeCodeProductId);
+      const curBrand = curProd ? curProd.brand : null;
+      if (barcode && findCodeConflict(barcode, activeCodeProductId, curBrand)) { alert(`Bu shtrix-kod ${curBrand || ""} omboridagi boshqa tovarda band!`); return; }
+      if (qrCode && findCodeConflict(qrCode, activeCodeProductId, curBrand)) { alert(`Bu QR-kod ${curBrand || ""} omboridagi boshqa tovarda band!`); return; }
       const out = await sendOp("setProductCodes", {
         productId: activeCodeProductId,
         barcode,
@@ -1373,7 +1443,7 @@
     async function saveExactStock(productId, currentStock) {
       const inp = document.getElementById("set-stock-" + productId);
       if (!inp) return;
-      const cleaned = String(inp.value || "").replace(/[^0-9]/g, "");
+      const cleaned = String(inp.value ?? "").replace(/[^0-9]/g, "");
       if (cleaned === "") {
         alert("Qoldiq bo‘sh bo‘lishi mumkin emas!");
         inp.value = String(currentStock);
@@ -1382,13 +1452,20 @@
       }
       const targetStock = Math.trunc(Number(cleaned));
       const delta = targetStock - Number(currentStock || 0);
+      inp.value = String(targetStock);
       inp.dataset.dirty = "";
       if (delta === 0) return;
       const out = await sendOp("adjustStock", { productId, delta, exactStock: targetStock });
       if (!out || !out.ok) {
-        // Xato bo'lsa eski qiymatga qaytaramiz
         await syncFromSheets(true);
       }
+    }
+    async function deleteProduct(productId) {
+      const p = (state.products || []).find(x => x && x.id === productId);
+      const label = p ? `[${p.brand}] ${p.name} (${p.artikul || "-"})` : productId;
+      const ok = await askYesNo("Tovarni o‘chirish", `Haqiqatan ham "${label}" tovarini ombordan butunlay o‘chirmoqchimisiz?`);
+      if (!ok) return;
+      await sendOp("deleteProduct", { productId });
     }
 
     // ===== 40x30 mm ETIKETKA GENERATSIYA VA CHOP ETISH =====
@@ -1708,7 +1785,7 @@
               <div class="flex flex-col items-end gap-1 shrink-0">
                 <span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>
                 ${canAdjustStock ? `<div class="flex items-center gap-1">
-                  <input id="set-stock-${esc(id)}" aria-label="${esc(p.name || "")} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" />
+                  <input id="set-stock-${esc(id)}" aria-label="${esc(p.name || "")} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" onkeydown="if(event.key==='Enter'){event.preventDefault();saveExactStock('${esc(id)}', ${stockNum});}" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" />
                   <button type="button" onclick="saveExactStock('${esc(id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button>
                 </div>` : ""}
               </div>
@@ -1720,7 +1797,8 @@
               <button type="button" onclick="adjustStockCustom('${esc(id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button>
               <button type="button" onclick="adjustStockCustom('${esc(id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button>
               ${isAdminFull ? `<button type="button" onclick="openCodeModal('${esc(id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button>
-              <button type="button" onclick="printProductLabel40x30('${esc(id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button>` : ""}
+              <button type="button" onclick="printProductLabel40x30('${esc(id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button>
+              <button type="button" onclick="deleteProduct('${esc(id)}')" class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-2 py-0.5 font-bold">🗑 O‘chirish</button>` : ""}
             </div>` : ""}
           </div>`;
         }).join("");
@@ -2040,8 +2118,26 @@
         : items.map(p => `<div class="flex justify-between items-center p-3 rounded-xl border border-slate-200 bg-slate-50"><div><b>[${esc(p.brand)}] ${esc(p.name)}</b> <span class="text-slate-500">(${esc(p.artikul || "-")})</span> · <span class="text-red-600 font-black">${Number(p.stock||0)} dona</span></div><label class="flex items-center gap-1.5 text-xs font-bold"><input type="checkbox" ${isLowStockIgnored(p.id)?"checked":""} onchange="toggleIgnoreLowStock('${esc(p.id)}',this.checked)" /><span>Ro‘yxatga tushmasin</span></label></div>`).join("");
     }
 
+    async function deleteKassaCart(cartId, recordIds) {
+      const ok = await askYesNo(
+        "Tarixni izsiz o‘chirish",
+        "Haqiqatan ham bu savatdagi barcha olingan tovarlar tarixini izsiz o‘chirmoqchimisiz? Olingan barcha tovarlar soni o‘z brendidagi qoldiqqa avtomatik qaytariladi."
+      );
+      if (!ok) return;
+      await sendOp("deleteCart", { cartId, recordIds });
+    }
+    async function deleteKassaRecord(recId, itemName, qty) {
+      const ok = await askYesNo(
+        "Tovarni tarixdan o‘chirish",
+        `Haqiqatan ham "${itemName}" (${qty} dona) yozuvini izsiz o‘chirmoqchimisiz? ${qty} dona o‘z brendidagi qoldiqqa avtomatik qaytariladi.`
+      );
+      if (!ok) return;
+      await sendOp("deleteRecord", { id: recId });
+    }
+
     function renderKassaCarts() {
       const today = state.today || new Date().toISOString().slice(0, 10), groups = {};
+      const isAdminFull = session?.role === "ADMIN" && viewAs === "ADMIN";
       (state.records||[]).forEach((r, idx) => {
         if (!r) return;
         const d = formatCleanDate(r.date), tm = formatCleanTime(r.time, r.date), k = r.cartId || `${r.person}__${d}__${tm}__${idx}`;
@@ -2061,10 +2157,14 @@
         ? `<div class="text-center text-slate-400 py-6 text-xs">Savatchalar yo‘q</div>`
         : carts.map(g => {
           const allPaid = g.items.every(x => Boolean(x.paid));
+          const recIdsJson = esc(JSON.stringify(g.items.map(x => x.id)));
           return `<div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2 text-xs">
-            <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-2">
               <div><b class="text-sm text-slate-900">${esc(g.person)}</b> · <span class="text-blue-600 font-bold">${esc(g.brand)}</span> · <span class="text-slate-500">${esc(g.date)} ${esc(g.time)}</span>${g.note ? ` · <span class="italic text-slate-500">${esc(g.note)}</span>` : ""}</div>
-              ${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
+              <div class="flex items-center gap-2 shrink-0">
+                ${isAdminFull ? `<button type="button" onclick="deleteKassaCart('${esc(g.cartId)}', ${recIdsJson})" class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-2.5 py-1 text-[11px] font-black" title="Butun savatni izsiz o‘chirish va qoldiqni qaytarish">🗑 O‘chirish</button>` : ""}
+                ${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
+              </div>
             </div>
             ${g.items.map((it, i) => {
               const showPrices = getEffectivePerms().canViewPrices;
@@ -2073,7 +2173,14 @@
               const sellEach = pr ? calcPricing(pr.costPrice, pr.ndsPercent, pr.markupPercent).sellPrice : 0;
               const totalSum = sellEach * Number(it.qty || 0);
               const priceBadge = showPrices && sellEach > 0 ? `<div class="text-[10px] text-emerald-700 font-bold">Sotish: ${formatMoney(sellEach)} · Jami: ${formatMoney(totalSum)}</div>` : "";
-              return `<div class="flex justify-between items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200"><div><span>${i+1}. <b>${esc(it.itemName||it.name)}</b> (${esc(it.artikul||"-")}) — ${Number(it.paidQty||0)}/${Number(it.qty||0)} dona</span>${priceBadge}</div>${it.paid?`<span class="text-emerald-600 font-bold">✓</span>`:`<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}'})" class="btn-warn px-2 py-0.5 shrink-0">To‘landi</button>`}</div>`;
+              const itemNameSafe = esc(it.itemName || it.name || "");
+              return `<div class="flex justify-between items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200">
+                <div class="min-w-0 flex-1"><span>${i+1}. <b>${itemNameSafe}</b> (${esc(it.artikul||"-")}) — ${Number(it.paidQty||0)}/${Number(it.qty||0)} dona</span>${priceBadge}</div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${it.paid?`<span class="text-emerald-600 font-bold">✓</span>`:`<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}'})" class="btn-warn px-2 py-0.5">To‘landi</button>`}
+                  ${isAdminFull ? `<button type="button" onclick="deleteKassaRecord('${esc(it.id)}', '${itemNameSafe}', ${Number(it.qty||0)})" class="bg-red-600 hover:bg-red-700 text-white rounded px-2 py-0.5 text-[11px] font-bold" title="O‘chirish va qoldiqni qaytarish">🗑</button>` : ""}
+                </div>
+              </div>`;
             }).join("")}
           </div>`;
         }).join("");
