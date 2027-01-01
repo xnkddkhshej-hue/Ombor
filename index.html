@@ -893,6 +893,9 @@
             session.perms = d.sessionPerms;
             session.canIssue = Boolean(d.sessionPerms.canIssue);
           }
+          if (Array.isArray(d.sessionBrands) && d.sessionBrands.length && session) {
+            session.allowedBrands = d.sessionBrands;
+          }
           setSyncStatus(`${t("sync")} · ${new Date().toLocaleTimeString()}`, false);
           if (force || !isEditingField) {
             renderAll();
