@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>OMBOR TIZIMI — KIA · HAVAL · CHANGAN · CHERY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -58,7 +59,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span id="role-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200"></span>
           <span id="sync-status" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"></span>
-          <select id="admin-view-as" onchange="onViewAsChange()" class="hidden bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+          <select id="admin-view-as" aria-label="Ko‘rinish roli" onchange="onViewAsChange()" class="hidden bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
             <option value="ADMIN">Admin</option><option value="KASSA">Kassa</option><option value="GUEST">Mehmon</option>
           </select>
           <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
@@ -76,7 +77,7 @@
 
     <section id="admin-quick-bar" class="hidden panel-box px-4 py-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <input id="pult-scanner-input" onkeydown="if(event.key==='Enter'){event.preventDefault();selectScannedProduct();}" placeholder="Skaner pult: shtrix-kod / QR / artikul..." class="flex-1 min-w-[230px] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="pult-scanner-input" aria-label="Skaner pult" onkeydown="if(event.key==='Enter'){event.preventDefault();selectScannedProduct();}" placeholder="Skaner pult: shtrix-kod / QR / artikul..." class="flex-1 min-w-[230px] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="openGiveCartModal()" class="btn-accent px-4 py-2 text-xs">1. Ishchiga Tovar Berish (Chiqim)</button>
           <button type="button" onclick="openAddModal()" class="btn-dark px-4 py-2 text-xs font-bold">+ Yangi Tovar Qo‘shish</button>
@@ -99,10 +100,10 @@
     </section>
 
     <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><input id="search-KIA" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><input id="search-HAVAL" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><input id="search-CHANGAN" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><input id="search-CHERY" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><input id="search-KIA" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><input id="search-HAVAL" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><input id="search-CHANGAN" aria-label="CHANGAN qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><input id="search-CHERY" aria-label="CHERY qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
     </section>
   </div>
 
@@ -125,7 +126,7 @@
       <div id="adm-sec-workers" class="hidden space-y-2.5 border border-slate-200 rounded-xl p-3">
         <h3 class="text-xs font-black uppercase">Ishchilar (Qo‘shish / Tahrirlash / O‘chirish)</h3>
         <div class="flex gap-2">
-          <input id="new-worker-name" placeholder="Yangi ishchi ismi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+          <input id="new-worker-name" aria-label="Yangi ishchi ismi" placeholder="Yangi ishchi ismi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="addWorker()" class="btn-accent px-3 py-1.5 text-xs">+</button>
         </div>
         <div id="workers-list" class="space-y-1.5 text-xs"></div>
@@ -133,13 +134,13 @@
 
       <div id="adm-sec-profiles" class="hidden space-y-3 border border-blue-200 rounded-xl p-3 bg-blue-50/30">
         <h3 class="text-xs font-black uppercase text-blue-800">Yangi Profil Yaratish (Brend ruxsati bilan)</h3>
-        <input id="prof-name" placeholder="Profil nomi" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
-        <input id="prof-user" placeholder="Login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <input id="prof-name" aria-label="Profil nomi" placeholder="Profil nomi" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <input id="prof-user" aria-label="Profil logini" placeholder="Login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
         <div class="relative flex items-center">
-          <input id="prof-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
-          <button type="button" onclick="togglePasswordVisibility('prof-pass', this)" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
+          <input id="prof-pass" aria-label="Profil paroli" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+          <button type="button" onclick="togglePasswordVisibility('prof-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
         </div>
-        <select id="prof-role" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
+        <select id="prof-role" aria-label="Profil roli" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
           <option value="GUEST">Mehmon (faqat ruxsat berilgan brend)</option>
           <option value="KASSA">Kassa</option>
         </select>
@@ -170,12 +171,12 @@
           </div>
           <div class="text-[11px] text-slate-600">Login: <b id="cred-kassa-user-lbl">kassa</b> · Rol: <b>KASSA</b></div>
           <div id="cred-edit-box-KASSA" class="hidden space-y-2 pt-2 border-t border-amber-200">
-            <input id="cred-kassa-user" placeholder="Kassa login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+            <input id="cred-kassa-user" aria-label="Kassa login" placeholder="Kassa login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
             <div class="relative flex items-center">
-              <input id="cred-kassa-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
-              <button type="button" onclick="togglePasswordVisibility('cred-kassa-pass', this)" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
+              <input id="cred-kassa-pass" aria-label="Kassa parol" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+              <button type="button" onclick="togglePasswordVisibility('cred-kassa-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
             </div>
-            <select id="cred-kassa-role" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
+            <select id="cred-kassa-role" aria-label="Kassa roli" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
               <option value="KASSA" selected>Kassa</option>
               <option value="GUEST">Mehmon</option>
             </select>
@@ -203,12 +204,12 @@
           </div>
           <div class="text-[11px] text-slate-600">Login: <b id="cred-guest-user-lbl">Mehmon</b> · Rol: <b>GUEST</b></div>
           <div id="cred-edit-box-GUEST" class="hidden space-y-2 pt-2 border-t border-slate-200">
-            <input id="cred-guest-user" placeholder="Mehmon login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+            <input id="cred-guest-user" aria-label="Mehmon login" placeholder="Mehmon login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
             <div class="relative flex items-center">
-              <input id="cred-guest-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
-              <button type="button" onclick="togglePasswordVisibility('cred-guest-pass', this)" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
+              <input id="cred-guest-pass" aria-label="Mehmon parol" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+              <button type="button" onclick="togglePasswordVisibility('cred-guest-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
             </div>
-            <select id="cred-guest-role" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
+            <select id="cred-guest-role" aria-label="Mehmon roli" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
               <option value="GUEST" selected>Mehmon</option>
               <option value="KASSA">Kassa</option>
             </select>
@@ -239,23 +240,23 @@
         <button type="button" onclick="closeGiveCartModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div><label class="text-[11px] font-bold">Brend</label><select id="cart-brand" onchange="renderCartProductOptions()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"><option value="">— Brend tanlang —</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select></div>
-        <div><label class="text-[11px] font-bold">Ishchi</label><select id="cart-worker" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select></div>
+        <div><label for="cart-brand" class="text-[11px] font-bold">Brend</label><select id="cart-brand" onchange="renderCartProductOptions()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"><option value="">— Brend tanlang —</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select></div>
+        <div><label for="cart-worker" class="text-[11px] font-bold">Ishchi</label><select id="cart-worker" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select></div>
       </div>
       <div class="flex flex-wrap gap-2">
-        <input id="cart-search" onkeydown="if(event.key==='Enter'){event.preventDefault();addScannedToIssueCart(this.value);this.value='';}" placeholder="Skaner pult..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="cart-search" aria-label="Skaner qidiruv" onkeydown="if(event.key==='Enter'){event.preventDefault();addScannedToIssueCart(this.value);this.value='';}" placeholder="Skaner pult..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <button type="button" onclick="startCameraScan()" class="btn-dark px-3 py-2 text-xs font-bold">📷 Kamera</button>
         <button type="button" onclick="stopCameraScan()" class="btn-dark px-3 py-2 text-xs font-bold">⏹</button>
       </div>
       <video id="camera-video" class="hidden w-full max-h-44 rounded-lg bg-black"></video>
       <div class="flex gap-2">
-        <select id="cart-product" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
-        <input id="cart-qty" type="number" min="1" value="1" class="w-20 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <select id="cart-product" aria-label="Tovar tanlash" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
+        <input id="cart-qty" aria-label="Soni" type="number" min="1" value="1" class="w-20 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <button type="button" onclick="addItemToIssueCart()" class="btn-dark px-3 py-2 text-xs font-bold">Qo‘shish</button>
       </div>
       <div id="issue-cart-items" class="space-y-1.5 text-xs"></div>
       <div id="cart-status" class="text-xs font-semibold text-blue-600"></div>
-      <input id="cart-note" placeholder="Izoh" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="cart-note" aria-label="Izoh" placeholder="Izoh" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <button type="button" onclick="submitIssueCart()" class="btn-accent w-full py-2.5 text-xs">Rasmiylashtirish</button>
     </div>
   </div>
@@ -266,11 +267,11 @@
         <h3 class="text-base font-black">+ Yangi Tovar / Kirim</h3>
         <button type="button" onclick="closeAddModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
-      <select id="np-brand" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"><option value="">— Brendni tanlang —</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
-      <input id="np-name" placeholder="Tovar nomi *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
-      <input id="np-artikul" placeholder="Artikul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <select id="np-brand" aria-label="Brend" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"><option value="">— Brendni tanlang —</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
+      <input id="np-name" aria-label="Tovar nomi" placeholder="Tovar nomi *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="np-artikul" aria-label="Artikul" placeholder="Artikul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div class="flex gap-2">
-        <input id="np-barcode" placeholder="Shtrix-kod / QR" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="np-barcode" aria-label="Shtrix-kod yoki QR" placeholder="Shtrix-kod / QR" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <button type="button" onclick="generateUniqueForAddModal()" class="btn-warn px-3 py-2 text-xs">Avto Kod</button>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -279,7 +280,7 @@
         <button type="button" onclick="stopAddCameraScan()" class="btn-dark px-3 py-1.5 text-xs font-bold">Stop</button>
       </div>
       <video id="np-camera-video" class="hidden w-full max-h-40 rounded-lg bg-black"></video>
-      <input id="np-stock" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="np-stock" aria-label="Tovar soni" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <label class="flex items-center gap-2 text-xs font-semibold"><input id="np-autogen" type="checkbox" checked /><span>Takrorlanmas kod yaratish</span></label>
       <div id="np-status" class="text-xs font-semibold"></div>
       <button type="button" onclick="submitAddProduct()" class="btn-light w-full py-2.5 text-xs">Saqlash</button>
@@ -290,7 +291,7 @@
     <div class="panel-box max-w-md w-full p-5 space-y-3">
       <h3 class="text-base font-black">Shtrix-kod / QR Biriktirish</h3>
       <p id="code-modal-title" class="text-xs text-slate-500"></p>
-      <input id="code-input-single" onkeydown="if(event.key==='Enter'){event.preventDefault();saveModalCodes();}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="code-input-single" aria-label="Shtrix-kod yoki QR kod" onkeydown="if(event.key==='Enter'){event.preventDefault();saveModalCodes();}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div id="code-modal-status" class="text-xs font-semibold"></div>
       <div class="flex gap-2">
         <button type="button" onclick="generateUniqueForModal()" class="btn-warn flex-1 py-2 text-xs">Takrorlanmas kod</button>
@@ -329,7 +330,7 @@
         <button type="button" onclick="closeLowStockModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
       <div class="flex flex-wrap gap-2">
-        <select id="low-stock-brand" onchange="renderLowStockModal()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white"><option value="">Barcha 4 ombor</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
+        <select id="low-stock-brand" aria-label="Ombor filtri" onchange="renderLowStockModal()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white"><option value="">Barcha 4 ombor</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
         <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg"><input id="low-stock-show-ignored" type="checkbox" onchange="renderLowStockModal()" /><span>Galichka qo‘yilganlarni ham ko‘rsat</span></label>
       </div>
       <div id="low-stock-list" class="space-y-2 text-xs"></div>
@@ -342,9 +343,9 @@
         <h3 id="t-login" class="text-xl font-black">Tizimga Kirish</h3>
         <button type="button" onclick="toggleLang()" id="btn-login-lang" class="btn-dark px-3 py-1 text-xs font-bold">RU</button>
       </div>
-      <input id="login-user" placeholder="Login" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
+      <input id="login-user" aria-label="Login" placeholder="Login" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
       <div class="relative flex items-center">
-        <input id="login-pass" type="password" autocomplete="current-password" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-11 text-slate-900 bg-white" />
+        <input id="login-pass" aria-label="Parol" type="password" autocomplete="current-password" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-11 text-slate-900 bg-white" />
         <button type="button" onclick="togglePasswordVisibility('login-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2.5 text-slate-600 text-base font-bold px-1">👁</button>
       </div>
       <p id="login-error" class="text-xs text-red-600 hidden"></p>
@@ -728,7 +729,7 @@
         document.getElementById("count-" + b).textContent = `${items.length} ta`;
         document.getElementById("list-" + b).innerHTML = items.map(p => {
           const stockNum = Number(p.stock || 0), ignored = isLowStockIgnored(p.id);
-          return `<div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5"><div class="flex justify-between items-start gap-2"><div class="flex items-start gap-2 min-w-0 flex-1">${isAdminFull ? `<input type="checkbox" ${ignored ? "checked" : ""} onchange="toggleIgnoreLowStock('${esc(p.id)}', this.checked)" class="mt-0.5 shrink-0 w-4 h-4 accent-amber-600" />` : ""}<div class="min-w-0"><div class="font-bold text-slate-900 break-words">${esc(p.name)}</div><div class="text-slate-500 break-words">${esc(p.artikul)} · Kod: ${esc(p.barcode || p.qrCode || "yo‘q")}</div></div></div><div class="flex flex-col items-end gap-1 shrink-0"><span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>${isAdminFull ? `<div class="flex items-center gap-1"><input id="set-stock-${esc(p.id)}" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" /><button type="button" onclick="saveExactStock('${esc(p.id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button></div>` : ""}</div></div>${isAdminFull ? `<div class="flex flex-wrap gap-1.5 pt-1"><button type="button" onclick="adjustStockDelta('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button><button type="button" onclick="adjustStockDelta('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button><button type="button" onclick="openCodeModal('${esc(p.id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button><button type="button" onclick="printProductLabel40x30('${esc(p.id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button></div>` : ""}</div>`;
+          return `<div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5"><div class="flex justify-between items-start gap-2"><div class="flex items-start gap-2 min-w-0 flex-1">${isAdminFull ? `<input type="checkbox" ${ignored ? "checked" : ""} onchange="toggleIgnoreLowStock('${esc(p.id)}', this.checked)" class="mt-0.5 shrink-0 w-4 h-4 accent-amber-600" />` : ""}<div class="min-w-0"><div class="font-bold text-slate-900 break-words">${esc(p.name)}</div><div class="text-slate-500 break-words">${esc(p.artikul)} · Kod: ${esc(p.barcode || p.qrCode || "yo‘q")}</div></div></div><div class="flex flex-col items-end gap-1 shrink-0"><span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>${isAdminFull ? `<div class="flex items-center gap-1"><input id="set-stock-${esc(p.id)}" aria-label="${esc(p.name)} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" /><button type="button" onclick="saveExactStock('${esc(p.id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button></div>` : ""}</div></div>${isAdminFull ? `<div class="flex flex-wrap gap-1.5 pt-1"><button type="button" onclick="adjustStockDelta('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button><button type="button" onclick="adjustStockDelta('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button><button type="button" onclick="openCodeModal('${esc(p.id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button><button type="button" onclick="printProductLabel40x30('${esc(p.id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button></div>` : ""}</div>`;
         }).join("");
       });
     }
@@ -753,7 +754,7 @@
       const list = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : localProfiles;
       const html = !list.length ? `<div class="text-slate-400">Hali qo‘shimcha profillar yo‘q.</div>` : list.map((p, i) => {
         const isEditing = editingProfileIdx === i, brands = Array.isArray(p.allowedBrands) ? p.allowedBrands : [];
-        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div><button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button><span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span></div><button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div><div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>${isEditing ? `<div class="space-y-2 pt-1.5 border-t border-slate-200"><input id="prof-edit-name-${i}" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><div class="flex gap-1.5"><input id="prof-edit-user-${i}" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><input id="prof-edit-pass-${i}" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button></div></div>` : ""}</div>`;
+        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div><button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button><span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span></div><button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div><div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>${isEditing ? `<div class="space-y-2 pt-1.5 border-t border-slate-200"><input id="prof-edit-name-${i}" aria-label="Profil nomi" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><div class="flex gap-1.5"><input id="prof-edit-user-${i}" aria-label="Profil logini" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><input id="prof-edit-pass-${i}" aria-label="Yangi parol" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button></div></div>` : ""}</div>`;
       }).join("");
       if (box) box.innerHTML = html;
       if (extraBox) extraBox.innerHTML = html;
