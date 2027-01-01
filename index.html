@@ -223,10 +223,10 @@
     </section>
 
     <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-KIA" name="ombor-q-kia" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('KIA')" id="low-excel-KIA" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="KIA omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-HAVAL" name="ombor-q-haval" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('HAVAL')" id="low-excel-HAVAL" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="HAVAL omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHANGAN" name="ombor-q-changan" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHANGAN qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('CHANGAN')" id="low-excel-CHANGAN" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="CHANGAN omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHERY" name="ombor-q-chery" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHERY qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('CHERY')" id="low-excel-CHERY" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="CHERY omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-KIA" name="ombor-q-kia" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('KIA')" id="low-excel-KIA" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="KIA omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div></div><div id="bulk-price-KIA" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-KIA" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-KIA" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('KIA')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-HAVAL" name="ombor-q-haval" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('HAVAL')" id="low-excel-HAVAL" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="HAVAL omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div></div><div id="bulk-price-HAVAL" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-HAVAL" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-HAVAL" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('HAVAL')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHANGAN" name="ombor-q-changan" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHANGAN qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('CHANGAN')" id="low-excel-CHANGAN" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="CHANGAN omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div></div><div id="bulk-price-CHANGAN" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-CHANGAN" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-CHANGAN" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('CHANGAN')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHERY" name="ombor-q-chery" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHERY qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('CHERY')" id="low-excel-CHERY" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="CHERY omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div></div><div id="bulk-price-CHERY" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-CHERY" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-CHERY" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('CHERY')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
     </section>
   </div>
 
@@ -1612,6 +1612,8 @@
         const isAllowed = !allowed || allowed.includes(b);
         if (card) card.classList.toggle("hidden", !isAllowed);
         if (lowExcelBtn) lowExcelBtn.classList.toggle("hidden", !canExportLow);
+        const bulkBar = document.getElementById("bulk-price-" + b);
+        if (bulkBar) bulkBar.classList.toggle("hidden", !canEditPrices);
         if (!isAllowed) return;
         const q = String(document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
         const items = products.filter(p => {
@@ -1702,9 +1704,19 @@
     }
 
     function toggleAdminSection(sec, forceOpen = false) {
+      const actualRole = session?.role || "GUEST";
+      const effRole = actualRole === "ADMIN" ? viewAs : actualRole;
+      const isAdminFull = actualRole === "ADMIN" && effRole === "ADMIN";
+      if (!isAdminFull && sec !== "kassa") return;
+
       ["kassa", "workers", "profiles", "creds"].forEach(k => {
         const box = document.getElementById("adm-sec-" + k), btn = document.getElementById("adm-tab-" + k);
         if (!box) return;
+        if (!isAdminFull && k !== "kassa") {
+          box.classList.add("hidden");
+          if (btn) btn.classList.add("hidden");
+          return;
+        }
         if (k === sec) {
           if (forceOpen) box.classList.remove("hidden");
           else box.classList.toggle("hidden");
@@ -1712,12 +1724,14 @@
           box.classList.add("hidden");
         }
         if (btn) {
-          const base = k === "kassa" ? " py-2.5 px-3 text-xs font-black col-span-2" : " py-2.5 px-3 text-xs font-black";
-          btn.className = (!box.classList.contains("hidden") ? "btn-accent" : "btn-dark") + base;
+          const isActive = !box.classList.contains("hidden");
+          btn.classList.toggle("btn-accent", isActive);
+          btn.classList.toggle("btn-dark", !isActive);
+          btn.classList.toggle("hidden", !isAdminFull && k !== "kassa");
         }
       });
       if (sec === "kassa") renderKassaCarts();
-      if (sec === "profiles" || sec === "creds") renderProfilesList();
+      if (isAdminFull && (sec === "profiles" || sec === "creds")) renderProfilesList();
     }
 
     async function editWorker(idx) {
@@ -1737,7 +1751,43 @@
       const list = Array.isArray(state.profiles) ? state.profiles : [];
       const html = !list.length ? `<div class="text-slate-400">Hali qo‘shimcha profillar yo‘q.</div>` : list.map((p, i) => {
         const isEditing = editingProfileIdx === i, brands = Array.isArray(p.allowedBrands) ? p.allowedBrands : [];
-        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div><button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button><span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span></div><button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div><div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>${isEditing ? `<div class="space-y-2 pt-1.5 border-t border-slate-200"><input id="prof-edit-name-${i}" aria-label="Profil nomi" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><div class="flex gap-1.5"><input id="prof-edit-user-${i}" aria-label="Profil logini" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><input id="prof-edit-pass-${i}" aria-label="Yangi parol" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button></div></div>` : ""}</div>`;
+        const pp = getProfilePerms(p);
+        const permBadges = [
+          pp.canIssue ? "Chiqim" : "",
+          pp.canViewPrices ? "Narx ko‘rish" : "",
+          pp.canEditPrices ? "Narx tahrir" : "",
+          pp.canExportLow ? "<5 Excel" : "",
+          pp.canAdjustStock ? "Qoldiq tahrir" : "",
+          pp.canViewKassa ? "Kassa" : ""
+        ].filter(Boolean).join(", ") || "Faqat ko‘rish";
+        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div>
+              <button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button>
+              <span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span>
+            </div>
+            <button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button>
+          </div>
+          <div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b></div>
+          <div class="text-[11px] text-emerald-800">Ruxsatlar: <b>${esc(permBadges)}</b></div>
+          ${isEditing ? `<div class="space-y-2 pt-2 border-t border-slate-200">
+            <input id="prof-edit-name-${i}" aria-label="Profil nomi" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
+            <div class="flex gap-1.5">
+              <input id="prof-edit-user-${i}" aria-label="Profil logini" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
+              <input id="prof-edit-pass-${i}" aria-label="Yangi parol" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2">
+              <label class="flex items-center gap-1 font-bold text-amber-900"><input id="prof-edit-issue-${i}" type="checkbox" ${pp.canIssue ? "checked" : ""} /><span>Chiqim</span></label>
+              <label class="flex items-center gap-1 font-bold text-emerald-900"><input id="prof-edit-view-prices-${i}" type="checkbox" ${pp.canViewPrices ? "checked" : ""} /><span>Narx ko‘rish</span></label>
+              <label class="flex items-center gap-1 font-bold text-blue-900"><input id="prof-edit-edit-prices-${i}" type="checkbox" ${pp.canEditPrices ? "checked" : ""} /><span>Narx tahrir</span></label>
+              <label class="flex items-center gap-1 font-bold text-slate-800"><input id="prof-edit-export-low-${i}" type="checkbox" ${pp.canExportLow ? "checked" : ""} /><span>&lt;5 Excel</span></label>
+              <label class="flex items-center gap-1 font-bold text-slate-800"><input id="prof-edit-adjust-stock-${i}" type="checkbox" ${pp.canAdjustStock ? "checked" : ""} /><span>Qoldiq tahrir</span></label>
+              <label class="flex items-center gap-1 font-bold text-slate-800"><input id="prof-edit-view-kassa-${i}" type="checkbox" ${pp.canViewKassa ? "checked" : ""} /><span>Kassa</span></label>
+            </div>
+            <button type="button" onclick="updateProfileCreds(${i})" class="btn-accent w-full py-1.5 text-[11px]">Saqlash</button>
+          </div>` : ""}
+        </div>`;
       }).join("");
       if (box) box.innerHTML = html;
       if (extraBox) extraBox.innerHTML = html;
@@ -1751,7 +1801,16 @@
       const allowedBrands = [...document.querySelectorAll(".prof-brand:checked")].map(el => el.value);
       if (!user || !pass || !allowedBrands.length) { alert("Login, parol va kamida 1 brend kiriting!"); return; }
       const canIssue = Boolean(document.getElementById("prof-can-issue")?.checked);
-      const prof = { id: "PROF-" + Date.now(), name: name || user, user, pass, role, allowedBrands, canIssue };
+      const canEditPrices = Boolean(document.getElementById("prof-can-edit-prices")?.checked);
+      const canViewPrices = canEditPrices || Boolean(document.getElementById("prof-can-view-prices")?.checked);
+      const canExportLow = Boolean(document.getElementById("prof-can-export-low")?.checked);
+      const canAdjustStock = Boolean(document.getElementById("prof-can-adjust-stock")?.checked);
+      const canViewKassa = Boolean(document.getElementById("prof-can-view-kassa")?.checked);
+      const perms = { canIssue, canViewPrices, canEditPrices, canExportLow, canAdjustStock, canViewKassa };
+      const id = "PROF-" + Date.now();
+      const prof = { id, name: name || user, user, pass, role, allowedBrands, ...perms };
+      saveLocalPerms(id, perms);
+      saveLocalPerms("USER:" + norm(user), perms);
       const out = await sendOp("createProfile", prof);
       if (out && out.ok) {
         document.getElementById("prof-name").value = "";
@@ -1764,8 +1823,18 @@
       const name = document.getElementById(`prof-edit-name-${i}`)?.value.trim() || prof.name;
       const user = document.getElementById(`prof-edit-user-${i}`)?.value.trim() || prof.user;
       const pass = document.getElementById(`prof-edit-pass-${i}`)?.value || "";
+      const canIssue = Boolean(document.getElementById(`prof-edit-issue-${i}`)?.checked);
+      const canEditPrices = Boolean(document.getElementById(`prof-edit-edit-prices-${i}`)?.checked);
+      const canViewPrices = canEditPrices || Boolean(document.getElementById(`prof-edit-view-prices-${i}`)?.checked);
+      const canExportLow = Boolean(document.getElementById(`prof-edit-export-low-${i}`)?.checked);
+      const canAdjustStock = Boolean(document.getElementById(`prof-edit-adjust-stock-${i}`)?.checked);
+      const canViewKassa = Boolean(document.getElementById(`prof-edit-view-kassa-${i}`)?.checked);
+      const perms = { canIssue, canViewPrices, canEditPrices, canExportLow, canAdjustStock, canViewKassa };
+      saveLocalPerms(String(prof.id || user), perms);
+      saveLocalPerms("USER:" + norm(user), perms);
       editingProfileIdx = null;
-      await sendOp("updateProfile", { ...prof, name, user, pass });
+      await sendOp("updateProfile", { ...prof, name, user, pass, ...perms });
+      renderAll();
     }
     async function deleteProfile(i) {
       const prof = (state.profiles || [])[i]; if (!prof || !confirm(`"${prof.user}" profili o‘chirilsinmi?`)) return;
@@ -1808,6 +1877,10 @@
       if (sellEl) sellEl.textContent = formatMoney(calc.sellPrice);
     }
     async function saveProductPrice(productId) {
+      if (!getEffectivePerms().canEditPrices) {
+        alert("Sizda narx va foizlarni o‘zgartirish ruxsati yo‘q!");
+        return;
+      }
       const id = String(productId);
       const costPrice = Math.max(0, Number(document.getElementById("price-cost-" + id)?.value || 0));
       const ndsPercent = Math.max(0, Number(document.getElementById("price-nds-" + id)?.value || 0));
@@ -1836,6 +1909,43 @@
         }).catch(() => {});
       }
       if (session?.role === "ADMIN" || session?.role === "KASSA") renderKassaCarts();
+    }
+    async function applyBulkBrandPercents(brand) {
+      if (!getEffectivePerms().canEditPrices) {
+        alert("Sizda narx va foizlarni o‘zgartirish ruxsati yo‘q!");
+        return;
+      }
+      const ndsPercent = Math.max(0, Number(document.getElementById("bulk-nds-" + brand)?.value || 0));
+      const markupPercent = Math.max(0, Number(document.getElementById("bulk-markup-" + brand)?.value || 0));
+      const brandItems = (state.products || []).filter(p => p && p.brand === brand);
+      if (!brandItems.length) {
+        alert(`${brand} omborida tovar yo‘q.`);
+        return;
+      }
+      if (!confirm(`${brand} omboridagi barcha (${brandItems.length} ta) tovar uchun NDS ${ndsPercent}% va Daromad ${markupPercent}% qo‘llansinmi?`)) return;
+
+      brandItems.forEach(p => {
+        const id = String(p.id);
+        const cur = getProductPrice(p);
+        const calc = calcPricing(cur.costPrice, ndsPercent, markupPercent);
+        localPrices[id] = { costPrice: cur.costPrice, ndsPercent, markupPercent, sellPrice: calc.sellPrice };
+      });
+      try { localStorage.setItem("OMBOR_PRICES", JSON.stringify(localPrices)); } catch (e) {}
+      renderStocks();
+      renderKassaCarts();
+      setSyncStatus(`${brand}: hammasi uchun NDS ${ndsPercent}% · Daromad ${markupPercent}% qo‘llandi`, false);
+
+      if (session?.token) {
+        apiPost({
+          action: "setBrandPercents",
+          token: session.token,
+          stealth: session.role === "ADMIN",
+          opId: "OP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+          brand,
+          ndsPercent,
+          markupPercent
+        }).catch(() => {});
+      }
     }
 
     function isLowStockIgnored(productId) {
@@ -1923,11 +2033,12 @@
               ${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
             </div>
             ${g.items.map((it, i) => {
-              const prod = (state.products || []).find(p => p && (p.id === it.productId || (p.brand === it.brand && p.name === (it.itemName || it.name) && p.artikul === it.artikul)));
+              const showPrices = getEffectivePerms().canViewPrices;
+              const prod = showPrices ? (state.products || []).find(p => p && (p.id === it.productId || (p.brand === it.brand && p.name === (it.itemName || it.name) && p.artikul === it.artikul))) : null;
               const pr = prod ? getProductPrice(prod) : null;
               const sellEach = pr ? calcPricing(pr.costPrice, pr.ndsPercent, pr.markupPercent).sellPrice : 0;
               const totalSum = sellEach * Number(it.qty || 0);
-              const priceBadge = sellEach > 0 ? `<div class="text-[10px] text-emerald-700 font-bold">Sotish: ${formatMoney(sellEach)} · Jami: ${formatMoney(totalSum)}</div>` : "";
+              const priceBadge = showPrices && sellEach > 0 ? `<div class="text-[10px] text-emerald-700 font-bold">Sotish: ${formatMoney(sellEach)} · Jami: ${formatMoney(totalSum)}</div>` : "";
               return `<div class="flex justify-between items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200"><div><span>${i+1}. <b>${esc(it.itemName||it.name)}</b> (${esc(it.artikul||"-")}) — ${Number(it.paidQty||0)}/${Number(it.qty||0)} dona</span>${priceBadge}</div>${it.paid?`<span class="text-emerald-600 font-bold">✓</span>`:`<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}'})" class="btn-warn px-2 py-0.5 shrink-0">To‘landi</button>`}</div>`;
             }).join("")}
           </div>`;
