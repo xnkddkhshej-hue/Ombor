@@ -400,8 +400,8 @@
       </div>
       <video id="camera-video" class="hidden w-full max-h-44 rounded-lg bg-black"></video>
       <div class="flex gap-2">
-        <select id="cart-product" aria-label="Tovar tanlash" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
-        <input id="cart-qty" aria-label="Soni" type="number" min="1" value="1" class="w-20 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <select id="cart-product" aria-label="Tovar tanlash" onchange="validateIssueQtyInput()" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
+        <input id="cart-qty" aria-label="Soni" type="number" min="0" value="0" oninput="validateIssueQtyInput()" class="w-24 border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold text-center text-slate-900 bg-white" />
         <button type="button" onclick="addItemToIssueCart()" class="btn-dark px-3 py-2 text-xs font-bold">Qo‘shish</button>
       </div>
       <div id="issue-cart-items" class="space-y-1.5 text-xs"></div>
@@ -1013,10 +1013,12 @@
       issueCart = [];
       document.getElementById("cart-brand").value = "";
       document.getElementById("cart-worker").value = "";
-      document.getElementById("cart-qty").value = "1";
+      document.getElementById("cart-qty").value = "0";
       document.getElementById("cart-search").value = "";
       document.getElementById("cart-note").value = "";
-      document.getElementById("cart-status").textContent = "";
+      const st = document.getElementById("cart-status");
+      st.textContent = "";
+      st.className = "text-xs font-semibold text-blue-600";
       renderCartProductOptions();
       renderIssueCart();
       document.getElementById("give-cart-modal").classList.remove("hidden");
@@ -1102,21 +1104,25 @@
 
     function pushProductToCart(prod, qty) {
       const status = document.getElementById("cart-status");
-      if (!prod) return;
+      if (!prod) return false;
       if (issueCart.length > 0 && issueCart[0].brand !== prod.brand) {
         alert(`Har bir savat faqat bitta ombordan (${issueCart[0].brand}) bo‘lishi kerak!`);
-        return;
+        return false;
       }
       const existing = issueCart.find(it => it.productId === prod.id);
       const nextQty = (existing ? existing.qty : 0) + qty;
-      if (nextQty > Number(prod.stock || 0)) {
-        status.textContent = `Qoldiq yetarli emas! Omborda ${prod.stock} dona.`;
-        return;
+      const avail = Number(prod.stock || 0);
+      if (nextQty > avail) {
+        status.className = "text-xs font-black text-red-600";
+        status.textContent = `⚠️ Qoldiq yetarli emas! "${prod.name}" omborda ${avail} dona, siz jami ${nextQty} dona kiritdingiz.`;
+        return false;
       }
       if (existing) existing.qty = nextQty;
       else issueCart.push({ productId: prod.id, brand: prod.brand, name: prod.name, itemName: prod.name, artikul: prod.artikul, qty: nextQty, amount: 0 });
+      status.className = "text-xs font-semibold text-blue-600";
       status.textContent = `Qo‘shildi: [${prod.brand}] ${prod.name} (${nextQty} dona)`;
       renderIssueCart();
+      return true;
     }
 
     function selectScannedProduct() {
@@ -1152,14 +1158,46 @@
       if (v) { v.pause(); v.classList.add("hidden"); }
     }
 
+    function validateIssueQtyInput() {
+      const status = document.getElementById("cart-status");
+      const qtyInp = document.getElementById("cart-qty");
+      const prodId = document.getElementById("cart-product")?.value || "";
+      const val = Math.trunc(Number(qtyInp?.value || 0));
+      if (!prodId || !Number.isFinite(val) || val <= 0) {
+        if (status && status.textContent.startsWith("⚠️")) {
+          status.textContent = "";
+          status.className = "text-xs font-semibold text-blue-600";
+        }
+        return true;
+      }
+      const prod = (state.products || []).find(p => p && p.id === prodId);
+      if (!prod) return true;
+      const alreadyInCart = issueCart.find(it => it.productId === prod.id)?.qty || 0;
+      const avail = Number(prod.stock || 0);
+      if (alreadyInCart + val > avail) {
+        status.className = "text-xs font-black text-red-600";
+        status.textContent = `⚠️ Berib bo‘lmaydi! Omborda faqat ${avail} dona bor (siz ${alreadyInCart + val} dona kiritdingiz).`;
+        return false;
+      }
+      status.className = "text-xs font-semibold text-emerald-700";
+      status.textContent = `Tayyor: [${prod.brand}] ${prod.name} — ${val} dona (omborda ${avail} dona bor).`;
+      return true;
+    }
+
     function addItemToIssueCart() {
       const brand = document.getElementById("cart-brand").value;
       const productId = document.getElementById("cart-product").value;
       if (!brand) { alert("Avval brendni (omborni) tanlang!"); return; }
       if (!productId) { alert("Avval tovarni tanlang!"); return; }
       const prod = (state.products || []).find(p => p && p.id === productId);
-      const qty = Math.max(1, Math.trunc(Number(document.getElementById("cart-qty").value || 1)));
-      pushProductToCart(prod, qty);
+      const qty = Math.trunc(Number(document.getElementById("cart-qty").value || 0));
+      if (!Number.isFinite(qty) || qty <= 0) {
+        alert("Kamida 1 ta miqdor kiriting!");
+        return;
+      }
+      if (pushProductToCart(prod, qty)) {
+        document.getElementById("cart-qty").value = "0";
+      }
     }
     function updateIssueCartQty(index, delta) {
       const it = issueCart[index];
@@ -1216,7 +1254,36 @@
     async function submitIssueCart() {
       const brand = document.getElementById("cart-brand").value;
       const person = document.getElementById("cart-worker").value;
-      if (!brand || !person || !issueCart.length) { alert("Brend, ishchi va kamida 1 ta tovar tanlang!"); return; }
+      if (!brand || !person) { alert("Brend va ishchini tanlang!"); return; }
+
+      // Agar foydalanuvchi tovar va miqdorni tanlab "Qo'shish" ni bosmasdan to'g'ridan-to'g'ri "Rasmiylashtirish" ni bossa
+      const pendingProdId = document.getElementById("cart-product").value;
+      const pendingQty = Math.trunc(Number(document.getElementById("cart-qty").value || 0));
+      if (pendingProdId && pendingQty > 0) {
+        const prod = (state.products || []).find(p => p && p.id === pendingProdId);
+        if (!pushProductToCart(prod, pendingQty)) {
+          alert(document.getElementById("cart-status").textContent || "Qoldiq yetarli emas!");
+          return;
+        }
+        document.getElementById("cart-qty").value = "0";
+      }
+
+      if (!issueCart.length) { alert("Kamida 1 ta tovar tanlang va sonini kiriting (yoki skanerlang)!"); return; }
+
+      // Yakuniy qoldiq tekshiruvi
+      for (const it of issueCart) {
+        const prod = (state.products || []).find(p => p && p.id === it.productId);
+        const avail = prod ? Number(prod.stock || 0) : 0;
+        if (Number(it.qty || 0) > avail) {
+          const msg = `Berib bo‘lmaydi! "${it.name}" omborda faqat ${avail} dona bor, siz ${it.qty} dona so‘rayapsiz.`;
+          const st = document.getElementById("cart-status");
+          st.className = "text-xs font-black text-red-600";
+          st.textContent = "⚠️ " + msg;
+          alert(msg);
+          return;
+        }
+      }
+
       const out = await sendOp("stockCartIssue", {
         cartId: "CART-" + Date.now(),
         brand,
@@ -2199,15 +2266,35 @@
         if (!groups[k]) groups[k] = { cartId: k, date: d, time: tm, brand: r.brand || "", person: r.person || "Noma'lum", note: r.note || "", items: [] };
         groups[k].items.push(r);
       });
-      const carts = Object.values(groups)
-        .sort((a, b) => (b.date + " " + b.time).localeCompare(a.date + " " + a.time))
-        .filter(g => {
-          const allPaid = g.items.every(x => Boolean(x.paid));
-          if (kassaTab === "TODAY") return g.date === today && !allPaid;
-          if (kassaTab === "DEBT") return !allPaid && g.date && g.date < today;
-          if (kassaTab === "PAID") return allPaid;
-          return true;
-        });
+      const allCarts = Object.values(groups)
+        .sort((a, b) => (b.date + " " + b.time).localeCompare(a.date + " " + a.time));
+
+      const countAll = allCarts.length;
+      const countToday = allCarts.filter(g => g.date === today).length;
+      const countDebt = allCarts.filter(g => !g.items.every(x => Boolean(x.paid)) && g.date && g.date < today).length;
+      const countPaid = allCarts.filter(g => g.items.every(x => Boolean(x.paid))).length;
+
+      const lblMap = {
+        ALL: `Barchasi (${countAll})`,
+        TODAY: `Bugungi (${countToday})`,
+        DEBT: `Qarz (${countDebt})`,
+        PAID: `To‘langan (${countPaid})`
+      };
+      ["ALL", "TODAY", "DEBT", "PAID"].forEach(tab => {
+        const el = document.getElementById("tab-" + tab);
+        if (el) {
+          el.textContent = lblMap[tab];
+          el.className = (kassaTab === tab ? "btn-accent" : "btn-dark") + " px-3.5 py-1.5 text-xs font-bold";
+        }
+      });
+
+      const carts = allCarts.filter(g => {
+        const allPaid = g.items.every(x => Boolean(x.paid));
+        if (kassaTab === "TODAY") return g.date === today;
+        if (kassaTab === "DEBT") return !allPaid && g.date && g.date < today;
+        if (kassaTab === "PAID") return allPaid;
+        return true;
+      });
       document.getElementById("kassa-carts-container").innerHTML = !carts.length
         ? `<div class="text-center text-slate-400 py-6 text-xs">Savatchalar yo‘q</div>`
         : carts.map(g => {
@@ -2218,7 +2305,9 @@
               <div><b class="text-sm text-slate-900">${esc(g.person)}</b> · <span class="text-blue-600 font-bold">${esc(g.brand)}</span> · <span class="text-slate-500">${esc(g.date)} ${esc(g.time)}</span>${g.note ? ` · <span class="italic text-slate-500">${esc(g.note)}</span>` : ""}</div>
               <div class="flex items-center gap-2 shrink-0">
                 ${isAdminFull ? `<button type="button" onclick="deleteKassaCart('${esc(g.cartId)}', ${recIdsJson})" class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-2.5 py-1 text-[11px] font-black" title="Butun savatni izsiz o‘chirish va qoldiqni qaytarish">🗑 O‘chirish</button>` : ""}
-                ${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
+                ${allPaid
+                  ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` + (isAdminFull ? `<button type="button" onclick="sendOp('unpayCart',{cartId:'${esc(g.cartId)}'})" class="btn-dark px-2.5 py-1 text-[11px] font-bold" title="Adashib bosilgan bo‘lsa to‘lanmagan holatga qaytarish">↩ To‘lanmagan</button>` : "")
+                  : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
               </div>
             </div>
             ${g.items.map((it, i) => {
@@ -2232,7 +2321,9 @@
               return `<div class="flex justify-between items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-200">
                 <div class="min-w-0 flex-1"><span>${i+1}. <b>${itemNameSafe}</b> (${esc(it.artikul||"-")}) — ${Number(it.paidQty||0)}/${Number(it.qty||0)} dona</span>${priceBadge}</div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  ${it.paid?`<span class="text-emerald-600 font-bold">✓</span>`:`<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}'})" class="btn-warn px-2 py-0.5">To‘landi</button>`}
+                  ${it.paid
+                    ? `<span class="text-emerald-600 font-bold">✓</span>` + (isAdminFull ? `<button type="button" onclick="sendOp('unpayRecord',{id:'${esc(it.id)}'})" class="btn-dark px-1.5 py-0.5 text-[10px] font-bold" title="To‘lanmagan qilish">↩</button>` : "")
+                    : `<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}'})" class="btn-warn px-2 py-0.5">To‘landi</button>`}
                   ${isAdminFull ? `<button type="button" onclick="deleteKassaRecord('${esc(it.id)}', '${itemNameSafe}', ${Number(it.qty||0)})" class="bg-red-600 hover:bg-red-700 text-white rounded px-2 py-0.5 text-[11px] font-bold" title="O‘chirish va qoldiqni qaytarish">🗑</button>` : ""}
                 </div>
               </div>`;
