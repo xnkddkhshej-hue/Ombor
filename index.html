@@ -184,7 +184,6 @@
           <input id="cred-kassa-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="togglePasswordVisibility('cred-kassa-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 hover:text-slate-900 text-sm font-bold px-1">👁</button>
         </div>
-        <button type="button" onclick="saveCreds('KASSA')" class="btn-warn w-full py-1.5 text-xs">Kassa parolini saqlash</button>
 
         <hr class="border-slate-200" />
         <h3 class="text-xs font-black uppercase text-slate-800">Mehmon Login / Parol</h3>
@@ -193,7 +192,8 @@
           <input id="cred-guest-pass" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="togglePasswordVisibility('cred-guest-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 hover:text-slate-900 text-sm font-bold px-1">👁</button>
         </div>
-        <button type="button" onclick="saveCreds('GUEST')" class="btn-dark w-full py-1.5 text-xs font-bold">Mehmon parolini saqlash</button>
+
+        <button type="button" onclick="saveAllCreds()" class="btn-accent w-full py-2 text-xs">Saqlash</button>
       </div>
     </aside>
   </div>
@@ -280,12 +280,16 @@
     <div class="panel-box max-w-md w-full p-5 space-y-3">
       <h3 class="text-base font-black">Shtrix-kod / QR Biriktirish</h3>
       <p id="code-modal-title" class="text-xs text-slate-500"></p>
-      <input id="code-input-single" placeholder="Shtrix-kod yoki QR kod (bitta maydon)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="code-input-single"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();saveModalCodes();}"
+             placeholder="Shtrix-kod yoki QR kod (bitta maydon)"
+             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div id="code-modal-status" class="text-xs font-semibold"></div>
       <div class="flex gap-2">
         <button type="button" onclick="generateUniqueForModal()" class="btn-warn flex-1 py-2 text-xs">Takrorlanmas kod</button>
         <button type="button" onclick="saveModalCodes()" class="btn-accent flex-1 py-2 text-xs">Saqlash</button>
       </div>
+      <button type="button" onclick="focusScanForCodeModal()" class="btn-accent w-full py-2 text-xs">QR / Shtrix-kod biriktirish (Skaner pult)</button>
       <button type="button" onclick="closeCodeModal()" class="btn-dark w-full py-1.5 text-xs font-bold">Yopish</button>
     </div>
   </div>
@@ -784,6 +788,16 @@
       document.getElementById("code-modal-status").textContent = "";
       document.getElementById("code-modal").classList.remove("hidden");
     }
+    function focusScanForCodeModal() {
+      const inp = document.getElementById("code-input-single");
+      if (!inp) return;
+      inp.value = "";
+      inp.focus();
+      inp.select();
+      const st = document.getElementById("code-modal-status");
+      st.className = "text-xs font-semibold text-blue-600";
+      st.textContent = "Skaner pultni bosing — tovardagi shtrix-kod / QR shu yerga tushadi.";
+    }
     function closeCodeModal() { activeCodeProductId = null; document.getElementById("code-modal").classList.add("hidden"); }
     function generateUniqueForModal() {
       const p = (state.products || []).find(x => x.id === activeCodeProductId);
@@ -837,6 +851,16 @@
       await sendOp("updateCredentials", { targetRole, newUser, newPass });
       document.getElementById(targetRole === "KASSA" ? "cred-kassa-pass" : "cred-guest-pass").value = "";
     }
+    async function saveAllCreds() {
+      const kUser = document.getElementById("cred-kassa-user").value.trim();
+      const kPass = document.getElementById("cred-kassa-pass").value;
+      const gUser = document.getElementById("cred-guest-user").value.trim();
+      const gPass = document.getElementById("cred-guest-pass").value;
+      if (kUser || kPass) await sendOp("updateCredentials", { targetRole: "KASSA", newUser: kUser, newPass: kPass });
+      if (gUser || gPass) await sendOp("updateCredentials", { targetRole: "GUEST", newUser: gUser, newPass: gPass });
+      document.getElementById("cred-kassa-pass").value = "";
+      document.getElementById("cred-guest-pass").value = "";
+    }
 
     function setKassaTab(tab) { kassaTab = tab; renderKassaCarts(); }
 
@@ -881,10 +905,13 @@
       document.getElementById("kassa-panel").classList.toggle("hidden", !isKassaOrAdmin);
 
       const counters = document.getElementById("counters-grid");
-      counters.classList.toggle("hidden", !isAdminFull);
-      counters.classList.toggle("grid", isAdminFull);
-      if (isAdminFull) {
-        counters.innerHTML = BRANDS.map(b => {
+      const allowedBrands = Array.isArray(session?.allowedBrands) && session.allowedBrands.length ? session.allowedBrands.map(norm) : null;
+      const visibleCounterBrands = isAdminFull ? BRANDS : (allowedBrands ? BRANDS.filter(b => allowedBrands.includes(b)) : []);
+      const showCounters = visibleCounterBrands.length > 0;
+      counters.classList.toggle("hidden", !showCounters);
+      counters.classList.toggle("grid", showCounters);
+      if (showCounters) {
+        counters.innerHTML = visibleCounterBrands.map(b => {
           const sum = (state.products || []).filter(p => p.brand === b).reduce((s, p) => s + Number(p.stock || 0), 0);
           return `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${sum} dona</div></div>`;
         }).join("");
@@ -974,7 +1001,6 @@
       ["workers", "profiles", "creds"].forEach(k => {
         const box = document.getElementById("adm-sec-" + k);
         const btn = document.getElementById("adm-tab-" + k);
-        const active = k === sec && box.classList.contains("hidden");
         if (k === sec) {
           box.classList.toggle("hidden", !box.classList.contains("hidden"));
         } else {
@@ -1004,6 +1030,11 @@
       await sendOp("deleteWorker", { name }).catch(() => {});
     }
 
+    let editingProfileIdx = null;
+    function toggleEditProfile(i) {
+      editingProfileIdx = editingProfileIdx === i ? null : i;
+      renderProfilesList();
+    }
     function renderProfilesList() {
       const box = document.getElementById("profiles-list");
       if (!box) return;
@@ -1012,29 +1043,47 @@
         box.innerHTML = `<div class="text-slate-400">Hali qo‘shimcha profillar yo‘q.</div>`;
         return;
       }
-      box.innerHTML = list.map((p, i) => `
-        <div class="border border-slate-200 rounded-lg p-2 bg-white space-y-1.5">
+      box.innerHTML = list.map((p, i) => {
+        const isEditing = editingProfileIdx === i;
+        const brands = Array.isArray(p.allowedBrands) ? p.allowedBrands : [];
+        return `
+        <div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm">
           <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-slate-900">${esc(p.name || p.user)} <span class="text-blue-600">(${esc(p.role || "GUEST")})</span></div>
-              <div class="text-[11px] text-slate-500">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc((p.allowedBrands || []).join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div>
+              <button type="button" onclick="toggleEditProfile(${i})" title="Profilni tahrirlash" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button>
+              <span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span>
             </div>
             <button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button>
           </div>
-          <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
-            <input id="prof-edit-issue-${i}" type="checkbox" ${p.canIssue ? "checked" : ""} class="accent-amber-600" />
-            <span>Ishchiga tovar berish huquqi</span>
-          </label>
-          <div class="flex gap-1.5 items-center">
-            <input id="prof-edit-user-${i}" value="${esc(p.user)}" placeholder="Yangi login" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
-            <div class="relative flex-1 flex items-center">
-              <input id="prof-edit-pass-${i}" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi parol" class="w-full border border-slate-300 rounded px-2 py-1 pr-7 text-[11px] text-slate-900" />
-              <button type="button" onclick="togglePasswordVisibility('prof-edit-pass-${i}', this)" aria-label="Parolni ko‘rsatish" class="absolute right-1.5 text-slate-600 hover:text-slate-900 text-xs font-bold">👁</button>
+          <div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>
+          ${isEditing ? `
+            <div class="space-y-2 pt-1.5 border-t border-slate-200">
+              <input id="prof-edit-name-${i}" value="${esc(p.name || p.user)}" placeholder="Profil nomi" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
+              <select id="prof-edit-role-${i}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900 bg-white">
+                <option value="GUEST" ${(p.role || "GUEST") === "GUEST" ? "selected" : ""}>Mehmon (faqat ruxsat berilgan brend)</option>
+                <option value="KASSA" ${p.role === "KASSA" ? "selected" : ""}>Kassa</option>
+              </select>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                ${BRANDS.map(b => `<label class="flex items-center gap-1"><input type="checkbox" class="prof-edit-brand-${i}" value="${b}" ${brands.includes(b) ? "checked" : ""} /> ${b}</label>`).join("")}
+              </div>
+              <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
+                <input id="prof-edit-issue-${i}" type="checkbox" ${p.canIssue ? "checked" : ""} class="accent-amber-600" />
+                <span>Ishchiga tovar berish huquqi</span>
+              </label>
+              <div class="flex gap-1.5 items-center">
+                <input id="prof-edit-user-${i}" value="${esc(p.user)}" placeholder="Yangi login" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" />
+                <div class="relative flex-1 flex items-center">
+                  <input id="prof-edit-pass-${i}" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi parol" class="w-full border border-slate-300 rounded px-2 py-1 pr-7 text-[11px] text-slate-900" />
+                  <button type="button" onclick="togglePasswordVisibility('prof-edit-pass-${i}', this)" aria-label="Parolni ko‘rsatish" class="absolute right-1.5 text-slate-600 hover:text-slate-900 text-xs font-bold">👁</button>
+                </div>
+                <button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button>
+              </div>
             </div>
-            <button type="button" onclick="updateProfileCreds(${i})" class="btn-warn px-2 py-1 text-[11px]">Saqlash</button>
-          </div>
+          ` : ""}
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     async function createProfile() {
@@ -1061,17 +1110,32 @@
       const list = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : localProfiles;
       const prof = list[i];
       if (!prof) return;
+      const newName = document.getElementById(`prof-edit-name-${i}`)?.value.trim() || prof.name || prof.user;
+      const newRole = document.getElementById(`prof-edit-role-${i}`)?.value || prof.role || "GUEST";
+      const newBrands = [...document.querySelectorAll(`.prof-edit-brand-${i}:checked`)].map(el => el.value);
       const newUser = document.getElementById(`prof-edit-user-${i}`).value.trim() || prof.user;
       const newPass = document.getElementById(`prof-edit-pass-${i}`).value;
       const canIssue = Boolean(document.getElementById(`prof-edit-issue-${i}`)?.checked);
+      prof.name = newName;
+      prof.role = newRole;
+      prof.allowedBrands = newBrands.length ? newBrands : (prof.allowedBrands || ["KIA"]);
       prof.user = newUser;
       prof.canIssue = canIssue;
       if (newPass) prof.pass = newPass;
       localProfiles = list;
       localStorage.setItem("OMBOR_PROFILES", JSON.stringify(localProfiles));
-      document.getElementById(`prof-edit-pass-${i}`).value = "";
+      state.profiles = localProfiles;
+      editingProfileIdx = null;
       renderProfilesList();
-      await sendOp("updateProfile", { id: prof.id, user: prof.user, pass: newPass || undefined }).catch(() => {});
+      await sendOp("updateProfile", {
+        id: prof.id,
+        name: prof.name,
+        role: prof.role,
+        allowedBrands: prof.allowedBrands,
+        canIssue: prof.canIssue,
+        user: prof.user,
+        pass: newPass || undefined
+      }).catch(() => {});
     }
 
     async function deleteProfile(i) {
@@ -1240,7 +1304,18 @@
         } else if (!document.getElementById("add-modal").classList.contains("hidden")) {
           e.preventDefault(); applyScannedCodeToAddModal(code);
         } else if (!document.getElementById("code-modal").classList.contains("hidden")) {
-          e.preventDefault(); document.getElementById("code-input-single").value = code;
+          e.preventDefault();
+          const inp = document.getElementById("code-input-single");
+          inp.value = code;
+          const conflict = findCodeConflict(code, activeCodeProductId);
+          const st = document.getElementById("code-modal-status");
+          if (conflict) {
+            st.className = "text-xs font-semibold text-red-600";
+            st.textContent = `Diqqat! "${code}" kodi "${conflict.name}" (${conflict.brand}) tovarida bor.`;
+          } else {
+            st.className = "text-xs font-semibold text-emerald-600";
+            st.textContent = `Skanerlandi: ${code} — "Saqlash"ni bosing.`;
+          }
         } else if (session?.token && document.activeElement.tagName !== "INPUT") {
           e.preventDefault(); openGiveCartModal(); addScannedToIssueCart(code);
         }
