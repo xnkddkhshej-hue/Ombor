@@ -263,7 +263,10 @@
             <h3 class="text-xs font-black uppercase text-red-700">⚠️ TIZIM MUAMMOLARI (FAQAT ADMIN KO‘RADI)</h3>
             <p class="text-[11px] text-slate-600">Muammo aniqlansa shu yerga o‘zbek tilida chiqadi. Muammo hal bo‘lishi bilan avtomatik ro‘yxatdan o‘chiriladi.</p>
           </div>
-          <button type="button" onclick="syncFromSheets(true)" class="btn-dark px-3 py-1 text-xs font-bold">Qayta tekshirish</button>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="fixAllSystemProblems()" id="btn-fix-problems" class="hidden btn-accent px-3 py-1 text-xs font-black">🧹 Muammolarni tozalash</button>
+            <button type="button" onclick="syncFromSheets(true)" class="btn-dark px-3 py-1 text-xs font-bold">Qayta tekshirish</button>
+          </div>
         </div>
         <div id="problems-list" class="space-y-2 text-xs"></div>
       </div>
@@ -681,6 +684,7 @@
     let activeAddScanTarget = "barcode";
     let activeCodeScanTarget = "barcode";
     let opBusy = false;
+    let lastStateSig = "";
     let camStream = null, camScanLoop = null;
     let npCamStream = null, npCamLoop = null;
     let codeCamStream = null, codeCamLoop = null;
@@ -919,7 +923,18 @@
             session.allowedBrands = d.sessionBrands;
           }
           setSyncStatus(`${t("sync")} · ${new Date().toLocaleTimeString()}`, false);
-          if (force || !isEditingField) {
+          const nextSig = JSON.stringify({
+            p: state.products,
+            w: state.workers,
+            r: state.records,
+            a: state.accounts,
+            pr: state.profiles,
+            ig: state.ignoredLowStock,
+            pb: state.problems,
+            sp: state.sessionPerms
+          });
+          if (force || (!isEditingField && nextSig !== lastStateSig)) {
+            lastStateSig = nextSig;
             renderAll();
             Object.entries(draftStocks).forEach(([id, val]) => {
               const el = document.getElementById(id);
@@ -1897,16 +1912,16 @@
           const priceHtml = canViewPrices ? (canEditPrices ? `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2.5 space-y-1.5">
               <div class="grid grid-cols-3 gap-2 items-end">
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-700">Kelish (so‘m)</label>
-                  <input id="price-cost-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.costPrice || ""}" placeholder="0" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
+                  <label for="price-cost-${esc(id)}" class="block text-[10px] font-bold text-slate-700">Kelish (so‘m)</label>
+                  <input id="price-cost-${esc(id)}" name="price-cost-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.costPrice || ""}" placeholder="0" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-700">NDS %</label>
-                  <input id="price-nds-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.ndsPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
+                  <label for="price-nds-${esc(id)}" class="block text-[10px] font-bold text-slate-700">NDS %</label>
+                  <input id="price-nds-${esc(id)}" name="price-nds-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.ndsPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-700">Daromad %</label>
-                  <input id="price-markup-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.markupPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
+                  <label for="price-markup-${esc(id)}" class="block text-[10px] font-bold text-slate-700">Daromad %</label>
+                  <input id="price-markup-${esc(id)}" name="price-markup-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.markupPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
                 </div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
@@ -2021,6 +2036,8 @@
       if (tabBtn) {
         tabBtn.textContent = count > 0 ? `⚠️ Muammo (${count})` : `✓ Muammo (0)`;
       }
+      const fixBtn = document.getElementById("btn-fix-problems");
+      if (fixBtn) fixBtn.classList.toggle("hidden", count === 0);
       if (listEl) {
         listEl.innerHTML = !count
           ? `<div class="text-center py-6 px-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs">✓ Hozircha tizimda hech qanday muammo yo‘q!</div>`
@@ -2029,6 +2046,11 @@
               <div class="text-xs font-semibold text-slate-800">${esc(pr.detail || "")}</div>
             </div>`).join("");
       }
+    }
+    async function fixAllSystemProblems() {
+      const ok = await askYesNo("Muammolarni tozalash", "Tarixdagi noto‘g‘ri (0 miqdorli) eski yozuvlar va noto‘g‘ri qiymatlar tozalansinmi?");
+      if (!ok) return;
+      await sendOp("fixSystemProblems", {});
     }
 
     async function editWorker(idx) {
