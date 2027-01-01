@@ -399,24 +399,22 @@
       <input id="np-name" aria-label="Tovar nomi" placeholder="Tovar nomi *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <input id="np-artikul" aria-label="Artikul" placeholder="Artikul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50/60">
-        <div class="text-[11px] font-black text-slate-600 uppercase">Skaner pult / Shtrix-kod va QR-kod (alohida)</div>
+        <div class="text-[11px] font-black text-slate-600 uppercase">Skaner pult / Shtrix-kod va QR-kod</div>
         <input id="np-scan-input" aria-label="Kirim skaner pult" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'');this.value='';}" placeholder="Skaner pult bilan bosing (bor bo‘lsa avtomatik to‘ldiradi va +1 qo‘shadi)..." class="w-full border-2 border-blue-400 rounded-lg px-3 py-2 text-xs font-bold text-slate-900 bg-white" />
         <div class="flex gap-2">
           <input id="np-barcode" aria-label="Shtrix-kod" onfocus="activeAddScanTarget='barcode'" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'barcode');}" placeholder="Shtrix-kod (Barcode)" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
-          <button type="button" onclick="generateUniqueForAddModal('barcode')" class="btn-warn px-2.5 py-2 text-[11px]">Avto BC</button>
+          <button type="button" onclick="generateUniqueForAddModal('barcode')" class="btn-warn px-3 py-2 text-[11px]">Avto BC</button>
         </div>
-        <div class="flex gap-2">
-          <input id="np-qrcode" aria-label="QR-kod" onfocus="activeAddScanTarget='qrcode'" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'qrcode');}" placeholder="QR-kod" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
-          <button type="button" onclick="generateUniqueForAddModal('qrcode')" class="btn-warn px-2.5 py-2 text-[11px]">Avto QR</button>
-        </div>
+        <input id="np-qrcode" aria-label="QR-kod" onfocus="activeAddScanTarget='qrcode'" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'qrcode');}" placeholder="Tovarning o‘z QR-kodi (agar bo‘lsa)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="startAddCameraScan()" class="btn-dark flex-1 py-1.5 text-xs font-bold">📷 Kamera (avto ajratadi)</button>
-          <button type="button" onclick="stopAddCameraScan()" class="btn-dark px-3 py-1.5 text-xs font-bold">Stop</button>
+          <button type="button" onclick="armAttachOwnCodeForAddModal()" class="btn-accent flex-1 py-1.5 text-xs">O‘z kodini biriktirish (pult)</button>
+          <button type="button" onclick="startAddCameraScan()" class="btn-dark px-3 py-1.5 text-xs font-bold">📷 Kamera</button>
+          <button type="button" onclick="stopAddCameraScan()" class="btn-dark px-2.5 py-1.5 text-xs font-bold">Stop</button>
         </div>
         <video id="np-camera-video" class="hidden w-full max-h-40 rounded-lg bg-black"></video>
       </div>
       <input id="np-stock" aria-label="Tovar soni" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
-      <label class="flex items-center gap-2 text-xs font-semibold"><input id="np-autogen" type="checkbox" checked /><span>Bo‘sh bo‘lsa takrorlanmas BC va QR yaratish</span></label>
+      <label class="flex items-center gap-2 text-xs font-semibold"><input id="np-autogen" type="checkbox" checked /><span>Bo‘sh bo‘lsa takrorlanmas shtrix-kod yaratish</span></label>
       <div id="np-status" class="text-xs font-semibold"></div>
       <button type="button" id="btn-submit-add" onclick="submitAddProduct()" class="btn-light w-full py-2.5 text-xs">Saqlash</button>
     </div>
@@ -978,6 +976,14 @@
       setTimeout(() => document.getElementById("np-scan-input").focus(), 60);
     }
     function closeAddModal() { stopAddCameraScan(); addMatchedProductId = null; document.getElementById("add-modal").classList.add("hidden"); }
+
+    function armAttachOwnCodeForAddModal() {
+      const inp = document.getElementById("np-scan-input");
+      if (!inp) return;
+      inp.value = "";
+      inp.focus();
+      document.getElementById("np-status").textContent = "Skaner pult bilan tovardagi shtrix-kod yoki QR-kodni skanerlang — avtomatik biriktiriladi!";
+    }
 
     function generateUniqueForAddModal(target) {
       const brand = document.getElementById("np-brand").value || "SKU";
