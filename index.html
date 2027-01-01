@@ -152,7 +152,7 @@
     </aside>
   </div>
 
-  <!-- ISHCHIGA TOVAR BERISH MODALI (Qizil bilan belgilangan ortiqcha qismlar olib tashlangan) -->
+  <!-- ISHCHIGA TOVAR BERISH MODALI -->
   <div id="give-cart-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-2xl w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -223,7 +223,7 @@
     </div>
   </div>
 
-  <!-- KOD BIRIKTIRISH MODALI (Bitta maydon) -->
+  <!-- KOD BIRIKTIRISH MODALI -->
   <div id="code-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-5 space-y-3">
       <h3 class="text-base font-black">Shtrix-kod / QR Biriktirish</h3>
@@ -295,6 +295,7 @@
 
     const t = k => (I18N[lang] && I18N[lang][k]) || k;
     const norm = v => String(v || "").trim().toUpperCase();
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
     function applyLoginTexts() {
       document.getElementById("t-login").textContent = t("login");
@@ -317,10 +318,31 @@
     }
     function closeAdminDrawer() { document.getElementById("admin-drawer").classList.add("hidden"); }
 
+    function jsonpGet(params) {
+      return new Promise((resolve, reject) => {
+        const cb = "__gas_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const qs = new URLSearchParams({ ...params, callback: cb, _t: Date.now() });
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Apps Script javob bermadi.")); }, 12000);
+        function cleanup() { clearTimeout(timer); delete window[cb]; script.remove(); }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error("Apps Script ulanmadi (Deploy / Anyone tekshiring).")); };
+        script.src = `${GAS_URL}?${qs.toString()}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function apiPost(payload) {
-      const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-      const text = await res.text();
-      try { return JSON.parse(text); } catch { throw new Error("Server JSON o‘rniga HTML qaytardi."); }
+      try {
+        const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (err) {
+        if (payload && (payload.action === "login" || payload.action === "state")) {
+          return await jsonpGet(payload);
+        }
+        throw err;
+      }
     }
 
     async function doLogin() {
@@ -359,8 +381,10 @@
     async function syncFromSheets(force = false) {
       if (!session?.token) return;
       try {
-        const url = `${GAS_URL}?t=${Date.now()}&token=${encodeURIComponent(session.token)}&viewAs=${encodeURIComponent(viewAs)}`;
-        const json = await (await fetch(url)).json();
+        const url = `${GAS_URL}?t=${Date.now()}&action=state&token=${encodeURIComponent(session.token)}&viewAs=${encodeURIComponent(viewAs)}`;
+        let json;
+        try { json = await (await fetch(url)).json(); }
+        catch { json = await jsonpGet({ action: "state", token: session.token, viewAs }); }
         if (json.auth) { doLogout(); return; }
         if (json.ok && json.data) {
           state = json.data;
@@ -403,7 +427,7 @@
       }) || null;
     }
 
-    // CHIQIM (ISHCHIGA TOVAR BERISH)
+    // CHIQIM
     function openGiveCartModal() {
       issueCart = [];
       document.getElementById("cart-search").value = "";
@@ -419,7 +443,7 @@
     function renderCartProductOptions() {
       const brand = document.getElementById("cart-brand").value;
       const list = (state.products || []).filter(p => !brand || p.brand === brand);
-      document.getElementById("cart-product").innerHTML = list.map(p => `<option value="${p.id}">[${p.brand}] ${p.name} (${p.artikul}) — ${p.stock}</option>`).join("");
+      document.getElementById("cart-product").innerHTML = list.map(p => `<option value="${esc(p.id)}">[${esc(p.brand)}] ${esc(p.name)} (${esc(p.artikul)}) — ${Number(p.stock || 0)}</option>`).join("");
     }
 
     function addScannedToIssueCart(rawCode) {
@@ -443,9 +467,9 @@
       if (!prod) return;
       const existing = issueCart.find(it => it.productId === prod.id);
       const nextQty = (existing ? existing.qty : 0) + qty;
-      if (nextQty > prod.stock) { status.textContent = `Qoldiq yetarli emas! Omborda ${prod.stock} dona.`; return; }
+      if (nextQty > Number(prod.stock || 0)) { status.textContent = `Qoldiq yetarli emas! Omborda ${prod.stock} dona.`; return; }
       if (existing) existing.qty = nextQty;
-      else issueCart.push({ productId: prod.id, name: prod.name, artikul: prod.artikul, qty: nextQty, amount: 0 });
+      else issueCart.push({ productId: prod.id, name: prod.name, itemName: prod.name, artikul: prod.artikul, qty: nextQty, amount: 0 });
       status.textContent = `Qo‘shildi: ${prod.name} (${nextQty} dona)`;
       renderIssueCart();
     }
@@ -495,7 +519,7 @@
       if (!issueCart.length) { box.innerHTML = ""; return; }
       box.innerHTML = issueCart.map((it, i) => `
         <div class="flex justify-between items-center py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50">
-          <span class="font-bold text-slate-900">${it.name} (${it.artikul}) × ${it.qty}</span>
+          <span class="font-bold text-slate-900">${esc(it.name)} (${esc(it.artikul)}) × ${Number(it.qty)}</span>
           <button type="button" onclick="issueCart.splice(${i},1);renderIssueCart()" class="text-red-600 font-bold">✕</button>
         </div>`).join("");
     }
@@ -516,7 +540,7 @@
       closeGiveCartModal();
     }
 
-    // YANGI TOVAR QO'SHISH
+    // YANGI TOVAR
     function openAddModal() { document.getElementById("np-status").textContent = ""; document.getElementById("add-modal").classList.remove("hidden"); }
     function closeAddModal() { document.getElementById("add-modal").classList.add("hidden"); }
     function generateUniqueForAddModal() {
@@ -538,17 +562,15 @@
         if (conflict) { alert(`Bu kod "${conflict.name}" (${conflict.brand}) tovariga biriktirilgan!`); return; }
       }
       await sendOp("addProduct", {
-        brand,
-        name,
+        brand, name,
         artikul: document.getElementById("np-artikul").value.trim() || "-",
-        barcode,
-        stock,
+        barcode, stock,
         autoGenerate: document.getElementById("np-autogen").checked
       });
       closeAddModal();
     }
 
-    // BITTA KOD/QR MODAL
+    // KOD MODAL
     function openCodeModal(productId) {
       const p = (state.products || []).find(x => x.id === productId);
       if (!p) return;
@@ -614,6 +636,26 @@
 
     function setKassaTab(tab) { kassaTab = tab; renderKassaCarts(); }
 
+    function formatCleanDate(dateVal) {
+      if (!dateVal) return "";
+      const raw = String(dateVal).replace(/\s*\(GMT[^)]*\)/gi, "").replace(/\s*\([^)]*время[^)]*\)/gi, "").trim();
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+      }
+      return raw.replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+/i, "").slice(0, 10);
+    }
+
+    function formatCleanTime(timeVal, dateVal) {
+      const cleanTime = String(timeVal || "").replace(/\s*GMT[+-]\d+.*/i, "").trim();
+      if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(cleanTime)) return cleanTime.slice(0, 5);
+      const parsed = new Date(String(dateVal || ""));
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${String(parsed.getHours()).padStart(2, "0")}:${String(parsed.getMinutes()).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
     function renderAll() {
       const actualRole = session?.role || "GUEST";
       const effRole = actualRole === "ADMIN" ? viewAs : actualRole;
@@ -637,13 +679,13 @@
       if (isAdminFull) {
         counters.innerHTML = BRANDS.map(b => {
           const sum = (state.products || []).filter(p => p.brand === b).reduce((s, p) => s + Number(p.stock || 0), 0);
-          return `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${b} QOLDIQ</div><div class="text-xl font-black text-blue-600">${sum} dona</div></div>`;
+          return `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${sum} dona</div></div>`;
         }).join("");
       }
 
       const workers = state.workers || [];
-      document.getElementById("cart-worker").innerHTML = `<option value="">— Ishchi tanlang —</option>` + workers.map(w => `<option value="${w}">${w}</option>`).join("");
-      document.getElementById("workers-list").innerHTML = workers.map(w => `<div class="px-2 py-1 rounded bg-slate-100 text-slate-900 font-bold">${w}</div>`).join("");
+      document.getElementById("cart-worker").innerHTML = `<option value="">— Ishchi tanlang —</option>` + workers.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
+      document.getElementById("workers-list").innerHTML = workers.map(w => `<div class="px-2 py-1 rounded bg-slate-100 text-slate-900 font-bold">${esc(w)}</div>`).join("");
 
       ["ALL", "TODAY", "DEBT", "PAID"].forEach(tab => {
         const el = document.getElementById("tab-" + tab);
@@ -663,19 +705,19 @@
           <div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5">
             <div class="flex justify-between items-start gap-2">
               <div>
-                <div class="font-bold text-slate-900">${p.name}</div>
-                <div class="text-slate-500">${p.artikul} · Kod: ${p.barcode || p.qrCode || "yo‘q"}</div>
+                <div class="font-bold text-slate-900">${esc(p.name)}</div>
+                <div class="text-slate-500">${esc(p.artikul)} · Kod: ${esc(p.barcode || p.qrCode || "yo‘q")}</div>
               </div>
-              <span class="font-black text-emerald-700 text-sm">${p.stock}</span>
+              <span class="font-black text-emerald-700 text-sm">${Number(p.stock || 0)}</span>
             </div>
             ${isAdminFull ? `
               <div class="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" onclick="adjustStockDelta('${p.id}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button>
-                <button type="button" onclick="adjustStockDelta('${p.id}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button>
-                <button type="button" onclick="adjustStockCustom('${p.id}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button>
-                <button type="button" onclick="adjustStockCustom('${p.id}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button>
-                <button type="button" onclick="openCodeModal('${p.id}')" class="btn-warn px-2 py-0.5">Kod/QR</button>
-                <button type="button" onclick="printProductLabel40x30('${p.id}')" class="btn-accent px-2 py-0.5">40×30 Chop</button>
+                <button type="button" onclick="adjustStockDelta('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button>
+                <button type="button" onclick="adjustStockDelta('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button>
+                <button type="button" onclick="adjustStockCustom('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button>
+                <button type="button" onclick="adjustStockCustom('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button>
+                <button type="button" onclick="openCodeModal('${esc(p.id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button>
+                <button type="button" onclick="printProductLabel40x30('${esc(p.id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button>
               </div>` : ""}
           </div>`).join("");
       });
@@ -684,39 +726,53 @@
     function renderKassaCarts() {
       const today = state.today || new Date().toISOString().slice(0, 10);
       const groups = {};
-      (state.records || []).forEach(r => {
-        const key = r.cartId || r.id;
-        if (!groups[key]) groups[key] = { cartId: key, date: r.date, time: r.time, brand: r.brand, person: r.person, note: r.note, items: [] };
+      (state.records || []).forEach((r, idx) => {
+        const cleanDate = formatCleanDate(r.date);
+        const cleanTime = formatCleanTime(r.time, r.date);
+        const key = r.cartId || `${r.person || "Nomalum"}__${cleanDate}__${cleanTime}__${r.id || idx}`;
+        if (!groups[key]) groups[key] = { cartId: key, date: cleanDate, time: cleanTime, brand: r.brand || "", person: r.person || "Noma'lum", note: r.note || "", items: [] };
         groups[key].items.push(r);
       });
 
-      const carts = Object.values(groups).filter(g => {
-        const allPaid = g.items.every(x => x.paid);
-        if (kassaTab === "TODAY") return g.date === today && !allPaid;
-        if (kassaTab === "DEBT") return !allPaid && g.date && g.date < today;
-        if (kassaTab === "PAID") return allPaid;
-        return true;
-      });
+      const carts = Object.values(groups)
+        .filter(g => {
+          const allPaid = g.items.every(x => Boolean(x.paid));
+          if (kassaTab === "TODAY") return g.date === today && !allPaid;
+          if (kassaTab === "DEBT") return !allPaid && g.date && g.date < today;
+          if (kassaTab === "PAID") return allPaid;
+          return true;
+        })
+        .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
       const box = document.getElementById("kassa-carts-container");
       if (!carts.length) { box.innerHTML = `<div class="text-center text-slate-400 py-6 text-xs">Savatchalar yo‘q</div>`; return; }
 
       box.innerHTML = carts.map(g => {
-        const allPaid = g.items.every(x => x.paid);
+        const allPaid = g.items.every(x => Boolean(x.paid));
         const totalSum = g.items.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const itemNames = [...new Set(g.items.map(x => x.itemName || x.name || "").filter(Boolean))];
         return `
-          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-black text-slate-900">${g.person} · <span class="text-blue-600">${g.brand}</span> · ${g.date} ${g.time}</div>
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-2">
+              <div class="space-y-1">
+                <div class="text-sm font-black text-slate-900">${esc(g.person)}</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${itemNames.length ? `<span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">${esc(itemNames.join(", "))}</span>` : ""}
+                  <span class="font-bold text-blue-600">${esc(g.brand)}</span>
+                  <span class="text-slate-500">${esc(g.date)}${g.time ? " · " + esc(g.time) : ""}</span>
+                </div>
+              </div>
               <div class="flex items-center gap-2">
                 <span class="font-bold">Jami: ${totalSum}</span>
-                ${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${g.cartId}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
+                ${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}
               </div>
             </div>
-            <div class="divide-y divide-slate-200">
-              ${g.items.map(it => {
-                const rem = Math.max(0, Number(it.qty || 0) - Number(it.paidQty || 0));
-                return `<div class="flex justify-between items-center py-1"><span>${it.itemName} (${it.artikul}) — ${it.paidQty}/${it.qty}</span>${it.paid ? `<span class="text-emerald-600 font-bold">✓</span>` : `<button type="button" onclick="sendOp('payRecord',{id:'${it.id}',payQty:${rem},payAmount:${it.amount}})" class="btn-warn px-2 py-0.5">To‘landi</button>`}</div>`;
+            <div class="space-y-1.5">
+              ${g.items.map((it, i) => {
+                const qty = Number(it.qty || 0);
+                const paidQty = Number(it.paidQty || 0);
+                const rem = Math.max(0, qty - paidQty);
+                return `<div class="flex justify-between items-center px-3 py-1.5 rounded-lg bg-white border border-slate-200"><span>${i + 1}. <b>${esc(it.itemName || it.name || "Tovar")}</b> (${esc(it.artikul || "-")}) — ${paidQty}/${qty}</span>${it.paid ? `<span class="text-emerald-600 font-bold">✓</span>` : `<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}',payQty:${rem},payAmount:${Number(it.amount || 0)}})" class="btn-warn px-2 py-0.5">To‘landi</button>`}</div>`;
               }).join("")}
             </div>
           </div>`;
