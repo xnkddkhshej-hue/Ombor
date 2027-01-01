@@ -222,19 +222,6 @@
       </div>
     </section>
 
-    <section id="kassa-panel" class="hidden panel-box p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-black text-amber-600">KASSA — SAVATCHALAR (KIM NIMA OLDI)</h2>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="setKassaTab('ALL')" id="tab-ALL" class="btn-accent px-3.5 py-1.5 text-xs">Barcha savatlar</button>
-          <button type="button" onclick="setKassaTab('TODAY')" id="tab-TODAY" class="btn-dark px-3.5 py-1.5 text-xs font-bold">Bugungi</button>
-          <button type="button" onclick="setKassaTab('DEBT')" id="tab-DEBT" class="btn-dark px-3.5 py-1.5 text-xs font-bold">Qarz</button>
-          <button type="button" onclick="setKassaTab('PAID')" id="tab-PAID" class="btn-dark px-3.5 py-1.5 text-xs font-bold">To‘langan</button>
-        </div>
-      </div>
-      <div id="kassa-carts-container" class="space-y-3"></div>
-    </section>
-
     <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="panel-box brand-kia p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><input id="search-KIA" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
       <div class="panel-box brand-haval p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><input id="search-HAVAL" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
@@ -246,17 +233,31 @@
   <!-- ADMIN DRAWER -->
   <div id="admin-drawer" class="hidden fixed inset-0 z-50 flex">
     <div class="fixed inset-0 bg-black/50" onclick="closeAdminDrawer()"></div>
-    <aside class="relative z-10 w-full max-w-md h-full panel-box rounded-none p-5 overflow-y-auto space-y-5">
+    <aside class="relative z-10 w-full max-w-lg h-full panel-box rounded-none p-5 overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h2 class="text-sm font-black text-blue-600">ADMIN BOSHQARUV</h2>
+        <h2 id="drawer-title" class="text-sm font-black text-blue-600">ADMIN BOSHQARUV</h2>
         <button type="button" onclick="closeAdminDrawer()" class="btn-dark px-3 py-1 text-xs font-bold">✕</button>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="adm-tab-kassa" onclick="toggleAdminSection('kassa')" class="btn-dark py-2.5 px-3 text-xs font-black col-span-2">Kassa — Savatchalar (Kim nima oldi)</button>
         <button type="button" id="adm-tab-workers" onclick="toggleAdminSection('workers')" class="btn-accent py-2.5 px-3 text-xs font-black">Ishchilar</button>
         <button type="button" id="adm-tab-profiles" onclick="toggleAdminSection('profiles')" class="btn-dark py-2.5 px-3 text-xs font-black">Profil yaratish</button>
         <button type="button" id="adm-tab-creds" onclick="toggleAdminSection('creds')" class="btn-dark py-2.5 px-3 text-xs font-black">Login / Parol</button>
-        <button type="button" onclick="closeAdminDrawer();openLowStockModal();" class="btn-warn py-2.5 px-3 text-xs font-black">Kam qolgan (&lt;5)</button>
+        <button type="button" id="adm-btn-low" onclick="closeAdminDrawer();openLowStockModal();" class="btn-warn py-2.5 px-3 text-xs font-black">Kam qolgan (&lt;5)</button>
+      </div>
+
+      <div id="adm-sec-kassa" class="hidden space-y-3 border border-amber-300 rounded-xl p-3 bg-amber-50/20">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-black uppercase text-amber-600">KASSA — SAVATCHALAR (KIM NIMA OLDI)</h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setKassaTab('ALL')" id="tab-ALL" class="btn-accent px-3 py-1 text-xs font-bold">Barchasi</button>
+          <button type="button" onclick="setKassaTab('TODAY')" id="tab-TODAY" class="btn-dark px-3 py-1 text-xs font-bold">Bugungi</button>
+          <button type="button" onclick="setKassaTab('DEBT')" id="tab-DEBT" class="btn-dark px-3 py-1 text-xs font-bold">Qarz</button>
+          <button type="button" onclick="setKassaTab('PAID')" id="tab-PAID" class="btn-dark px-3 py-1 text-xs font-bold">To‘langan</button>
+        </div>
+        <div id="kassa-carts-container" class="space-y-3 max-h-[68vh] overflow-y-auto pr-1"></div>
       </div>
 
       <div id="adm-sec-workers" class="hidden space-y-2.5 border border-slate-200 rounded-xl p-3">
@@ -398,13 +399,14 @@
       <input id="np-name" aria-label="Tovar nomi" placeholder="Tovar nomi *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <input id="np-artikul" aria-label="Artikul" placeholder="Artikul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50/60">
-        <div class="text-[11px] font-black text-slate-600 uppercase">Shtrix-kod va QR-kod (alohida)</div>
+        <div class="text-[11px] font-black text-slate-600 uppercase">Skaner pult / Shtrix-kod va QR-kod (alohida)</div>
+        <input id="np-scan-input" aria-label="Kirim skaner pult" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'');this.value='';}" placeholder="Skaner pult bilan bosing (bor bo‘lsa avtomatik to‘ldiradi va +1 qo‘shadi)..." class="w-full border-2 border-blue-400 rounded-lg px-3 py-2 text-xs font-bold text-slate-900 bg-white" />
         <div class="flex gap-2">
-          <input id="np-barcode" aria-label="Shtrix-kod" onfocus="activeAddScanTarget='barcode'" placeholder="Shtrix-kod (Barcode)" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+          <input id="np-barcode" aria-label="Shtrix-kod" onfocus="activeAddScanTarget='barcode'" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'barcode');}" placeholder="Shtrix-kod (Barcode)" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="generateUniqueForAddModal('barcode')" class="btn-warn px-2.5 py-2 text-[11px]">Avto BC</button>
         </div>
         <div class="flex gap-2">
-          <input id="np-qrcode" aria-label="QR-kod" onfocus="activeAddScanTarget='qrcode'" placeholder="QR-kod" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+          <input id="np-qrcode" aria-label="QR-kod" onfocus="activeAddScanTarget='qrcode'" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedCodeToAddModal(this.value,'qrcode');}" placeholder="QR-kod" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="generateUniqueForAddModal('qrcode')" class="btn-warn px-2.5 py-2 text-[11px]">Avto QR</button>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -589,8 +591,20 @@
     }
 
     function openAdminDrawer() {
-      if (session?.role !== "ADMIN") return;
-      if (state.accounts) {
+      const actualRole = session?.role || "GUEST";
+      const effRole = actualRole === "ADMIN" ? viewAs : actualRole;
+      const isAdminFull = actualRole === "ADMIN" && effRole === "ADMIN";
+      const isKassaOrAdmin = effRole === "KASSA" || effRole === "ADMIN";
+      if (!isKassaOrAdmin) return;
+
+      document.getElementById("drawer-title").textContent = isAdminFull ? "ADMIN BOSHQARUV" : "KASSA — SAVATCHALAR";
+      document.getElementById("adm-tab-workers").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("adm-tab-profiles").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("adm-tab-creds").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("adm-btn-low").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("adm-tab-kassa").classList.toggle("hidden", !isKassaOrAdmin);
+
+      if (isAdminFull && state.accounts) {
         const ku = state.accounts.kassaUser || "kassa";
         const gu = state.accounts.guestUser || "Mehmon";
         document.getElementById("cred-kassa-user").value = ku;
@@ -609,6 +623,11 @@
       document.getElementById("prof-pass").value = "";
       document.getElementById("cred-kassa-pass").value = "";
       document.getElementById("cred-guest-pass").value = "";
+
+      if (!isAdminFull) {
+        toggleAdminSection("kassa", true);
+        renderKassaCarts();
+      }
       document.getElementById("admin-drawer").classList.remove("hidden");
     }
     function closeAdminDrawer() { document.getElementById("admin-drawer").classList.add("hidden"); }
@@ -942,37 +961,72 @@
       if (out && out.ok) closeGiveCartModal();
     }
 
-    // ===== YANGI TOVAR (BC va QR ALOHIDA!) =====
+    // ===== YANGI TOVAR (BC va QR ALOHIDA + AVTO TO'LDIRISH + HAR SKANERDA +1!) =====
+    let addMatchedProductId = null;
+
     function openAddModal() {
+      addMatchedProductId = null;
       document.getElementById("np-status").textContent = "";
       document.getElementById("np-name").value = "";
       document.getElementById("np-artikul").value = "";
       document.getElementById("np-barcode").value = "";
       document.getElementById("np-qrcode").value = "";
+      document.getElementById("np-scan-input").value = "";
       document.getElementById("np-stock").value = "1";
       activeAddScanTarget = "barcode";
       document.getElementById("add-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("np-scan-input").focus(), 60);
     }
-    function closeAddModal() { stopAddCameraScan(); document.getElementById("add-modal").classList.add("hidden"); }
+    function closeAddModal() { stopAddCameraScan(); addMatchedProductId = null; document.getElementById("add-modal").classList.add("hidden"); }
 
     function generateUniqueForAddModal(target) {
       const brand = document.getElementById("np-brand").value || "SKU";
       const code = generateUniqueCode(brand, target === "qrcode" ? "QR" : "BC");
       document.getElementById(target === "qrcode" ? "np-qrcode" : "np-barcode").value = code;
-      document.getElementById("np-status").textContent = `${target === "qrcode" ? "QR" : "Shtrix"}-kod yaratildi: ${code}`;
+      document.getElementById("np-status").textContent = `${target === "qrcode" ? "QR" : "Shtrix"}-kod yaratildi: ${code} (Saqlaganda tovarga abadiy biriktiriladi).`;
     }
 
     function applyScannedCodeToAddModal(rawCode, format = "") {
       const code = norm(rawCode);
       if (!code) return;
-      const isQr = format === "qr_code" || (!format && activeAddScanTarget === "qrcode");
+      const status = document.getElementById("np-status");
+      const stockEl = document.getElementById("np-stock");
+
+      // 1) Avval bazada shu shtrix-kod / QR / artikul bor-yo'qligini tekshiramiz
+      const found = (state.products || []).find(p =>
+        p && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === code)
+      );
+
+      if (found) {
+        const isSameAlreadyLoaded = addMatchedProductId === found.id;
+        addMatchedProductId = found.id;
+
+        document.getElementById("np-brand").value = found.brand;
+        document.getElementById("np-name").value = found.name || "";
+        document.getElementById("np-artikul").value = found.artikul || "";
+        document.getElementById("np-barcode").value = found.barcode || "";
+        document.getElementById("np-qrcode").value = found.qrCode || "";
+
+        if (isSameAlreadyLoaded) {
+          // Yana o'sha tovar skanerlandi -> +1!
+          const curQty = Math.max(0, Math.trunc(Number(stockEl.value) || 0));
+          stockEl.value = String(curQty + 1);
+          status.textContent = `✓ [${found.brand}] "${found.name}" yana skanerlandi: +1 → jami ${curQty + 1} dona kirim qilinadi.`;
+        } else {
+          // Birinchi marta topildi -> avtomatik to'ldirib, 1 dona qo'yamiz
+          stockEl.value = "1";
+          status.textContent = `✓ Mavjud tovar topildi! [${found.brand}] "${found.name}" (omborda: ${found.stock}). Yana skaner qilsangiz +1 qo‘shiladi.`;
+        }
+        return;
+      }
+
+      // 2) Bazada yo'q -> YANGI tovar uchun kod maydoniga yozamiz
+      addMatchedProductId = null;
+      const isQr = format === "qr_code" || format === "qrcode" || (!format && activeAddScanTarget === "qrcode");
       const inputId = isQr ? "np-qrcode" : "np-barcode";
       document.getElementById(inputId).value = code;
-      const conflict = findCodeConflict(code);
       const label = isQr ? "QR-kod" : "Shtrix-kod";
-      document.getElementById("np-status").textContent = conflict
-        ? `Diqqat! ${label} "${code}" [${conflict.brand}] "${conflict.name}" da bor.`
-        : `${label} biriktirildi: ${code}`;
+      status.textContent = `Yangi ${label}: ${code}. Brend, nom va artikulni kiriting (yoki Avto BC/QR bosing).`;
     }
 
     async function startAddCameraScan() {
@@ -1009,8 +1063,16 @@
       const qrCode = document.getElementById("np-qrcode").value.trim();
       const stock = Math.trunc(Number(document.getElementById("np-stock").value || 0));
       if (!brand || !name || stock <= 0) { alert("Brend, nom va son (kamida 1) majburiy!"); return; }
-      if (barcode && findCodeConflict(barcode)) { alert("Bu shtrix-kod allaqachon ishlatilmoqda!"); return; }
-      if (qrCode && findCodeConflict(qrCode)) { alert("Bu QR-kod allaqachon ishlatilmoqda!"); return; }
+
+      // Agar skaner bilan mavjud tovar topilgan bo'lsa -> qoldig'iga kirim (+stock) qo'shamiz!
+      if (addMatchedProductId) {
+        const out = await sendOp("adjustStock", { productId: addMatchedProductId, delta: stock });
+        if (out && out.ok) closeAddModal();
+        return;
+      }
+
+      if (barcode && findCodeConflict(barcode)) { alert("Bu shtrix-kod allaqachon boshqa tovarda band!"); return; }
+      if (qrCode && findCodeConflict(qrCode)) { alert("Bu QR-kod allaqachon boshqa tovarda band!"); return; }
       const out = await sendOp("addProduct", {
         brand, name, artikul, barcode, qrCode, stock,
         autoGenerate: document.getElementById("np-autogen").checked
@@ -1296,7 +1358,7 @@
 
       document.getElementById("t-title").textContent = t("title");
       document.getElementById("role-badge").textContent = effRole === "ADMIN" ? t("admin") : effRole === "KASSA" ? t("kassa") : t("guest");
-      document.getElementById("admin-drawer-btn").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("admin-drawer-btn").classList.toggle("hidden", !isKassaOrAdmin);
       document.getElementById("admin-view-as").classList.toggle("hidden", actualRole !== "ADMIN");
       document.getElementById("admin-stealth-wrap").classList.toggle("hidden", actualRole !== "ADMIN");
       document.getElementById("admin-stealth-wrap").classList.toggle("flex", actualRole === "ADMIN");
@@ -1305,7 +1367,6 @@
       document.getElementById("admin-quick-bar").classList.toggle("hidden", !(isAdminFull || session?.canIssue));
       document.getElementById("btn-add-product").classList.toggle("hidden", !isAdminFull);
       document.getElementById("btn-low-stock").classList.toggle("hidden", !isAdminFull);
-      document.getElementById("kassa-panel").classList.toggle("hidden", !isKassaOrAdmin);
 
       const products = Array.isArray(state.products) ? state.products.filter(Boolean) : [];
       const counters = document.getElementById("counters-grid");
@@ -1400,13 +1461,22 @@
       });
     }
 
-    function toggleAdminSection(sec) {
-      ["workers", "profiles", "creds"].forEach(k => {
+    function toggleAdminSection(sec, forceOpen = false) {
+      ["kassa", "workers", "profiles", "creds"].forEach(k => {
         const box = document.getElementById("adm-sec-" + k), btn = document.getElementById("adm-tab-" + k);
         if (!box) return;
-        if (k === sec) box.classList.toggle("hidden", !box.classList.contains("hidden")); else box.classList.add("hidden");
-        if (btn) btn.className = (!box.classList.contains("hidden") ? "btn-accent" : "btn-dark") + " py-2.5 px-3 text-xs font-black";
+        if (k === sec) {
+          if (forceOpen) box.classList.remove("hidden");
+          else box.classList.toggle("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+        if (btn) {
+          const base = k === "kassa" ? " py-2.5 px-3 text-xs font-black col-span-2" : " py-2.5 px-3 text-xs font-black";
+          btn.className = (!box.classList.contains("hidden") ? "btn-accent" : "btn-dark") + base;
+        }
       });
+      if (sec === "kassa") renderKassaCarts();
       if (sec === "profiles" || sec === "creds") renderProfilesList();
     }
 
