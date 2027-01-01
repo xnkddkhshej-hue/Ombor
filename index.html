@@ -59,7 +59,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span id="role-badge" class="text-xs font-extrabold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200"></span>
           <span id="sync-status" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200"></span>
-          <select id="admin-view-as" aria-label="Ko‘rinish roli" onchange="onViewAsChange()" class="hidden bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+          <select id="admin-view-as" aria-label="Görünüm rolü" onchange="onViewAsChange()" class="hidden bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
             <option value="ADMIN">Admin</option><option value="KASSA">Kassa</option><option value="GUEST">Mehmon</option>
           </select>
           <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer">
@@ -100,10 +100,10 @@
     </section>
 
     <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><input id="search-KIA" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><input id="search-HAVAL" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><input id="search-CHANGAN" aria-label="CHANGAN qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><input id="search-CHERY" aria-label="CHERY qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><input id="search-KIA" aria-label="KIA arama" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><input id="search-HAVAL" aria-label="HAVAL arama" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><input id="search-CHANGAN" aria-label="CHANGAN arama" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><input id="search-CHERY" aria-label="CHERY arama" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-36" /><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
     </section>
   </div>
 
@@ -126,7 +126,7 @@
       <div id="adm-sec-workers" class="hidden space-y-2.5 border border-slate-200 rounded-xl p-3">
         <h3 class="text-xs font-black uppercase">Ishchilar (Qo‘shish / Tahrirlash / O‘chirish)</h3>
         <div class="flex gap-2">
-          <input id="new-worker-name" aria-label="Yangi ishchi ismi" placeholder="Yangi ishchi ismi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+          <input id="new-worker-name" aria-label="Yeni işçi adı" placeholder="Yangi ishchi ismi..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="addWorker()" class="btn-accent px-3 py-1.5 text-xs">+</button>
         </div>
         <div id="workers-list" class="space-y-1.5 text-xs"></div>
@@ -134,13 +134,13 @@
 
       <div id="adm-sec-profiles" class="hidden space-y-3 border border-blue-200 rounded-xl p-3 bg-blue-50/30">
         <h3 class="text-xs font-black uppercase text-blue-800">Yangi Profil Yaratish (Brend ruxsati bilan)</h3>
-        <input id="prof-name" aria-label="Profil nomi" placeholder="Profil nomi" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
-        <input id="prof-user" aria-label="Profil logini" placeholder="Login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <input id="prof-name" aria-label="Profil adı" placeholder="Profil nomi" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+        <input id="prof-user" aria-label="Profil girişi" placeholder="Login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
         <div class="relative flex items-center">
-          <input id="prof-pass" aria-label="Profil paroli" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+          <input id="prof-pass" aria-label="Profil şifresi" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
           <button type="button" onclick="togglePasswordVisibility('prof-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
         </div>
-        <select id="prof-role" aria-label="Profil roli" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
+        <select id="prof-role" aria-label="Profil rolü" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
           <option value="GUEST">Mehmon (faqat ruxsat berilgan brend)</option>
           <option value="KASSA">Kassa</option>
         </select>
@@ -171,12 +171,12 @@
           </div>
           <div class="text-[11px] text-slate-600">Login: <b id="cred-kassa-user-lbl">kassa</b> · Rol: <b>KASSA</b></div>
           <div id="cred-edit-box-KASSA" class="hidden space-y-2 pt-2 border-t border-amber-200">
-            <input id="cred-kassa-user" aria-label="Kassa login" placeholder="Kassa login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+            <input id="cred-kassa-user" aria-label="Kassa girişi" placeholder="Kassa login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
             <div class="relative flex items-center">
-              <input id="cred-kassa-pass" aria-label="Kassa parol" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+              <input id="cred-kassa-pass" aria-label="Kassa şifresi" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Kassa parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
               <button type="button" onclick="togglePasswordVisibility('cred-kassa-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
             </div>
-            <select id="cred-kassa-role" aria-label="Kassa roli" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
+            <select id="cred-kassa-role" aria-label="Kassa rolü" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
               <option value="KASSA" selected>Kassa</option>
               <option value="GUEST">Mehmon</option>
             </select>
@@ -204,12 +204,12 @@
           </div>
           <div class="text-[11px] text-slate-600">Login: <b id="cred-guest-user-lbl">Mehmon</b> · Rol: <b>GUEST</b></div>
           <div id="cred-edit-box-GUEST" class="hidden space-y-2 pt-2 border-t border-slate-200">
-            <input id="cred-guest-user" aria-label="Mehmon login" placeholder="Mehmon login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
+            <input id="cred-guest-user" aria-label="Mehmon girişi" placeholder="Mehmon login" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white" />
             <div class="relative flex items-center">
-              <input id="cred-guest-pass" aria-label="Mehmon parol" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
+              <input id="cred-guest-pass" aria-label="Mehmon şifresi" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="Yangi Mehmon parol" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 pr-9 text-xs text-slate-900 bg-white" />
               <button type="button" onclick="togglePasswordVisibility('cred-guest-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2 text-slate-600 text-sm font-bold px-1">👁</button>
             </div>
-            <select id="cred-guest-role" aria-label="Mehmon roli" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
+            <select id="cred-guest-role" aria-label="Mehmon rolü" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white">
               <option value="GUEST" selected>Mehmon</option>
               <option value="KASSA">Kassa</option>
             </select>
@@ -244,19 +244,19 @@
         <div><label for="cart-worker" class="text-[11px] font-bold">Ishchi</label><select id="cart-worker" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select></div>
       </div>
       <div class="flex flex-wrap gap-2">
-        <input id="cart-search" aria-label="Skaner qidiruv" onkeydown="if(event.key==='Enter'){event.preventDefault();addScannedToIssueCart(this.value);this.value='';}" placeholder="Skaner pult..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="cart-search" aria-label="Tarayıcı arama" onkeydown="if(event.key==='Enter'){event.preventDefault();addScannedToIssueCart(this.value);this.value='';}" placeholder="Skaner pult..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <button type="button" onclick="startCameraScan()" class="btn-dark px-3 py-2 text-xs font-bold">📷 Kamera</button>
         <button type="button" onclick="stopCameraScan()" class="btn-dark px-3 py-2 text-xs font-bold">⏹</button>
       </div>
       <video id="camera-video" class="hidden w-full max-h-44 rounded-lg bg-black"></video>
       <div class="flex gap-2">
-        <select id="cart-product" aria-label="Tovar tanlash" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
-        <input id="cart-qty" aria-label="Soni" type="number" min="1" value="1" class="w-20 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <select id="cart-product" aria-label="Ürün seç" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"></select>
+        <input id="cart-qty" aria-label="Adet" type="number" min="1" value="1" class="w-20 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <button type="button" onclick="addItemToIssueCart()" class="btn-dark px-3 py-2 text-xs font-bold">Qo‘shish</button>
       </div>
       <div id="issue-cart-items" class="space-y-1.5 text-xs"></div>
       <div id="cart-status" class="text-xs font-semibold text-blue-600"></div>
-      <input id="cart-note" aria-label="Izoh" placeholder="Izoh" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="cart-note" aria-label="Not" placeholder="Izoh" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <button type="button" onclick="submitIssueCart()" class="btn-accent w-full py-2.5 text-xs">Rasmiylashtirish</button>
     </div>
   </div>
@@ -267,11 +267,11 @@
         <h3 class="text-base font-black">+ Yangi Tovar / Kirim</h3>
         <button type="button" onclick="closeAddModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
-      <select id="np-brand" aria-label="Brend" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"><option value="">— Brendni tanlang —</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
-      <input id="np-name" aria-label="Tovar nomi" placeholder="Tovar nomi *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
-      <input id="np-artikul" aria-label="Artikul" placeholder="Artikul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <select id="np-brand" aria-label="Marka" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white"><option value="">— Brendni tanlang —</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
+      <input id="np-name" aria-label="Ürün adı" placeholder="Tovar nomi *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="np-artikul" aria-label="Artikül" placeholder="Artikul" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div class="flex gap-2">
-        <input id="np-barcode" aria-label="Shtrix-kod yoki QR" placeholder="Shtrix-kod / QR" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+        <input id="np-barcode" aria-label="Barkod veya QR" placeholder="Shtrix-kod / QR" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
         <button type="button" onclick="generateUniqueForAddModal()" class="btn-warn px-3 py-2 text-xs">Avto Kod</button>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -280,7 +280,7 @@
         <button type="button" onclick="stopAddCameraScan()" class="btn-dark px-3 py-1.5 text-xs font-bold">Stop</button>
       </div>
       <video id="np-camera-video" class="hidden w-full max-h-40 rounded-lg bg-black"></video>
-      <input id="np-stock" aria-label="Tovar soni" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="np-stock" aria-label="Ürün adedi" type="number" min="1" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <label class="flex items-center gap-2 text-xs font-semibold"><input id="np-autogen" type="checkbox" checked /><span>Takrorlanmas kod yaratish</span></label>
       <div id="np-status" class="text-xs font-semibold"></div>
       <button type="button" onclick="submitAddProduct()" class="btn-light w-full py-2.5 text-xs">Saqlash</button>
@@ -291,7 +291,7 @@
     <div class="panel-box max-w-md w-full p-5 space-y-3">
       <h3 class="text-base font-black">Shtrix-kod / QR Biriktirish</h3>
       <p id="code-modal-title" class="text-xs text-slate-500"></p>
-      <input id="code-input-single" aria-label="Shtrix-kod yoki QR kod" onkeydown="if(event.key==='Enter'){event.preventDefault();saveModalCodes();}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
+      <input id="code-input-single" aria-label="Barkod veya QR kodu" onkeydown="if(event.key==='Enter'){event.preventDefault();saveModalCodes();}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white" />
       <div id="code-modal-status" class="text-xs font-semibold"></div>
       <div class="flex gap-2">
         <button type="button" onclick="generateUniqueForModal()" class="btn-warn flex-1 py-2 text-xs">Takrorlanmas kod</button>
@@ -330,7 +330,7 @@
         <button type="button" onclick="closeLowStockModal()" class="btn-dark px-3 py-1 text-xs font-bold">Yopish</button>
       </div>
       <div class="flex flex-wrap gap-2">
-        <select id="low-stock-brand" aria-label="Ombor filtri" onchange="renderLowStockModal()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white"><option value="">Barcha 4 ombor</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
+        <select id="low-stock-brand" aria-label="Depo filtresi" onchange="renderLowStockModal()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white"><option value="">Barcha 4 ombor</option><option>KIA</option><option>HAVAL</option><option>CHANGAN</option><option>CHERY</option></select>
         <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg"><input id="low-stock-show-ignored" type="checkbox" onchange="renderLowStockModal()" /><span>Galichka qo‘yilganlarni ham ko‘rsat</span></label>
       </div>
       <div id="low-stock-list" class="space-y-2 text-xs"></div>
@@ -425,7 +425,7 @@
         const timer = setTimeout(() => { cleanup(); reject(new Error("Apps Script javob bermadi.")); }, 12000);
         function cleanup() { clearTimeout(timer); delete window[cb]; script.remove(); }
         window[cb] = (data) => { cleanup(); resolve(data); };
-        script.onerror = () => { cleanup(); reject(new Error("Apps Script ulanmadi (Deploy / Anyone tekshiring).")); };
+        script.onerror = () => { cleanup(); reject(new Error("Apps Script ulanmadi.")); };
         script.src = `${GAS_URL}?${qs.toString()}`;
         document.body.appendChild(script);
       });
@@ -511,12 +511,18 @@
           document.querySelectorAll('input[id^="set-stock-"]').forEach(inp => {
             if (inp.dataset.dirty === "1") draftStocks[inp.id] = inp.value;
           });
+          const d = json.data || {};
           state = {
-            ...json.data,
-            profiles: Array.isArray(json.data.profiles) && json.data.profiles.length ? json.data.profiles : localProfiles,
-            ignoredLowStock: Array.isArray(json.data.ignoredLowStock) && json.data.ignoredLowStock.length ? json.data.ignoredLowStock : localIgnoredLow
+            today: d.today || "",
+            products: Array.isArray(d.products) ? d.products.filter(Boolean) : [],
+            workers: Array.isArray(d.workers) ? d.workers.filter(Boolean) : [],
+            records: Array.isArray(d.records) ? d.records.filter(Boolean) : [],
+            accounts: d.accounts || null,
+            profiles: Array.isArray(d.profiles) && d.profiles.length ? d.profiles : localProfiles,
+            ignoredLowStock: Array.isArray(d.ignoredLowStock) && d.ignoredLowStock.length ? d.ignoredLowStock : localIgnoredLow
           };
-          document.getElementById("sync-status").textContent = `${t("sync")} · ${new Date().toLocaleTimeString()}`;
+          const syncEl = document.getElementById("sync-status");
+          if (syncEl) syncEl.textContent = `${t("sync")} · ${new Date().toLocaleTimeString()}`;
           if (!isEditingStock && !isEditingSearch) {
             renderAll();
             Object.entries(draftStocks).forEach(([id, val]) => {
@@ -540,7 +546,7 @@
 
     function generateUniqueCode(brand = "SKU") {
       const used = new Set();
-      (state.products || []).forEach(p => { if (p.barcode) used.add(norm(p.barcode)); if (p.qrCode) used.add(norm(p.qrCode)); });
+      (state.products || []).forEach(p => { if (p && p.barcode) used.add(norm(p.barcode)); if (p && p.qrCode) used.add(norm(p.qrCode)); });
       const prefix = norm(brand) || "SKU";
       for (let i = 0; i < 40; i++) {
         const candidate = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -552,7 +558,7 @@
     function findCodeConflict(code, ignoreId = null) {
       const target = norm(code);
       if (!target) return null;
-      return (state.products || []).find(p => (!ignoreId || p.id !== ignoreId) && (norm(p.barcode) === target || norm(p.qrCode) === target)) || null;
+      return (state.products || []).find(p => p && (!ignoreId || p.id !== ignoreId) && (norm(p.barcode) === target || norm(p.qrCode) === target)) || null;
     }
 
     function openGiveCartModal() {
@@ -563,13 +569,13 @@
     function closeGiveCartModal() { stopCameraScan(); document.getElementById("give-cart-modal").classList.add("hidden"); }
     function renderCartProductOptions() {
       const brand = document.getElementById("cart-brand").value;
-      const list = (state.products || []).filter(p => !brand || p.brand === brand);
+      const list = (state.products || []).filter(p => p && (!brand || p.brand === brand));
       document.getElementById("cart-product").innerHTML = list.map(p => `<option value="${esc(p.id)}">[${esc(p.brand)}] ${esc(p.name)} (${esc(p.artikul)}) — ${Number(p.stock || 0)}</option>`).join("");
     }
     function addScannedToIssueCart(rawCode) {
       const q = norm(rawCode); if (!q) return;
       const brand = document.getElementById("cart-brand").value;
-      const found = (state.products || []).find(p => (!brand || p.brand === brand) && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)) || (state.products || []).find(p => [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q));
+      const found = (state.products || []).find(p => p && (!brand || p.brand === brand) && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)) || (state.products || []).find(p => p && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q));
       const status = document.getElementById("cart-status");
       if (!found) { status.textContent = `Topilmadi: ${q}`; return; }
       document.getElementById("cart-brand").value = found.brand; renderCartProductOptions(); pushProductToCart(found, 1);
@@ -591,7 +597,7 @@
       camScanLoop = setInterval(async () => { try { const codes = await detector.detect(video); if (codes && codes.length) { addScannedToIssueCart(codes[0].rawValue); stopCameraScan(); } } catch (e) {} }, 450);
     }
     function stopCameraScan() { if (camScanLoop) { clearInterval(camScanLoop); camScanLoop = null; } if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; } const v = document.getElementById("camera-video"); if (v) { v.pause(); v.classList.add("hidden"); } }
-    function addItemToIssueCart() { const prod = (state.products || []).find(p => p.id === document.getElementById("cart-product").value); const qty = Math.max(1, Number(document.getElementById("cart-qty").value || 1)); pushProductToCart(prod, qty); }
+    function addItemToIssueCart() { const prod = (state.products || []).find(p => p && p.id === document.getElementById("cart-product").value); const qty = Math.max(1, Number(document.getElementById("cart-qty").value || 1)); pushProductToCart(prod, qty); }
     function renderIssueCart() {
       const box = document.getElementById("issue-cart-items");
       box.innerHTML = issueCart.map((it, i) => `<div class="flex justify-between items-center py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50"><span class="font-bold text-slate-900">${esc(it.name)} (${esc(it.artikul)}) × ${Number(it.qty)}</span><button type="button" onclick="issueCart.splice(${i},1);renderIssueCart()" class="text-red-600 font-bold">✕</button></div>`).join("");
@@ -629,10 +635,10 @@
       closeAddModal();
     }
 
-    function openCodeModal(productId) { const p = (state.products || []).find(x => x.id === productId); if (!p) return; activeCodeProductId = productId; document.getElementById("code-modal-title").textContent = `[${p.brand}] ${p.name}`; document.getElementById("code-input-single").value = p.barcode || p.qrCode || ""; document.getElementById("code-modal").classList.remove("hidden"); }
+    function openCodeModal(productId) { const p = (state.products || []).find(x => x && x.id === productId); if (!p) return; activeCodeProductId = productId; document.getElementById("code-modal-title").textContent = `[${p.brand}] ${p.name}`; document.getElementById("code-input-single").value = p.barcode || p.qrCode || ""; document.getElementById("code-modal").classList.remove("hidden"); }
     function focusScanForCodeModal() { const inp = document.getElementById("code-input-single"); inp.value = ""; inp.focus(); }
     function closeCodeModal() { activeCodeProductId = null; document.getElementById("code-modal").classList.add("hidden"); }
-    function generateUniqueForModal() { const p = (state.products || []).find(x => x.id === activeCodeProductId); document.getElementById("code-input-single").value = generateUniqueCode(p?.brand || "SKU"); }
+    function generateUniqueForModal() { const p = (state.products || []).find(x => x && x.id === activeCodeProductId); document.getElementById("code-input-single").value = generateUniqueCode(p?.brand || "SKU"); }
     async function saveModalCodes() {
       const code = document.getElementById("code-input-single").value.trim(); if (!code) return;
       if (findCodeConflict(code, activeCodeProductId)) { alert("Kod band!"); return; }
@@ -642,7 +648,7 @@
     async function adjustStockDelta(productId, delta) { if (delta) await sendOp("adjustStock", { productId, delta }); }
     async function adjustStockCustom(productId, sign) { const v = prompt(sign > 0 ? "Nechta qo‘shilsin?" : "Nechta ayirilsin?", "1"); const n = Math.trunc(Number(v || 0)); if (n > 0) await adjustStockDelta(productId, sign * n); }
     function printProductLabel40x30(productId) {
-      const p = (state.products || []).find(x => x.id === productId); if (!p) return;
+      const p = (state.products || []).find(x => x && x.id === productId); if (!p) return;
       const codeVal = p.barcode || p.qrCode || p.id;
       document.getElementById("lbl-brand").textContent = p.brand; document.getElementById("lbl-name").textContent = p.name; document.getElementById("lbl-art").textContent = p.artikul;
       const svg = document.getElementById("lbl-barcode-svg"); svg.innerHTML = "";
@@ -695,16 +701,17 @@
       document.getElementById("admin-quick-bar").classList.toggle("hidden", !(isAdminFull || session?.canIssue));
       document.getElementById("kassa-panel").classList.toggle("hidden", !isKassaOrAdmin);
 
+      const products = Array.isArray(state.products) ? state.products.filter(Boolean) : [];
       const counters = document.getElementById("counters-grid");
       const allowedBrands = Array.isArray(session?.allowedBrands) && session.allowedBrands.length ? session.allowedBrands.map(norm) : null;
       const visibleBrands = isAdminFull ? BRANDS : (allowedBrands ? BRANDS.filter(b => allowedBrands.includes(b)) : []);
       counters.classList.toggle("hidden", !visibleBrands.length);
       counters.classList.toggle("grid", Boolean(visibleBrands.length));
       if (visibleBrands.length) {
-        counters.innerHTML = visibleBrands.map(b => `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${(state.products||[]).filter(p=>p.brand===b).reduce((s,p)=>s+Number(p.stock||0),0)} dona</div></div>`).join("");
+        counters.innerHTML = visibleBrands.map(b => `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${products.filter(p=>p.brand===b).reduce((s,p)=>s+Number(p.stock||0),0)} dona</div></div>`).join("");
       }
 
-      const workers = state.workers || [];
+      const workers = Array.isArray(state.workers) ? state.workers.filter(Boolean) : [];
       document.getElementById("cart-worker").innerHTML = `<option value="">— Ishchi tanlang —</option>` + workers.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
       document.getElementById("workers-list").innerHTML = workers.map((w, i) => `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-slate-100 text-slate-900 font-bold"><span class="truncate">${esc(w)}</span><div class="flex gap-1 shrink-0"><button type="button" onclick="editWorker(${i})" class="btn-dark px-2 py-0.5 text-[11px]">Tahrir</button><button type="button" onclick="deleteWorker(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div></div>`).join("");
       renderProfilesList();
@@ -718,26 +725,43 @@
     }
 
     function renderStocks(isAdminFull) {
-      const allowed = Array.isArray(session?.allowedBrands) && session.allowedBrands.length && !isAdminFull && effRoleGuestOrAllowed() ? session.allowedBrands.map(norm) : null;
+      const actualRole = session?.role || "GUEST";
+      const effRole = actualRole === "ADMIN" ? viewAs : actualRole;
+      if (typeof isAdminFull !== "boolean") isAdminFull = actualRole === "ADMIN" && effRole === "ADMIN";
+      const allowed = Array.isArray(session?.allowedBrands) && session.allowedBrands.length && !isAdminFull && effRole === "GUEST" ? session.allowedBrands.map(norm) : null;
+      const products = Array.isArray(state.products) ? state.products.filter(Boolean) : [];
+
       BRANDS.forEach(b => {
-        const card = document.getElementById("list-" + b)?.closest(".panel-box");
+        const listEl = document.getElementById("list-" + b);
+        const countEl = document.getElementById("count-" + b);
+        if (!listEl || !countEl) return;
+        const card = listEl.closest(".panel-box");
         const isAllowed = !allowed || allowed.includes(b);
         if (card) card.classList.toggle("hidden", !isAllowed);
         if (!isAllowed) return;
-        const q = (document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
-        const items = (state.products || []).filter(p => p.brand === b && (!q || p.name.toLowerCase().includes(q) || p.artikul.toLowerCase().includes(q) || (p.barcode || "").toLowerCase().includes(q)));
-        document.getElementById("count-" + b).textContent = `${items.length} ta`;
-        document.getElementById("list-" + b).innerHTML = items.map(p => {
-          const stockNum = Number(p.stock || 0), ignored = isLowStockIgnored(p.id);
-          return `<div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5"><div class="flex justify-between items-start gap-2"><div class="flex items-start gap-2 min-w-0 flex-1">${isAdminFull ? `<input type="checkbox" ${ignored ? "checked" : ""} onchange="toggleIgnoreLowStock('${esc(p.id)}', this.checked)" class="mt-0.5 shrink-0 w-4 h-4 accent-amber-600" />` : ""}<div class="min-w-0"><div class="font-bold text-slate-900 break-words">${esc(p.name)}</div><div class="text-slate-500 break-words">${esc(p.artikul)} · Kod: ${esc(p.barcode || p.qrCode || "yo‘q")}</div></div></div><div class="flex flex-col items-end gap-1 shrink-0"><span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>${isAdminFull ? `<div class="flex items-center gap-1"><input id="set-stock-${esc(p.id)}" aria-label="${esc(p.name)} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" /><button type="button" onclick="saveExactStock('${esc(p.id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button></div>` : ""}</div></div>${isAdminFull ? `<div class="flex flex-wrap gap-1.5 pt-1"><button type="button" onclick="adjustStockDelta('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button><button type="button" onclick="adjustStockDelta('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button><button type="button" onclick="openCodeModal('${esc(p.id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button><button type="button" onclick="printProductLabel40x30('${esc(p.id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button></div>` : ""}</div>`;
+        const q = String(document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
+        const items = products.filter(p => {
+          if (p.brand !== b) return false;
+          if (!q) return true;
+          const name = String(p.name || "").toLowerCase();
+          const art = String(p.artikul || "").toLowerCase();
+          const bc = String(p.barcode || p.qrCode || "").toLowerCase();
+          return name.includes(q) || art.includes(q) || bc.includes(q);
+        });
+        countEl.textContent = `${items.length} ta`;
+        listEl.innerHTML = items.map(p => {
+          const id = String(p.id ?? "");
+          const stockNum = Number(p.stock || 0);
+          const ignored = isLowStockIgnored(id);
+          return `<div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5"><div class="flex justify-between items-start gap-2"><div class="flex items-start gap-2 min-w-0 flex-1">${isAdminFull ? `<input type="checkbox" ${ignored ? "checked" : ""} onchange="toggleIgnoreLowStock('${esc(id)}', this.checked)" class="mt-0.5 shrink-0 w-4 h-4 accent-amber-600" />` : ""}<div class="min-w-0"><div class="font-bold text-slate-900 break-words">${esc(p.name || "")}</div><div class="text-slate-500 break-words">${esc(p.artikul || "-")} · Kod: ${esc(p.barcode || p.qrCode || "yo‘q")}</div></div></div><div class="flex flex-col items-end gap-1 shrink-0"><span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>${isAdminFull ? `<div class="flex items-center gap-1"><input id="set-stock-${esc(id)}" aria-label="${esc(p.name || "")} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" /><button type="button" onclick="saveExactStock('${esc(id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button></div>` : ""}</div></div>${isAdminFull ? `<div class="flex flex-wrap gap-1.5 pt-1"><button type="button" onclick="adjustStockDelta('${esc(id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button><button type="button" onclick="adjustStockDelta('${esc(id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button><button type="button" onclick="adjustStockCustom('${esc(id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button><button type="button" onclick="adjustStockCustom('${esc(id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button><button type="button" onclick="openCodeModal('${esc(id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button><button type="button" onclick="printProductLabel40x30('${esc(id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button></div>` : ""}</div>`;
         }).join("");
       });
     }
 
-    function effRoleGuestOrAllowed() { const actualRole = session?.role || "GUEST"; return (actualRole === "ADMIN" ? viewAs : actualRole) === "GUEST"; }
     function toggleAdminSection(sec) {
       ["workers", "profiles", "creds"].forEach(k => {
         const box = document.getElementById("adm-sec-" + k), btn = document.getElementById("adm-tab-" + k);
+        if (!box) return;
         if (k === sec) box.classList.toggle("hidden", !box.classList.contains("hidden")); else box.classList.add("hidden");
         if (btn) btn.className = (!box.classList.contains("hidden") ? "btn-accent" : "btn-dark") + " py-2.5 px-3 text-xs font-black";
       });
@@ -754,7 +778,7 @@
       const list = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : localProfiles;
       const html = !list.length ? `<div class="text-slate-400">Hali qo‘shimcha profillar yo‘q.</div>` : list.map((p, i) => {
         const isEditing = editingProfileIdx === i, brands = Array.isArray(p.allowedBrands) ? p.allowedBrands : [];
-        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div><button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button><span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span></div><button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div><div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>${isEditing ? `<div class="space-y-2 pt-1.5 border-t border-slate-200"><input id="prof-edit-name-${i}" aria-label="Profil nomi" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><div class="flex gap-1.5"><input id="prof-edit-user-${i}" aria-label="Profil logini" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><input id="prof-edit-pass-${i}" aria-label="Yangi parol" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button></div></div>` : ""}</div>`;
+        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div><button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button><span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span></div><button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div><div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>${isEditing ? `<div class="space-y-2 pt-1.5 border-t border-slate-200"><input id="prof-edit-name-${i}" aria-label="Profil adı" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><div class="flex gap-1.5"><input id="prof-edit-user-${i}" aria-label="Profil girişi" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><input id="prof-edit-pass-${i}" aria-label="Yeni şifre" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button></div></div>` : ""}</div>`;
       }).join("");
       if (box) box.innerHTML = html;
       if (extraBox) extraBox.innerHTML = html;
@@ -787,7 +811,7 @@
       const inp = document.getElementById("set-stock-" + productId); if (!inp) return;
       const targetStock = Number(String(inp.value || "").replace(/[^0-9]/g, ""));
       const delta = targetStock - Number(currentStock || 0); inp.dataset.dirty = "";
-      const p = (state.products||[]).find(x => x.id === productId); if (p) p.stock = targetStock; renderAll();
+      const p = (state.products||[]).find(x => x && x.id === productId); if (p) p.stock = targetStock; renderAll();
       if (delta !== 0) await sendOp("adjustStock", { productId, delta, exactStock: targetStock }).catch(()=>{});
     }
     function isLowStockIgnored(productId) { const arr = Array.isArray(state.ignoredLowStock) && state.ignoredLowStock.length ? state.ignoredLowStock : localIgnoredLow; return arr.includes(String(productId)); }
@@ -801,13 +825,14 @@
     function closeLowStockModal() { document.getElementById("low-stock-modal").classList.add("hidden"); }
     function renderLowStockModal() {
       const brand = document.getElementById("low-stock-brand")?.value || "", showIgnored = Boolean(document.getElementById("low-stock-show-ignored")?.checked);
-      const items = (state.products||[]).filter(p => (!brand || p.brand === brand) && Number(p.stock||0) < 5 && (showIgnored || !isLowStockIgnored(p.id)));
+      const items = (state.products||[]).filter(p => p && (!brand || p.brand === brand) && Number(p.stock||0) < 5 && (showIgnored || !isLowStockIgnored(p.id)));
       document.getElementById("low-stock-list").innerHTML = !items.length ? `<div class="text-center text-slate-400 py-6">5 tadan kam qolgan tovarlar yo‘q.</div>` : items.map(p => `<div class="flex justify-between items-center p-3 rounded-xl border border-slate-200 bg-slate-50"><div><b>[${esc(p.brand)}] ${esc(p.name)}</b> · <span class="text-red-600 font-black">${Number(p.stock||0)} dona</span></div><label class="flex items-center gap-1.5 text-xs font-bold"><input type="checkbox" ${isLowStockIgnored(p.id)?"checked":""} onchange="toggleIgnoreLowStock('${esc(p.id)}',this.checked)" /><span>Ro‘yxatga tushmasin</span></label></div>`).join("");
     }
 
     function renderKassaCarts() {
       const today = state.today || new Date().toISOString().slice(0, 10), groups = {};
       (state.records||[]).forEach((r, idx) => {
+        if (!r) return;
         const d = formatCleanDate(r.date), t = formatCleanTime(r.time, r.date), k = r.cartId || `${r.person}__${d}__${t}__${idx}`;
         if (!groups[k]) groups[k] = { cartId: k, date: d, time: t, brand: r.brand || "", person: r.person || "Noma'lum", items: [] };
         groups[k].items.push(r);
