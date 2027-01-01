@@ -1,310 +1,211 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMBOR & KASSA NAZORATI</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; padding: 16px; }
-    .container { max-width: 1200px; margin: 0 auto; }
-    .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #fff; padding: 14px 18px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 14px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; }
-    button { cursor: pointer; background: #111827; color: #fff; border: none; font-weight: 600; }
-    button.secondary { background: #e5e7eb; color: #111827; }
-    button.warn { background: #b45309; color: #fff; }
-    button.blue { background: #1d4ed8; color: #fff; }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .scanner-bar { display: flex; gap: 10px; margin-bottom: 14px; }
-    .scanner-bar input { flex: 1; background: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .card { background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-    .brand-title { font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
-    .item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-    .item-head { display: flex; justify-content: space-between; font-weight: 700; }
-    .meta { font-size: 12px; color: #6b7280; margin: 4px 0 8px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .actions button { padding: 5px 9px; font-size: 12px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; padding: 16px; }
-    .modal-bg.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 14px; padding: 18px; }
-    .modal h3 { margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; }
-    .code-row { display: flex; gap: 8px; }
-    .code-row input { flex: 1; }
-    .status { font-size: 13px; padding: 8px 10px; border-radius: 8px; margin-top: 8px; display: none; }
-    .status.ok { display: block; background: #dcfce7; color: #166534; }
-    .status.err { display: block; background: #fee2e2; color: #991b1b; }
-  </style>
-</head>
-<body>
-<div class="container">
-  <div class="topbar">
-    <div>
-      <strong style="font-size:18px;">OMBOR &amp; KASSA NAZORATI</strong>
-      <div style="font-size:12px;color:#6b7280;">KIA • HAVAL • CHANGAN • CHERY</div>
+<!-- Ishchiga Tovar Berish Modali (Summa, + Savatga qo'shish, Savat bo'sh olib tashlangan) -->
+<div id="issueModal" class="issue-modal" style="display:none;">
+  <div class="issue-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;">Ishchiga Tovar Berish</h3>
+      <button type="button" onclick="closeIssueModal()">Yopish</button>
     </div>
-    <div class="row">
-      <select id="roleSelect" title="Rol">
-        <option value="ADMIN">Admin</option>
-        <option value="USER">Ishchi</option>
-      </select>
-      <button class="secondary" onclick="loadProducts()">Yangilash</button>
-      <button class="blue" onclick="openAddModal()">+ Yangi Tovar Qo'shish</button>
-    </div>
-  </div>
 
-  <div class="scanner-bar">
-    <input id="scannerInput" data-scanner-target="true" type="text" placeholder="Skaner pult: shtrix-kod / QR / artikul..." />
-  </div>
-
-  <div id="scanMsg" class="status"></div>
-  <div class="grid" id="brandsGrid"></div>
-</div>
-
-<!-- Yangi tovar qo'shish modali -->
-<div class="modal-bg" id="addModal">
-  <div class="modal">
-    <h3>
-      <span>+ Yangi Tovar / Kirim</span>
-      <button class="secondary" type="button" onclick="closeAddModal()">Yopish</button>
-    </h3>
-    <form id="addForm">
-      <div class="field">
-        <label>Brend *</label>
-        <select id="fBrand" required>
-          <option value="">-- Brendni tanlang --</option>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label>Brend (majburiy)</label>
+        <select id="issueBrand" onchange="renderIssueSelect()">
           <option value="KIA">KIA</option>
           <option value="HAVAL">HAVAL</option>
           <option value="CHANGAN">CHANGAN</option>
           <option value="CHERY">CHERY</option>
         </select>
       </div>
-      <div class="field">
-        <label>Tovar nomi *</label>
-        <input id="fName" type="text" placeholder="Masalan: Oil filter" required />
+      <div>
+        <label>Ishchi (majburiy)</label>
+        <select id="issueWorker">
+          <option value="FERUZ">FERUZ</option>
+          <option value="UMIRBEK">UMIRBEK</option>
+          <option value="HAYITBOY">HAYITBOY</option>
+          <option value="JAVLON">JAVLON</option>
+          <option value="SHERALI">SHERALI</option>
+          <option value="SUXROB">SUXROB</option>
+        </select>
       </div>
-      <div class="field">
-        <label>Artikul</label>
-        <input id="fArtikul" type="text" placeholder="Masalan: 26350 2M000" />
-      </div>
-      <div class="field">
-        <label>Kod (Shtrix-kod / QR — bitta maydon, abadiy saqlanadi)</label>
-        <div class="code-row">
-          <input id="fCode" data-scanner-target="true" type="text" placeholder="Skaner qiling yoki yarating..." />
-          <button type="button" class="warn" onclick="fillGeneratedCode()">Avto Kod</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Soni (miqdori) *</label>
-        <input id="fStock" type="number" min="1" step="1" value="1" required />
-      </div>
-      <div id="formMsg" class="status"></div>
-      <button type="submit" style="width:100%;margin-top:10px;">Saqlash</button>
-    </form>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input
+        id="issueScanInput"
+        type="text"
+        placeholder="Skaner pult: shtrix-kod / QR / artikul (avtomatik qo'shiladi)..."
+        style="flex:1;"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();addScannedToIssue(this.value);this.value='';}"
+      />
+      <button type="button" onclick="toggleCameraScan()">Kamera</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <select id="issueProductSelect" style="flex:1;"></select>
+      <input id="issueQty" type="number" min="1" value="1" style="width:90px;" />
+      <button type="button" onclick="addSelectedProductToIssue()">Qo'shish</button>
+    </div>
+
+    <!-- Chiqim ro'yxati (qo'shimcha savat tugmalarisiz) -->
+    <div id="issueList" style="border:1px solid #e5e7eb;border-radius:8px;padding:8px;min-height:90px;margin-bottom:10px;"></div>
+
+    <input id="issueNote" type="text" placeholder="Izoh (ixtiyoriy)" style="width:100%;margin-bottom:10px;" />
+
+    <div id="issueStatus" style="font-size:13px;margin-bottom:8px;"></div>
+
+    <button
+      type="button"
+      id="issueSubmitBtn"
+      onclick="submitIssueToWorker()"
+      style="width:100%;background:#1d4ed8;color:#fff;padding:12px;border:none;border-radius:8px;font-weight:700;"
+    >
+      Rasmiylashtirish (Qoldiq kamayadi)
+    </button>
   </div>
 </div>
 
 <script>
-  // SIZNING APPS SCRIPT WEB APP URLINGIZNI SHU YERGA QO'YING:
-  const WEB_APP_URL = 'SIZNING_APPS_SCRIPT_WEB_APP_URLINGIZ';
+  let ISSUE_ITEMS = []; // [{ id, brand, name, artikul, code, stock, qty }]
 
-  const BRANDS = ['KIA', 'HAVAL', 'CHANGAN', 'CHERY'];
-  let PRODUCTS = [];
-
-  const norm = (v) => String(v || '').trim().toUpperCase();
-  const currentRole = () => document.getElementById('roleSelect').value;
-
-  function showStatus(elId, msg, isErr = false) {
-    const el = document.getElementById(elId);
-    el.textContent = msg;
-    el.className = 'status ' + (isErr ? 'err' : 'ok');
+  function openIssueModal() {
+    ISSUE_ITEMS = [];
+    document.getElementById('issueModal').style.display = 'flex';
+    renderIssueSelect();
+    renderIssueList();
+    setTimeout(() => document.getElementById('issueScanInput').focus(), 50);
   }
 
-  function generateLocalUniqueCode(brand) {
-    const used = new Set();
-    for (const p of PRODUCTS) {
-      if (p.barcode) used.add(norm(p.barcode));
-      if (p.qrCode) used.add(norm(p.qrCode));
+  function closeIssueModal() {
+    document.getElementById('issueModal').style.display = 'none';
+  }
+
+  function renderIssueSelect() {
+    const brand = document.getElementById('issueBrand').value;
+    const sel = document.getElementById('issueProductSelect');
+    const list = (window.PRODUCTS || []).filter(p => String(p.brand).toUpperCase() === brand);
+    sel.innerHTML = list.map(p => {
+      const code = p.barcode || p.qrCode || '';
+      return `<option value="${p.id}">[${p.brand}] ${p.name} (${p.artikul || code || 'kod yo\'q'}) — ${p.stock} dona</option>`;
+    }).join('');
+  }
+
+  function addProductToIssueList(product, qtyToAdd = 1) {
+    if (!product) return;
+    const qty = Math.max(1, Number(qtyToAdd) || 1);
+    const code = String(product.barcode || product.qrCode || '').trim().toUpperCase();
+
+    const existing = ISSUE_ITEMS.find(x => String(x.id) === String(product.id));
+    const nextQty = (existing ? existing.qty : 0) + qty;
+
+    if (nextQty > Number(product.stock || 0)) {
+      document.getElementById('issueStatus').textContent =
+        `Qoldiq yetarli emas! Omborda ${product.stock} dona bor.`;
+      return;
     }
-    const prefix = norm(brand) || 'SKU';
-    for (let i = 0; i < 30; i++) {
-      const candidate = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}${Date.now().toString(36).slice(-3).toUpperCase()}`;
-      if (!used.has(candidate)) return candidate;
+
+    if (existing) {
+      existing.qty = nextQty;
+    } else {
+      ISSUE_ITEMS.push({
+        id: product.id,
+        brand: product.brand,
+        name: product.name,
+        artikul: product.artikul || '',
+        code,
+        stock: Number(product.stock || 0),
+        qty
+      });
     }
-    return `${prefix}-${Date.now()}`;
+    document.getElementById('issueStatus').textContent =
+      `Qo'shildi: ${product.name} (${nextQty} dona)`;
+    renderIssueList();
   }
 
-  function fillGeneratedCode() {
-    const brand = document.getElementById('fBrand').value || 'SKU';
-    const code = generateLocalUniqueCode(brand);
-    document.getElementById('fCode').value = code;
-    showStatus('formMsg', 'Takrorlanmas kod yaratildi: ' + code);
-  }
-
-  function openAddModal() {
-    document.getElementById('formMsg').className = 'status';
-    document.getElementById('addModal').classList.add('open');
-  }
-
-  function closeAddModal() {
-    document.getElementById('addModal').classList.remove('open');
-  }
-
-  async function apiPost(payload) {
-    const res = await fetch(WEB_APP_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        ...payload,
-        userRole: currentRole(),
-        userName: currentRole() === 'ADMIN' ? 'Admin' : 'Ishchi'
-      })
-    });
-    return res.json();
-  }
-
-  async function loadProducts() {
-    try {
-      const data = await apiPost({ action: 'LIST' });
-      if (data.ok) {
-        PRODUCTS = data.items || [];
-        renderBrands();
-      }
-    } catch (e) {
-      showStatus('scanMsg', 'Server bilan aloqa xatosi: ' + e.message, true);
-    }
-  }
-
-  function renderBrands() {
-    const isAdmin = currentRole() === 'ADMIN';
-    const grid = document.getElementById('brandsGrid');
-    grid.innerHTML = '';
-
-    for (const brand of BRANDS) {
-      const items = PRODUCTS.filter((p) => norm(p.brand) === brand);
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="brand-title">
-          <span>${brand} OMBORI</span>
-          <span>${items.length} ta</span>
-        </div>
-        <div>
-          ${items.length === 0 ? '<div class="meta">Tovar yo\'q</div>' : items.map((p) => {
-            const code = p.barcode || p.qrCode || '';
-            return `
-              <div class="item">
-                <div class="item-head">
-                  <span>${p.name}</span>
-                  <span>${p.stock}</span>
-                </div>
-                <div class="meta">
-                  ${p.artikul || 'Artikul yo\'q'} • Kod: <strong>${code || 'yo\'q'}</strong>
-                </div>
-                <div class="actions">
-                  ${isAdmin ? `
-                    <button class="secondary" onclick="changeStock('${p.id}', ${Math.max(0, p.stock - 1)})">-1</button>
-                    <button class="secondary" onclick="changeStock('${p.id}', ${p.stock + 1})">+1</button>
-                  ` : ''}
-                  ${!code ? `<button class="warn" onclick="assignUniqueCode('${p.id}')">Kod/QR yaratish</button>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-      grid.appendChild(card);
-    }
-  }
-
-  async function changeStock(id, newStock) {
-    const res = await apiPost({ action: 'UPDATE_STOCK', id, stock: newStock });
-    if (!res.ok) return showStatus('scanMsg', res.error, true);
-    showStatus('scanMsg', res.message);
-    loadProducts();
-  }
-
-  async function assignUniqueCode(id) {
-    const res = await apiPost({ action: 'ATTACH_CODE', id, autoGenerate: true });
-    if (!res.ok) return showStatus('scanMsg', res.error, true);
-    showStatus('scanMsg', res.message);
-    loadProducts();
-  }
-
-  document.getElementById('addForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const payload = {
-      action: 'ADD_PRODUCT',
-      brand: document.getElementById('fBrand').value,
-      name: document.getElementById('fName').value.trim(),
-      artikul: document.getElementById('fArtikul').value.trim(),
-      code: document.getElementById('fCode').value.trim(),
-      autoGenerate: true,
-      stock: Number(document.getElementById('fStock').value)
-    };
-
-    const res = await apiPost(payload);
-    if (!res.ok) return showStatus('formMsg', res.error, true);
-    showStatus('formMsg', res.message);
-    e.target.reset();
-    document.getElementById('fStock').value = 1;
-    await loadProducts();
-  });
-
-  // Skaner pult uchun global avtomatik tutuvchi
-  function handleScan(rawCode) {
-    const code = norm(rawCode);
+  // Skaner pultdan kelgan kodni avtomatik aniqlab ro'yxatga qo'shish
+  function addScannedToIssue(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
     if (!code) return;
 
-    const modalOpen = document.getElementById('addModal').classList.contains('open');
-    if (modalOpen) {
-      const conflict = PRODUCTS.find((p) => norm(p.barcode) === code || norm(p.qrCode) === code);
-      document.getElementById('fCode').value = code;
-      if (conflict) {
-        showStatus('formMsg', `Diqqat! Bu kod "${conflict.name}" (${conflict.brand}) tovariga biriktirilgan.`, true);
-      } else {
-        showStatus('formMsg', 'Kod skanerlandi: ' + code);
-      }
+    const brand = document.getElementById('issueBrand').value;
+    const found =
+      (window.PRODUCTS || []).find(p =>
+        String(p.brand).toUpperCase() === brand &&
+        [p.barcode, p.qrCode, p.artikul].some(v => String(v || '').trim().toUpperCase() === code)
+      ) ||
+      (window.PRODUCTS || []).find(p =>
+        [p.barcode, p.qrCode, p.artikul].some(v => String(v || '').trim().toUpperCase() === code)
+      );
+
+    if (!found) {
+      document.getElementById('issueStatus').textContent = `Topilmadi: ${code}`;
       return;
     }
 
-    document.getElementById('scannerInput').value = code;
-    const found = PRODUCTS.find(
-      (p) => norm(p.barcode) === code || norm(p.qrCode) === code || norm(p.artikul) === code
-    );
-    if (found) {
-      showStatus('scanMsg', `Topildi: ${found.name} (${found.brand}) — Ostatka: ${found.stock}`);
-    } else {
-      showStatus('scanMsg', `Topilmadi: ${code}`, true);
-    }
+    document.getElementById('issueBrand').value = String(found.brand).toUpperCase();
+    renderIssueSelect();
+    addProductToIssueList(found, 1);
   }
 
-  let scanBuffer = '';
-  let lastKeyTime = 0;
-  window.addEventListener('keydown', (e) => {
-    const now = Date.now();
-    if (now - lastKeyTime > 120) scanBuffer = '';
-    lastKeyTime = now;
+  function addSelectedProductToIssue() {
+    const id = document.getElementById('issueProductSelect').value;
+    const qty = Number(document.getElementById('issueQty').value || 1);
+    const product = (window.PRODUCTS || []).find(p => String(p.id) === String(id));
+    addProductToIssueList(product, qty);
+  }
 
-    if (e.key === 'Enter' && scanBuffer.length >= 3) {
-      const code = scanBuffer;
-      scanBuffer = '';
-      if (document.activeElement.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        handleScan(code);
-      }
+  function updateIssueQty(index, newQty) {
+    const val = Number(newQty);
+    if (val <= 0) ISSUE_ITEMS.splice(index, 1);
+    else ISSUE_ITEMS[index].qty = Math.min(val, ISSUE_ITEMS[index].stock);
+    renderIssueList();
+  }
+
+  function renderIssueList() {
+    const box = document.getElementById('issueList');
+    if (!ISSUE_ITEMS.length) {
+      box.innerHTML = '<div style="color:#6b7280;font-size:13px;">Skanerlang yoki tovar tanlang</div>';
       return;
     }
-    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      scanBuffer += e.key;
-    }
-  });
+    box.innerHTML = ISSUE_ITEMS.map((item, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f3f4f6;">
+        <div>
+          <strong>${item.name}</strong>
+          <div style="font-size:12px;color:#6b7280;">${item.brand} • ${item.code || item.artikul || 'kod yo\'q'} (Qoldiq: ${item.stock})</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="number" min="1" max="${item.stock}" value="${item.qty}" style="width:65px;" onchange="updateIssueQty(${i}, this.value)" />
+          <button type="button" onclick="ISSUE_ITEMS.splice(${i},1);renderIssueList();">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
 
-  document.getElementById('roleSelect').addEventListener('change', renderBrands);
-  loadProducts();
+  async function submitIssueToWorker() {
+    if (!ISSUE_ITEMS.length) {
+      document.getElementById('issueStatus').textContent = 'Avval tovar skanerlang yoki tanlang!';
+      return;
+    }
+    const btn = document.getElementById('issueSubmitBtn');
+    btn.disabled = true;
+
+    try {
+      const res = await apiPost({
+        action: 'ISSUE_TO_WORKER',
+        brand: document.getElementById('issueBrand').value,
+        worker: document.getElementById('issueWorker').value,
+        note: document.getElementById('issueNote').value.trim(),
+        items: ISSUE_ITEMS
+      });
+      if (!res.ok) {
+        document.getElementById('issueStatus').textContent = res.error;
+        return;
+      }
+      document.getElementById('issueStatus').textContent = res.message;
+      ISSUE_ITEMS = [];
+      renderIssueList();
+      await loadProducts();
+    } finally {
+      btn.disabled = false;
+    }
+  }
 </script>
-</body>
-</html>
