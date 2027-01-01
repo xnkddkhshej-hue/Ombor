@@ -223,11 +223,18 @@
       </div>
     </section>
 
-    <section id="stocks-section" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-red-600">KIA OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-KIA" name="ombor-q-kia" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('KIA')" id="low-excel-KIA" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="KIA omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-KIA" class="text-xs font-bold text-red-700">0</span></div></div><div id="bulk-price-KIA" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-KIA" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-KIA" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('KIA')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-KIA" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-blue-600">HAVAL OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-HAVAL" name="ombor-q-haval" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('HAVAL')" id="low-excel-HAVAL" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="HAVAL omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-HAVAL" class="text-xs font-bold text-blue-700">0</span></div></div><div id="bulk-price-HAVAL" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-HAVAL" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-HAVAL" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('HAVAL')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-HAVAL" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-emerald-600">CHANGAN OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHANGAN" name="ombor-q-changan" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHANGAN qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('CHANGAN')" id="low-excel-CHANGAN" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="CHANGAN omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHANGAN" class="text-xs font-bold text-emerald-700">0</span></div></div><div id="bulk-price-CHANGAN" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-CHANGAN" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-CHANGAN" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('CHANGAN')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-CHANGAN" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
-      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-black text-amber-600">CHERY OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHERY" name="ombor-q-chery" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHERY qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 bg-white w-32" /><button type="button" onclick="exportBrandLowStockExcel('CHERY')" id="low-excel-CHERY" class="hidden btn-warn px-2 py-1 text-[10px] font-black shrink-0" title="CHERY omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHERY" class="text-xs font-bold text-amber-700">0</span></div></div><div id="bulk-price-CHERY" class="hidden flex flex-wrap items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-[11px]"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-CHERY" type="number" min="0" step="any" value="12" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-CHERY" type="number" min="0" step="any" value="0" class="w-12 border border-slate-300 rounded px-1 py-0.5 text-[11px] font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('CHERY')" class="btn-accent px-2 py-0.5 text-[10px] font-black ml-auto">Qo‘llash</button></div><div id="list-CHERY" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+    <section id="brand-tabs-bar" class="hidden flex flex-wrap gap-2">
+      <button type="button" id="brand-tab-KIA" onclick="selectActiveBrand('KIA')" class="px-4 py-2.5 rounded-xl text-xs font-black border-2 transition">KIA OMBORI</button>
+      <button type="button" id="brand-tab-HAVAL" onclick="selectActiveBrand('HAVAL')" class="px-4 py-2.5 rounded-xl text-xs font-black border-2 transition">HAVAL OMBORI</button>
+      <button type="button" id="brand-tab-CHANGAN" onclick="selectActiveBrand('CHANGAN')" class="px-4 py-2.5 rounded-xl text-xs font-black border-2 transition">CHANGAN OMBORI</button>
+      <button type="button" id="brand-tab-CHERY" onclick="selectActiveBrand('CHERY')" class="px-4 py-2.5 rounded-xl text-xs font-black border-2 transition">CHERY OMBORI</button>
+    </section>
+
+    <section id="stocks-section" class="grid grid-cols-1 gap-4">
+      <div class="panel-box brand-kia p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-black text-red-600">KIA OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-KIA" name="ombor-q-kia" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="KIA qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white w-44" /><button type="button" onclick="exportBrandLowStockExcel('KIA')" id="low-excel-KIA" class="hidden btn-warn px-2.5 py-1.5 text-[11px] font-black shrink-0" title="KIA omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-KIA" class="text-xs font-black px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200">0</span></div></div><div id="bulk-price-KIA" class="hidden flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-KIA" type="number" min="0" step="any" value="12" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-KIA" type="number" min="0" step="any" value="0" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('KIA')" class="btn-accent px-3 py-1 text-xs font-black ml-auto">Qo‘llash</button></div><div id="list-KIA" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div></div>
+      <div class="panel-box brand-haval p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-black text-blue-600">HAVAL OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-HAVAL" name="ombor-q-haval" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="HAVAL qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white w-44" /><button type="button" onclick="exportBrandLowStockExcel('HAVAL')" id="low-excel-HAVAL" class="hidden btn-warn px-2.5 py-1.5 text-[11px] font-black shrink-0" title="HAVAL omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-HAVAL" class="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">0</span></div></div><div id="bulk-price-HAVAL" class="hidden flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-HAVAL" type="number" min="0" step="any" value="12" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-HAVAL" type="number" min="0" step="any" value="0" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('HAVAL')" class="btn-accent px-3 py-1 text-xs font-black ml-auto">Qo‘llash</button></div><div id="list-HAVAL" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div></div>
+      <div class="panel-box brand-changan p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-black text-emerald-600">CHANGAN OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHANGAN" name="ombor-q-changan" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHANGAN qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white w-44" /><button type="button" onclick="exportBrandLowStockExcel('CHANGAN')" id="low-excel-CHANGAN" class="hidden btn-warn px-2.5 py-1.5 text-[11px] font-black shrink-0" title="CHANGAN omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHANGAN" class="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">0</span></div></div><div id="bulk-price-CHANGAN" class="hidden flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-CHANGAN" type="number" min="0" step="any" value="12" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-CHANGAN" type="number" min="0" step="any" value="0" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('CHANGAN')" class="btn-accent px-3 py-1 text-xs font-black ml-auto">Qo‘llash</button></div><div id="list-CHANGAN" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div></div>
+      <div class="panel-box brand-chery p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-black text-amber-600">CHERY OMBORI</h3><div class="flex items-center gap-1.5"><input id="search-CHERY" name="ombor-q-chery" type="search" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" aria-label="CHERY qidiruv" oninput="renderStocks()" placeholder="Qidiruv..." class="border-2 border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 bg-white w-44" /><button type="button" onclick="exportBrandLowStockExcel('CHERY')" id="low-excel-CHERY" class="hidden btn-warn px-2.5 py-1.5 text-[11px] font-black shrink-0" title="CHERY omborida 5 tadan kam qolgan tovarlarni Excel yuklab olish">📥 &lt;5 Excel</button><span id="count-CHERY" class="text-xs font-black px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">0</span></div></div><div id="bulk-price-CHERY" class="hidden flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-xs"><span class="font-bold text-slate-700">Hammasi:</span><label class="flex items-center gap-1">NDS % <input id="bulk-nds-CHERY" type="number" min="0" step="any" value="12" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><label class="flex items-center gap-1">Daromad % <input id="bulk-markup-CHERY" type="number" min="0" step="any" value="0" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold bg-white text-slate-900" /></label><button type="button" onclick="applyBulkBrandPercents('CHERY')" class="btn-accent px-3 py-1 text-xs font-black ml-auto">Qo‘llash</button></div><div id="list-CHERY" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div></div>
     </section>
   </div>
 
@@ -653,6 +660,7 @@
       try { localStorage.setItem("OMBOR_PERMS", JSON.stringify(localPerms)); } catch (e) {}
     }
     let issueCart = [];
+    let activeBrandTab = localStorage.getItem("OMBOR_ACTIVE_BRAND") || "KIA";
     let kassaTab = "ALL";
     let pollTimer = null;
     let activeCodeProductId = null;
@@ -1678,7 +1686,7 @@
       counters.classList.toggle("grid", Boolean(visibleBrands.length));
       if (visibleBrands.length) {
         counters.innerHTML = visibleBrands.map(b =>
-          `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${products.filter(p=>p.brand===b).reduce((s,p)=>s+Number(p.stock||0),0)} dona</div></div>`
+          `<div onclick="selectActiveBrand('${esc(b)}')" class="counter-card cursor-pointer hover:border-blue-400 transition"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${products.filter(p=>p.brand===b).reduce((s,p)=>s+Number(p.stock||0),0)} dona</div></div>`
         ).join("");
       }
 
@@ -1697,6 +1705,12 @@
       if (isKassaOrAdmin) renderKassaCarts();
     }
 
+    function selectActiveBrand(brand) {
+      if (!BRANDS.includes(brand)) return;
+      activeBrandTab = brand;
+      try { localStorage.setItem("OMBOR_ACTIVE_BRAND", brand); } catch (e) {}
+      renderStocks();
+    }
     function renderStocks(isAdminFull) {
       const actualRole = session?.role || "GUEST";
       const effRole = actualRole === "ADMIN" ? viewAs : actualRole;
@@ -1711,6 +1725,39 @@
       const canAdjustStock = isAdminFull || perms.canAdjustStock;
       const canExportLow = isAdminFull || perms.canExportLow;
 
+      const BRAND_ACCENT = {
+        KIA: "border-l-red-500",
+        HAVAL: "border-l-blue-500",
+        CHANGAN: "border-l-emerald-500",
+        CHERY: "border-l-amber-500"
+      };
+      const BRAND_TAB_ACTIVE = {
+        KIA: "bg-red-600 text-white border-red-600 shadow-md",
+        HAVAL: "bg-blue-600 text-white border-blue-600 shadow-md",
+        CHANGAN: "bg-emerald-600 text-white border-emerald-600 shadow-md",
+        CHERY: "bg-amber-500 text-slate-950 border-amber-500 shadow-md"
+      };
+
+      const allowedList = allowed ? BRANDS.filter(b => allowed.includes(b)) : BRANDS.slice();
+      if (allowedList.length && !allowedList.includes(activeBrandTab)) {
+        activeBrandTab = allowedList[0];
+      }
+
+      const tabsBar = document.getElementById("brand-tabs-bar");
+      if (tabsBar) tabsBar.classList.toggle("hidden", !allowedList.length);
+      BRANDS.forEach(b => {
+        const tabBtn = document.getElementById("brand-tab-" + b);
+        if (!tabBtn) return;
+        const ok = allowedList.includes(b);
+        tabBtn.classList.toggle("hidden", !ok);
+        if (!ok) return;
+        const bCount = products.filter(p => p.brand === b).length;
+        tabBtn.textContent = `${b} OMBORI (${bCount})`;
+        const isSel = b === activeBrandTab;
+        tabBtn.className = "px-4 py-2.5 rounded-xl text-xs font-black border-2 transition cursor-pointer " +
+          (isSel ? BRAND_TAB_ACTIVE[b] : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100");
+      });
+
       BRANDS.forEach(b => {
         const listEl = document.getElementById("list-" + b);
         const countEl = document.getElementById("count-" + b);
@@ -1718,11 +1765,12 @@
         if (!listEl || !countEl) return;
         const card = listEl.closest(".panel-box");
         const isAllowed = !allowed || allowed.includes(b);
-        if (card) card.classList.toggle("hidden", !isAllowed);
+        const isActiveTab = b === activeBrandTab;
+        if (card) card.classList.toggle("hidden", !(isAllowed && isActiveTab));
         if (lowExcelBtn) lowExcelBtn.classList.toggle("hidden", !canExportLow);
         const bulkBar = document.getElementById("bulk-price-" + b);
         if (bulkBar) bulkBar.classList.toggle("hidden", !canEditPrices);
-        if (!isAllowed) return;
+        if (!isAllowed || !isActiveTab) return;
         const q = String(document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
         const items = products.filter(p => {
           if (p.brand !== b) return false;
@@ -1734,7 +1782,9 @@
           return name.includes(q) || art.includes(q) || bc.includes(q) || qr.includes(q);
         });
         countEl.textContent = `${items.length} ta`;
-        listEl.innerHTML = items.map(p => {
+        listEl.innerHTML = !items.length
+          ? `<div class="text-center text-slate-400 py-8 text-xs font-semibold">${b} omborida hozircha tovar yo‘q.</div>`
+          : items.map((p, idx) => {
           const id = String(p.id ?? "");
           const stockNum = Number(p.stock || 0);
           const ignored = isLowStockIgnored(id);
@@ -1745,61 +1795,62 @@
           const priceInfo = canViewPrices ? getProductPrice(p) : null;
           const calc = priceInfo ? calcPricing(priceInfo.costPrice, priceInfo.ndsPercent, priceInfo.markupPercent) : null;
 
-          const priceHtml = canViewPrices ? (canEditPrices ? `<div class="bg-amber-50/70 border border-amber-200 rounded-lg p-2 space-y-1.5">
-              <div class="grid grid-cols-3 gap-1.5 items-end">
+          const priceHtml = canViewPrices ? (canEditPrices ? `<div class="bg-amber-50 border border-amber-300 rounded-lg p-2.5 space-y-1.5">
+              <div class="grid grid-cols-3 gap-2 items-end">
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-600">Kelish (so‘m)</label>
-                  <input id="price-cost-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.costPrice || ""}" placeholder="0" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold" />
+                  <label class="block text-[10px] font-bold text-slate-700">Kelish (so‘m)</label>
+                  <input id="price-cost-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.costPrice || ""}" placeholder="0" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-600">NDS %</label>
-                  <input id="price-nds-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.ndsPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold" />
+                  <label class="block text-[10px] font-bold text-slate-700">NDS %</label>
+                  <input id="price-nds-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.ndsPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-slate-600">Daromad %</label>
-                  <input id="price-markup-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.markupPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold" />
+                  <label class="block text-[10px] font-bold text-slate-700">Daromad %</label>
+                  <input id="price-markup-${esc(id)}" type="number" min="0" step="any" value="${priceInfo.markupPercent}" oninput="this.dataset.dirty='1';updatePricePreview('${esc(id)}')" class="w-full border border-slate-300 bg-white text-slate-900 rounded px-2 py-1 text-xs font-bold" />
                 </div>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <div class="text-[11px] text-slate-700">
+                <div class="text-xs text-slate-700">
                   NDS bilan: <b id="price-with-nds-${esc(id)}" class="text-slate-900">${formatMoney(calc.withNds)}</b> ·
-                  Sotish narxi: <b id="price-sell-${esc(id)}" class="text-emerald-700 text-xs">${formatMoney(calc.sellPrice)}</b>
+                  Sotish narxi: <b id="price-sell-${esc(id)}" class="text-emerald-700 text-xs font-black">${formatMoney(calc.sellPrice)}</b>
                 </div>
-                <button type="button" onclick="saveProductPrice('${esc(id)}')" class="btn-accent px-2.5 py-0.5 text-[10px] font-black">Narxni saqlash</button>
+                <button type="button" onclick="saveProductPrice('${esc(id)}')" class="btn-accent px-3 py-1 text-[11px] font-black">Narxni saqlash</button>
               </div>
-            </div>` : `<div class="bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 flex flex-wrap gap-x-3 gap-y-0.5">
+            </div>` : `<div class="bg-emerald-50 border border-emerald-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 flex flex-wrap gap-x-4 gap-y-0.5">
               <span>Kelish: <b>${formatMoney(priceInfo.costPrice)}</b></span>
               <span>NDS: <b>${priceInfo.ndsPercent}%</b></span>
               <span>Daromad: <b>${priceInfo.markupPercent}%</b></span>
-              <span>Sotish: <b class="text-emerald-700">${formatMoney(calc.sellPrice)}</b></span>
+              <span>Sotish: <b class="text-emerald-700 font-black">${formatMoney(calc.sellPrice)}</b></span>
             </div>`) : "";
 
-          return `<div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5">
+          const zebraBg = idx % 2 === 0 ? "bg-white" : "bg-slate-100/80";
+          return `<div class="${zebraBg} border-2 border-slate-300 border-l-4 ${BRAND_ACCENT[b] || "border-l-slate-400"} px-3.5 py-3 rounded-xl text-xs space-y-2 shadow-sm">
             <div class="flex justify-between items-start gap-2">
-              <div class="flex items-start gap-2 min-w-0 flex-1">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
                 ${isAdminFull ? `<input type="checkbox" ${ignored ? "checked" : ""} onchange="toggleIgnoreLowStock('${esc(id)}', this.checked)" title="Belgilansa 5 tadan kam qolganlar ro‘yxatiga kirmaydi" class="mt-0.5 shrink-0 w-4 h-4 accent-amber-600" />` : ""}
                 <div class="min-w-0">
-                  <div class="font-bold text-slate-900 break-words">${esc(p.name || "")}</div>
-                  <div class="text-slate-500 break-words">${esc(p.artikul || "-")} · ${esc(codesTxt)}</div>
+                  <div class="text-sm font-black text-slate-900 break-words">${idx + 1}. ${esc(p.name || "")}</div>
+                  <div class="text-[11px] font-semibold text-slate-600 break-words mt-0.5">${esc(p.artikul || "-")} · ${esc(codesTxt)}</div>
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
-                <span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>
+                <span class="font-black px-2 py-0.5 rounded-lg ${stockNum < 5 ? "bg-red-100 text-red-700 border border-red-300" : "bg-emerald-100 text-emerald-800 border border-emerald-300"} text-sm">${stockNum} dona</span>
                 ${canAdjustStock ? `<div class="flex items-center gap-1">
-                  <input id="set-stock-${esc(id)}" aria-label="${esc(p.name || "")} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" onkeydown="if(event.key==='Enter'){event.preventDefault();saveExactStock('${esc(id)}', ${stockNum});}" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" />
-                  <button type="button" onclick="saveExactStock('${esc(id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button>
+                  <input id="set-stock-${esc(id)}" aria-label="${esc(p.name || "")} qoldiq" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" onkeydown="if(event.key==='Enter'){event.preventDefault();saveExactStock('${esc(id)}', ${stockNum});}" class="w-16 border-2 border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-xs font-black text-center" />
+                  <button type="button" onclick="saveExactStock('${esc(id)}', ${stockNum})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button>
                 </div>` : ""}
               </div>
             </div>
             ${priceHtml}
-            ${canAdjustStock ? `<div class="flex flex-wrap gap-1.5 pt-1">
-              <button type="button" onclick="adjustStockDelta('${esc(id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button>
-              <button type="button" onclick="adjustStockDelta('${esc(id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button>
-              <button type="button" onclick="adjustStockCustom('${esc(id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button>
-              <button type="button" onclick="adjustStockCustom('${esc(id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button>
-              ${isAdminFull ? `<button type="button" onclick="openCodeModal('${esc(id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button>
-              <button type="button" onclick="printProductLabel40x30('${esc(id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button>
-              <button type="button" onclick="deleteProduct('${esc(id)}')" class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-2 py-0.5 font-bold">🗑 O‘chirish</button>` : ""}
+            ${canAdjustStock ? `<div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200">
+              <button type="button" onclick="adjustStockDelta('${esc(id)}', -1)" class="btn-dark px-2.5 py-1 font-bold">-1</button>
+              <button type="button" onclick="adjustStockDelta('${esc(id)}', 1)" class="btn-dark px-2.5 py-1 font-bold">+1</button>
+              <button type="button" onclick="adjustStockCustom('${esc(id)}', -1)" class="btn-dark px-2.5 py-1 font-bold">-N</button>
+              <button type="button" onclick="adjustStockCustom('${esc(id)}', 1)" class="btn-dark px-2.5 py-1 font-bold">+N</button>
+              ${isAdminFull ? `<button type="button" onclick="openCodeModal('${esc(id)}')" class="btn-warn px-2.5 py-1">Kod/QR</button>
+              <button type="button" onclick="printProductLabel40x30('${esc(id)}')" class="btn-accent px-2.5 py-1">40×30 Chop</button>
+              <button type="button" onclick="deleteProduct('${esc(id)}')" class="bg-red-600 hover:bg-red-700 text-white rounded-lg px-2.5 py-1 font-bold">🗑 O‘chirish</button>` : ""}
             </div>` : ""}
           </div>`;
         }).join("");
