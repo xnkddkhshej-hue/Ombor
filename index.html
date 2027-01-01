@@ -231,7 +231,7 @@
     </aside>
   </div>
 
-  <!-- MODALLAR (avvalgi index (25).html bilan bir xil) -->
+  <!-- MODALLAR -->
   <div id="give-cart-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-2xl w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -345,7 +345,7 @@
       <input id="login-user" placeholder="Login" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-900 bg-white" />
       <div class="relative flex items-center">
         <input id="login-pass" type="password" autocomplete="current-password" placeholder="Parol" onkeydown="if(event.key==='Enter')doLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-11 text-slate-900 bg-white" />
-        <button type="button" onclick="togglePasswordVisibility('login-pass', this)" class="absolute right-2.5 text-slate-600 text-base font-bold px-1">👁</button>
+        <button type="button" onclick="togglePasswordVisibility('login-pass', this)" aria-label="Parolni ko‘rsatish" class="absolute right-2.5 text-slate-600 text-base font-bold px-1">👁</button>
       </div>
       <p id="login-error" class="text-xs text-red-600 hidden"></p>
       <button type="button" id="btn-login-submit" onclick="doLogin()" class="btn-light w-full py-2.5 text-sm">Kirish</button>
@@ -354,7 +354,493 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzZ9TR7UiAtOn0O37LSGadtzXkCxcWuwOhkWo7bvhBDxPV8-Y9F8_Bb6lqhXzlcwzqR/exec";
-    // Qolgan JS qismi index (25).html bilan bir xil; quyida faqat bog'lanish tekshiruvi uchun qisqartirilmadi:
+    const BRANDS = ["KIA", "HAVAL", "CHANGAN", "CHERY"];
+    const I18N = {
+      uz: { title: "OMBOR & KASSA NAZORATI", login: "Tizimga Kirish", loginUser: "Login", loginPass: "Parol", loginBtn: "Kirish", guest: "Mehmon", kassa: "Kassa", admin: "Admin", sync: "Sinxron (5s)" },
+      ru: { title: "КОНТРОЛЬ СКЛАДА И КАССЫ", login: "Вход в систему", loginUser: "Логин", loginPass: "Пароль", loginBtn: "Войти", guest: "Гость", kassa: "Касса", admin: "Админ", sync: "Синхр. (5с)" }
+    };
+
+    let lang = localStorage.getItem("OMBOR_LANG") || "uz";
+    let session = JSON.parse(localStorage.getItem("OMBOR_SESSION") || "null");
+    let viewAs = "ADMIN";
+    let state = { today: "", products: [], workers: [], records: [], accounts: null, profiles: [], ignoredLowStock: [] };
+    let localProfiles = JSON.parse(localStorage.getItem("OMBOR_PROFILES") || "[]");
+    let localIgnoredLow = JSON.parse(localStorage.getItem("OMBOR_IGNORED_LOW") || "[]");
+    let issueCart = [];
+    let kassaTab = "ALL";
+    let pollTimer = null;
+    let activeCodeProductId = null;
+    let camStream = null, camScanLoop = null, npCamStream = null, npCamLoop = null, npScanArmed = false;
+
+    const t = k => (I18N[lang] && I18N[lang][k]) || k;
+    const norm = v => String(v || "").trim().toUpperCase();
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function applyLoginTexts() {
+      document.getElementById("t-login").textContent = t("login");
+      document.getElementById("login-user").placeholder = t("loginUser");
+      document.getElementById("login-pass").placeholder = t("loginPass");
+      document.getElementById("btn-login-submit").textContent = t("loginBtn");
+      document.getElementById("btn-login-lang").textContent = lang === "uz" ? "RU" : "UZ";
+      document.getElementById("btn-lang").textContent = lang === "uz" ? "RU" : "UZ";
+    }
+
+    function toggleLang() { lang = lang === "uz" ? "ru" : "uz"; localStorage.setItem("OMBOR_LANG", lang); applyLoginTexts(); renderAll(); }
+    function toggleTheme() { const light = document.documentElement.classList.toggle("theme-light"); localStorage.setItem("OMBOR_THEME", light ? "light" : "dark"); }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.removeAttribute("readonly");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) btn.textContent = show ? "🙈" : "👁";
+    }
+
+    function openAdminDrawer() {
+      if (session?.role !== "ADMIN") return;
+      if (state.accounts) {
+        const ku = state.accounts.kassaUser || "kassa";
+        const gu = state.accounts.guestUser || "Mehmon";
+        document.getElementById("cred-kassa-user").value = ku;
+        document.getElementById("cred-guest-user").value = gu;
+        const kl = document.getElementById("cred-kassa-user-lbl");
+        const gl = document.getElementById("cred-guest-user-lbl");
+        if (kl) kl.textContent = ku;
+        if (gl) gl.textContent = gu;
+      }
+      document.getElementById("prof-pass").value = "";
+      document.getElementById("cred-kassa-pass").value = "";
+      document.getElementById("cred-guest-pass").value = "";
+      document.getElementById("admin-drawer").classList.remove("hidden");
+    }
+    function closeAdminDrawer() { document.getElementById("admin-drawer").classList.add("hidden"); }
+
+    function jsonpGet(params) {
+      return new Promise((resolve, reject) => {
+        const cb = "__gas_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const qs = new URLSearchParams({ ...params, callback: cb, _t: Date.now() });
+        const script = document.createElement("script");
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Apps Script javob bermadi.")); }, 12000);
+        function cleanup() { clearTimeout(timer); delete window[cb]; script.remove(); }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error("Apps Script ulanmadi (Deploy / Anyone tekshiring).")); };
+        script.src = `${GAS_URL}?${qs.toString()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function apiPost(payload) {
+      try {
+        const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (err) {
+        if (payload && (payload.action === "login" || payload.action === "state")) {
+          return await jsonpGet(payload);
+        }
+        throw err;
+      }
+    }
+
+    async function doLogin() {
+      const user = document.getElementById("login-user").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      const err = document.getElementById("login-error");
+      try {
+        const out = await apiPost({ action: "login", user, pass });
+        if (!out.ok) { err.textContent = out.error || "Xato"; err.classList.remove("hidden"); return; }
+        err.classList.add("hidden");
+        document.getElementById("login-pass").value = "";
+        const matchedProf = localProfiles.find(p => String(p.user || "").toLowerCase() === user.toLowerCase());
+        session = {
+          token: out.token, role: out.role, label: out.label,
+          allowedBrands: out.allowedBrands || matchedProf?.allowedBrands || null,
+          canIssue: Boolean(out.canIssue ?? matchedProf?.canIssue)
+        };
+        viewAs = out.role === "ADMIN" ? "ADMIN" : out.role;
+        localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
+        applyAuthUI(); startPolling(); await syncFromSheets(true);
+      } catch (e) {
+        const prof = localProfiles.find(p => String(p.user || "").toLowerCase() === user.toLowerCase() && String(p.pass || "") === pass);
+        if (prof) {
+          err.classList.add("hidden");
+          document.getElementById("login-pass").value = "";
+          session = { token: "LOCAL-" + Date.now(), role: prof.role || "GUEST", label: prof.name || prof.user, allowedBrands: prof.allowedBrands || ["KIA"], canIssue: Boolean(prof.canIssue) };
+          viewAs = session.role;
+          localStorage.setItem("OMBOR_SESSION", JSON.stringify(session));
+          applyAuthUI(); await syncFromSheets(true); renderAll();
+          return;
+        }
+        err.textContent = e.message;
+        err.classList.remove("hidden");
+      }
+    }
+
+    function doLogout() {
+      stopCameraScan(); stopAddCameraScan();
+      if (session?.token) apiPost({ action: "logout", token: session.token }).catch(() => {});
+      session = null; localStorage.removeItem("OMBOR_SESSION");
+      if (pollTimer) clearInterval(pollTimer);
+      closeAdminDrawer(); applyAuthUI();
+    }
+
+    function applyAuthUI() {
+      const authed = Boolean(session?.token);
+      document.getElementById("login-modal").classList.toggle("hidden", authed);
+      document.getElementById("app-shell").classList.toggle("hidden", !authed);
+      applyLoginTexts();
+    }
+
+    function onViewAsChange() { viewAs = document.getElementById("admin-view-as").value; renderAll(); syncFromSheets(true); }
+
+    async function syncFromSheets() {
+      if (!session?.token) return;
+      try {
+        const url = `${GAS_URL}?t=${Date.now()}&action=state&token=${encodeURIComponent(session.token)}&viewAs=${encodeURIComponent(viewAs)}`;
+        let json;
+        try { json = await (await fetch(url)).json(); }
+        catch { json = await jsonpGet({ action: "state", token: session.token, viewAs }); }
+        if (json.auth) { doLogout(); return; }
+        if (json.ok && json.data) {
+          const activeEl = document.activeElement;
+          const isEditingStock = Boolean(activeEl && activeEl.id && activeEl.id.startsWith("set-stock-"));
+          const isEditingSearch = Boolean(activeEl && activeEl.id && activeEl.id.startsWith("search-"));
+          const draftStocks = {};
+          document.querySelectorAll('input[id^="set-stock-"]').forEach(inp => {
+            if (inp.dataset.dirty === "1") draftStocks[inp.id] = inp.value;
+          });
+          state = {
+            ...json.data,
+            profiles: Array.isArray(json.data.profiles) && json.data.profiles.length ? json.data.profiles : localProfiles,
+            ignoredLowStock: Array.isArray(json.data.ignoredLowStock) && json.data.ignoredLowStock.length ? json.data.ignoredLowStock : localIgnoredLow
+          };
+          document.getElementById("sync-status").textContent = `${t("sync")} · ${new Date().toLocaleTimeString()}`;
+          if (!isEditingStock && !isEditingSearch) {
+            renderAll();
+            Object.entries(draftStocks).forEach(([id, val]) => {
+              const el = document.getElementById(id);
+              if (el) { el.value = val; el.dataset.dirty = "1"; }
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function startPolling() { if (pollTimer) clearInterval(pollTimer); pollTimer = setInterval(() => syncFromSheets(false), 5000); }
+
+    async function sendOp(action, data) {
+      const stealth = session?.role === "ADMIN" && document.getElementById("admin-stealth")?.checked;
+      const out = await apiPost({ action, token: session.token, stealth, opId: "OP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), ...data });
+      if (out.auth) { doLogout(); return; }
+      if (!out.ok) { alert(out.error || "Xato"); return; }
+      await syncFromSheets(true);
+    }
+
+    function generateUniqueCode(brand = "SKU") {
+      const used = new Set();
+      (state.products || []).forEach(p => { if (p.barcode) used.add(norm(p.barcode)); if (p.qrCode) used.add(norm(p.qrCode)); });
+      const prefix = norm(brand) || "SKU";
+      for (let i = 0; i < 40; i++) {
+        const candidate = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
+        if (!used.has(candidate)) return candidate;
+      }
+      return `${prefix}-${Date.now()}`;
+    }
+
+    function findCodeConflict(code, ignoreId = null) {
+      const target = norm(code);
+      if (!target) return null;
+      return (state.products || []).find(p => (!ignoreId || p.id !== ignoreId) && (norm(p.barcode) === target || norm(p.qrCode) === target)) || null;
+    }
+
+    function openGiveCartModal() {
+      issueCart = []; document.getElementById("cart-search").value = ""; document.getElementById("cart-note").value = ""; document.getElementById("cart-status").textContent = "";
+      renderCartProductOptions(); renderIssueCart(); document.getElementById("give-cart-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("cart-search").focus(), 50);
+    }
+    function closeGiveCartModal() { stopCameraScan(); document.getElementById("give-cart-modal").classList.add("hidden"); }
+    function renderCartProductOptions() {
+      const brand = document.getElementById("cart-brand").value;
+      const list = (state.products || []).filter(p => !brand || p.brand === brand);
+      document.getElementById("cart-product").innerHTML = list.map(p => `<option value="${esc(p.id)}">[${esc(p.brand)}] ${esc(p.name)} (${esc(p.artikul)}) — ${Number(p.stock || 0)}</option>`).join("");
+    }
+    function addScannedToIssueCart(rawCode) {
+      const q = norm(rawCode); if (!q) return;
+      const brand = document.getElementById("cart-brand").value;
+      const found = (state.products || []).find(p => (!brand || p.brand === brand) && [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q)) || (state.products || []).find(p => [p.barcode, p.qrCode, p.artikul].some(v => norm(v) === q));
+      const status = document.getElementById("cart-status");
+      if (!found) { status.textContent = `Topilmadi: ${q}`; return; }
+      document.getElementById("cart-brand").value = found.brand; renderCartProductOptions(); pushProductToCart(found, 1);
+    }
+    function pushProductToCart(prod, qty) {
+      const status = document.getElementById("cart-status"); if (!prod) return;
+      const existing = issueCart.find(it => it.productId === prod.id);
+      const nextQty = (existing ? existing.qty : 0) + qty;
+      if (nextQty > Number(prod.stock || 0)) { status.textContent = `Qoldiq yetarli emas! Omborda ${prod.stock} dona.`; return; }
+      if (existing) existing.qty = nextQty; else issueCart.push({ productId: prod.id, name: prod.name, itemName: prod.name, artikul: prod.artikul, qty: nextQty, amount: 0 });
+      status.textContent = `Qo‘shildi: ${prod.name} (${nextQty} dona)`; renderIssueCart();
+    }
+    function selectScannedProduct() { const q = document.getElementById("pult-scanner-input").value.trim(); if (!q) return; openGiveCartModal(); addScannedToIssueCart(q); document.getElementById("pult-scanner-input").value = ""; }
+    async function startCameraScan() {
+      if (!navigator.mediaDevices || !("BarcodeDetector" in window)) { alert("Brauzer kamerasi BarcodeDetector qo‘llamaydi."); return; }
+      const video = document.getElementById("camera-video"); camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = camStream; video.classList.remove("hidden"); await video.play();
+      const detector = new BarcodeDetector({ formats: ["code_128", "ean_13", "qr_code"] });
+      camScanLoop = setInterval(async () => { try { const codes = await detector.detect(video); if (codes && codes.length) { addScannedToIssueCart(codes[0].rawValue); stopCameraScan(); } } catch (e) {} }, 450);
+    }
+    function stopCameraScan() { if (camScanLoop) { clearInterval(camScanLoop); camScanLoop = null; } if (camStream) { camStream.getTracks().forEach(tr => tr.stop()); camStream = null; } const v = document.getElementById("camera-video"); if (v) { v.pause(); v.classList.add("hidden"); } }
+    function addItemToIssueCart() { const prod = (state.products || []).find(p => p.id === document.getElementById("cart-product").value); const qty = Math.max(1, Number(document.getElementById("cart-qty").value || 1)); pushProductToCart(prod, qty); }
+    function renderIssueCart() {
+      const box = document.getElementById("issue-cart-items");
+      box.innerHTML = issueCart.map((it, i) => `<div class="flex justify-between items-center py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50"><span class="font-bold text-slate-900">${esc(it.name)} (${esc(it.artikul)}) × ${Number(it.qty)}</span><button type="button" onclick="issueCart.splice(${i},1);renderIssueCart()" class="text-red-600 font-bold">✕</button></div>`).join("");
+    }
+    async function submitIssueCart() {
+      const brand = document.getElementById("cart-brand").value, person = document.getElementById("cart-worker").value;
+      if (!brand || !person || !issueCart.length) { alert("Brend, ishchi va kamida 1 ta tovar tanlang!"); return; }
+      await sendOp("stockCartIssue", { cartId: "CART-" + Date.now(), brand, person, note: document.getElementById("cart-note").value.trim(), items: issueCart });
+      closeGiveCartModal();
+    }
+
+    function openAddModal() { npScanArmed = false; document.getElementById("np-status").textContent = ""; document.getElementById("add-modal").classList.remove("hidden"); }
+    function closeAddModal() { stopAddCameraScan(); npScanArmed = false; document.getElementById("add-modal").classList.add("hidden"); }
+    function generateUniqueForAddModal() { const code = generateUniqueCode(document.getElementById("np-brand").value || "SKU"); document.getElementById("np-barcode").value = code; document.getElementById("np-status").textContent = "Takrorlanmas kod: " + code; }
+    function focusScanForAddModal() { npScanArmed = true; const inp = document.getElementById("np-barcode"); inp.focus(); inp.select(); document.getElementById("np-status").textContent = "Skaner pultni bosing."; }
+    function applyScannedCodeToAddModal(rawCode) {
+      const code = norm(rawCode); if (!code) return; document.getElementById("np-barcode").value = code;
+      const conflict = findCodeConflict(code);
+      document.getElementById("np-status").textContent = conflict ? `Diqqat! "${code}" kod "${conflict.name}" da bor.` : `Kod biriktirildi: ${code}`;
+      npScanArmed = false;
+    }
+    async function startAddCameraScan() {
+      if (!navigator.mediaDevices || !("BarcodeDetector" in window)) { alert("BarcodeDetector qo‘llanmaydi."); return; }
+      stopAddCameraScan(); const video = document.getElementById("np-camera-video"); npCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      video.srcObject = npCamStream; video.classList.remove("hidden"); await video.play();
+      const detector = new BarcodeDetector({ formats: ["code_128", "ean_13", "qr_code"] });
+      npCamLoop = setInterval(async () => { try { const codes = await detector.detect(video); if (codes && codes.length && codes[0].rawValue) { applyScannedCodeToAddModal(codes[0].rawValue); stopAddCameraScan(); } } catch (e) {} }, 400);
+    }
+    function stopAddCameraScan() { if (npCamLoop) { clearInterval(npCamLoop); npCamLoop = null; } if (npCamStream) { npCamStream.getTracks().forEach(tr => tr.stop()); npCamStream = null; } const v = document.getElementById("np-camera-video"); if (v) { v.pause(); v.classList.add("hidden"); } }
+    async function submitAddProduct() {
+      const brand = document.getElementById("np-brand").value, name = document.getElementById("np-name").value.trim(), stock = Math.max(1, Number(document.getElementById("np-stock").value || 0)), barcode = document.getElementById("np-barcode").value.trim();
+      if (!brand || !name || !stock) { alert("Brend, nom va son majburiy!"); return; }
+      if (barcode && findCodeConflict(barcode)) { alert("Bu kod allaqachon ishlatilmoqda!"); return; }
+      await sendOp("addProduct", { brand, name, artikul: document.getElementById("np-artikul").value.trim() || "-", barcode, stock, autoGenerate: document.getElementById("np-autogen").checked });
+      closeAddModal();
+    }
+
+    function openCodeModal(productId) { const p = (state.products || []).find(x => x.id === productId); if (!p) return; activeCodeProductId = productId; document.getElementById("code-modal-title").textContent = `[${p.brand}] ${p.name}`; document.getElementById("code-input-single").value = p.barcode || p.qrCode || ""; document.getElementById("code-modal").classList.remove("hidden"); }
+    function focusScanForCodeModal() { const inp = document.getElementById("code-input-single"); inp.value = ""; inp.focus(); }
+    function closeCodeModal() { activeCodeProductId = null; document.getElementById("code-modal").classList.add("hidden"); }
+    function generateUniqueForModal() { const p = (state.products || []).find(x => x.id === activeCodeProductId); document.getElementById("code-input-single").value = generateUniqueCode(p?.brand || "SKU"); }
+    async function saveModalCodes() {
+      const code = document.getElementById("code-input-single").value.trim(); if (!code) return;
+      if (findCodeConflict(code, activeCodeProductId)) { alert("Kod band!"); return; }
+      await sendOp("setProductCodes", { productId: activeCodeProductId, barcode: code, qrCode: code }); closeCodeModal();
+    }
+
+    async function adjustStockDelta(productId, delta) { if (delta) await sendOp("adjustStock", { productId, delta }); }
+    async function adjustStockCustom(productId, sign) { const v = prompt(sign > 0 ? "Nechta qo‘shilsin?" : "Nechta ayirilsin?", "1"); const n = Math.trunc(Number(v || 0)); if (n > 0) await adjustStockDelta(productId, sign * n); }
+    function printProductLabel40x30(productId) {
+      const p = (state.products || []).find(x => x.id === productId); if (!p) return;
+      const codeVal = p.barcode || p.qrCode || p.id;
+      document.getElementById("lbl-brand").textContent = p.brand; document.getElementById("lbl-name").textContent = p.name; document.getElementById("lbl-art").textContent = p.artikul;
+      const svg = document.getElementById("lbl-barcode-svg"); svg.innerHTML = "";
+      try { JsBarcode(svg, codeVal, { format: "CODE128", displayValue: false, height: 34, margin: 0 }); } catch (e) {}
+      const qrBox = document.getElementById("lbl-qr-box"); qrBox.innerHTML = "";
+      try { new QRCode(qrBox, { text: p.qrCode || codeVal, width: 42, height: 42 }); } catch (e) {}
+      document.getElementById("print-modal").classList.remove("hidden");
+    }
+
+    async function addWorker() { const inp = document.getElementById("new-worker-name"); const name = inp.value.trim(); if (!name) return; inp.value = ""; await sendOp("addWorker", { name }); }
+    function toggleBaseCredEdit(targetRole) { const box = document.getElementById("cred-edit-box-" + targetRole); if (box) box.classList.toggle("hidden"); }
+    async function saveCreds(targetRole) {
+      const isKassa = targetRole === "KASSA";
+      const newUser = document.getElementById(isKassa ? "cred-kassa-user" : "cred-guest-user").value.trim();
+      const newPass = document.getElementById(isKassa ? "cred-kassa-pass" : "cred-guest-pass").value;
+      const newRole = document.getElementById(isKassa ? "cred-kassa-role" : "cred-guest-role")?.value || targetRole;
+      const allowedBrands = [...document.querySelectorAll(`.cred-brand-${targetRole}:checked`)].map(el => el.value);
+      const canIssue = Boolean(document.getElementById(isKassa ? "cred-kassa-issue" : "cred-guest-issue")?.checked);
+      await sendOp("updateCredentials", { targetRole, newUser, newPass, newRole, allowedBrands, canIssue });
+      const lbl = document.getElementById(isKassa ? "cred-kassa-user-lbl" : "cred-guest-user-lbl");
+      if (lbl && newUser) lbl.textContent = newUser;
+      document.getElementById(isKassa ? "cred-kassa-pass" : "cred-guest-pass").value = "";
+      document.getElementById("cred-edit-box-" + targetRole)?.classList.add("hidden");
+    }
+    async function deleteBaseProfile(targetRole) {
+      const label = targetRole === "KASSA" ? "Kassa" : "Mehmon";
+      if (!confirm(`${label} profilini butunlay o‘chirasizmi?`)) return;
+      const user = document.getElementById(targetRole === "KASSA" ? "cred-kassa-user" : "cred-guest-user").value.trim();
+      await sendOp("deleteProfile", { targetRole, user }).catch(() => {});
+      document.getElementById("cred-card-" + targetRole)?.classList.add("hidden");
+    }
+
+    function setKassaTab(tab) { kassaTab = tab; renderKassaCarts(); }
+    function formatCleanDate(d) { if (!d) return ""; const p = new Date(String(d)); return !Number.isNaN(p.getTime()) ? `${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,"0")}-${String(p.getDate()).padStart(2,"0")}` : String(d).slice(0,10); }
+    function formatCleanTime(t, d) { const c = String(t||"").trim(); if (/^\d{1,2}:\d{2}/.test(c)) return c.slice(0,5); const p = new Date(String(d||"")); return !Number.isNaN(p.getTime()) ? `${String(p.getHours()).padStart(2,"0")}:${String(p.getMinutes()).padStart(2,"0")}` : ""; }
+
+    function renderAll() {
+      const actualRole = session?.role || "GUEST";
+      const effRole = actualRole === "ADMIN" ? viewAs : actualRole;
+      const isAdminFull = actualRole === "ADMIN" && effRole === "ADMIN";
+      const isKassaOrAdmin = effRole === "KASSA" || effRole === "ADMIN";
+      document.getElementById("t-title").textContent = t("title");
+      document.getElementById("role-badge").textContent = effRole === "ADMIN" ? t("admin") : effRole === "KASSA" ? t("kassa") : t("guest");
+      document.getElementById("admin-drawer-btn").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("admin-view-as").classList.toggle("hidden", actualRole !== "ADMIN");
+      document.getElementById("admin-stealth-wrap").classList.toggle("hidden", actualRole !== "ADMIN");
+      document.getElementById("admin-stealth-wrap").classList.toggle("flex", actualRole === "ADMIN");
+      document.getElementById("btn-sync").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("btn-excel").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("admin-quick-bar").classList.toggle("hidden", !(isAdminFull || session?.canIssue));
+      document.getElementById("kassa-panel").classList.toggle("hidden", !isKassaOrAdmin);
+
+      const counters = document.getElementById("counters-grid");
+      const allowedBrands = Array.isArray(session?.allowedBrands) && session.allowedBrands.length ? session.allowedBrands.map(norm) : null;
+      const visibleBrands = isAdminFull ? BRANDS : (allowedBrands ? BRANDS.filter(b => allowedBrands.includes(b)) : []);
+      counters.classList.toggle("hidden", !visibleBrands.length);
+      counters.classList.toggle("grid", Boolean(visibleBrands.length));
+      if (visibleBrands.length) {
+        counters.innerHTML = visibleBrands.map(b => `<div class="counter-card"><div class="text-[11px] font-bold text-slate-500">${esc(b)} QOLDIQ</div><div class="text-xl font-black text-blue-600">${(state.products||[]).filter(p=>p.brand===b).reduce((s,p)=>s+Number(p.stock||0),0)} dona</div></div>`).join("");
+      }
+
+      const workers = state.workers || [];
+      document.getElementById("cart-worker").innerHTML = `<option value="">— Ishchi tanlang —</option>` + workers.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
+      document.getElementById("workers-list").innerHTML = workers.map((w, i) => `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-slate-100 text-slate-900 font-bold"><span class="truncate">${esc(w)}</span><div class="flex gap-1 shrink-0"><button type="button" onclick="editWorker(${i})" class="btn-dark px-2 py-0.5 text-[11px]">Tahrir</button><button type="button" onclick="deleteWorker(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div></div>`).join("");
+      renderProfilesList();
+
+      ["ALL", "TODAY", "DEBT", "PAID"].forEach(tab => {
+        const el = document.getElementById("tab-" + tab);
+        if (el) el.className = (kassaTab === tab ? "btn-accent" : "btn-dark") + " px-3.5 py-1.5 text-xs font-bold";
+      });
+      renderStocks(isAdminFull);
+      if (isKassaOrAdmin) renderKassaCarts();
+    }
+
+    function renderStocks(isAdminFull) {
+      const allowed = Array.isArray(session?.allowedBrands) && session.allowedBrands.length && !isAdminFull && effRoleGuestOrAllowed() ? session.allowedBrands.map(norm) : null;
+      BRANDS.forEach(b => {
+        const card = document.getElementById("list-" + b)?.closest(".panel-box");
+        const isAllowed = !allowed || allowed.includes(b);
+        if (card) card.classList.toggle("hidden", !isAllowed);
+        if (!isAllowed) return;
+        const q = (document.getElementById("search-" + b)?.value || "").trim().toLowerCase();
+        const items = (state.products || []).filter(p => p.brand === b && (!q || p.name.toLowerCase().includes(q) || p.artikul.toLowerCase().includes(q) || (p.barcode || "").toLowerCase().includes(q)));
+        document.getElementById("count-" + b).textContent = `${items.length} ta`;
+        document.getElementById("list-" + b).innerHTML = items.map(p => {
+          const stockNum = Number(p.stock || 0), ignored = isLowStockIgnored(p.id);
+          return `<div class="bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs space-y-1.5"><div class="flex justify-between items-start gap-2"><div class="flex items-start gap-2 min-w-0 flex-1">${isAdminFull ? `<input type="checkbox" ${ignored ? "checked" : ""} onchange="toggleIgnoreLowStock('${esc(p.id)}', this.checked)" class="mt-0.5 shrink-0 w-4 h-4 accent-amber-600" />` : ""}<div class="min-w-0"><div class="font-bold text-slate-900 break-words">${esc(p.name)}</div><div class="text-slate-500 break-words">${esc(p.artikul)} · Kod: ${esc(p.barcode || p.qrCode || "yo‘q")}</div></div></div><div class="flex flex-col items-end gap-1 shrink-0"><span class="font-black ${stockNum < 5 ? "text-red-600" : "text-emerald-700"} text-sm">${stockNum}</span>${isAdminFull ? `<div class="flex items-center gap-1"><input id="set-stock-${esc(p.id)}" type="text" value="${stockNum}" oninput="this.value=this.value.replace(/[^0-9]/g,'');this.dataset.dirty='1';" class="w-16 border border-amber-400 bg-amber-50 text-slate-900 rounded px-1.5 py-0.5 text-[11px] font-bold text-center" /><button type="button" onclick="saveExactStock('${esc(p.id)}', ${stockNum})" class="btn-accent px-2 py-0.5 text-[11px]">Saqlash</button></div>` : ""}</div></div>${isAdminFull ? `<div class="flex flex-wrap gap-1.5 pt-1"><button type="button" onclick="adjustStockDelta('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-1</button><button type="button" onclick="adjustStockDelta('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+1</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', -1)" class="btn-dark px-2 py-0.5 font-bold">-N</button><button type="button" onclick="adjustStockCustom('${esc(p.id)}', 1)" class="btn-dark px-2 py-0.5 font-bold">+N</button><button type="button" onclick="openCodeModal('${esc(p.id)}')" class="btn-warn px-2 py-0.5">Kod/QR</button><button type="button" onclick="printProductLabel40x30('${esc(p.id)}')" class="btn-accent px-2 py-0.5">40×30 Chop</button></div>` : ""}</div>`;
+        }).join("");
+      });
+    }
+
+    function effRoleGuestOrAllowed() { const actualRole = session?.role || "GUEST"; return (actualRole === "ADMIN" ? viewAs : actualRole) === "GUEST"; }
+    function toggleAdminSection(sec) {
+      ["workers", "profiles", "creds"].forEach(k => {
+        const box = document.getElementById("adm-sec-" + k), btn = document.getElementById("adm-tab-" + k);
+        if (k === sec) box.classList.toggle("hidden", !box.classList.contains("hidden")); else box.classList.add("hidden");
+        if (btn) btn.className = (!box.classList.contains("hidden") ? "btn-accent" : "btn-dark") + " py-2.5 px-3 text-xs font-black";
+      });
+      if (sec === "profiles" || sec === "creds") renderProfilesList();
+    }
+
+    async function editWorker(idx) { const oldName = (state.workers||[])[idx]; if (!oldName) return; const next = prompt("Yangi ism:", oldName); if (!next || !next.trim()) return; state.workers[idx] = next.trim(); renderAll(); await sendOp("updateWorker", { oldName, newName: next.trim() }).catch(()=>{}); }
+    async function deleteWorker(idx) { const name = (state.workers||[])[idx]; if (!name || !confirm(`"${name}" o‘chirilsinmi?`)) return; state.workers.splice(idx,1); renderAll(); await sendOp("deleteWorker", { name }).catch(()=>{}); }
+
+    let editingProfileIdx = null;
+    function toggleEditProfile(i) { editingProfileIdx = editingProfileIdx === i ? null : i; renderProfilesList(); }
+    function renderProfilesList() {
+      const box = document.getElementById("profiles-list"), extraBox = document.getElementById("creds-extra-profiles");
+      const list = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : localProfiles;
+      const html = !list.length ? `<div class="text-slate-400">Hali qo‘shimcha profillar yo‘q.</div>` : list.map((p, i) => {
+        const isEditing = editingProfileIdx === i, brands = Array.isArray(p.allowedBrands) ? p.allowedBrands : [];
+        return `<div class="border border-slate-300 rounded-xl p-3 bg-white space-y-2 shadow-sm"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name || p.user)}</div><button type="button" onclick="toggleEditProfile(${i})" class="btn-dark px-1.5 py-0.5 text-[11px] leading-none">✏️</button><span class="text-blue-600 font-bold text-[11px]">(${esc(p.role || "GUEST")})</span></div><button type="button" onclick="deleteProfile(${i})" class="bg-red-600 text-white rounded px-2 py-0.5 text-[11px] font-bold">O‘chir</button></div><div class="text-[11px] text-slate-600">Login: <b>${esc(p.user)}</b> · Brendlar: <b>${esc(brands.join(", ") || "Yo‘q")}</b> · Chiqim: <b>${p.canIssue ? "Ruxsat" : "Yo‘q"}</b></div>${isEditing ? `<div class="space-y-2 pt-1.5 border-t border-slate-200"><input id="prof-edit-name-${i}" value="${esc(p.name||p.user)}" class="w-full border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><div class="flex gap-1.5"><input id="prof-edit-user-${i}" value="${esc(p.user)}" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><input id="prof-edit-pass-${i}" type="password" placeholder="Yangi parol" class="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] text-slate-900" /><button type="button" onclick="updateProfileCreds(${i})" class="btn-accent px-2.5 py-1 text-[11px]">Saqlash</button></div></div>` : ""}</div>`;
+      }).join("");
+      if (box) box.innerHTML = html;
+      if (extraBox) extraBox.innerHTML = html;
+    }
+
+    async function createProfile() {
+      const name = document.getElementById("prof-name").value.trim(), user = document.getElementById("prof-user").value.trim(), pass = document.getElementById("prof-pass").value, role = document.getElementById("prof-role").value;
+      const allowedBrands = [...document.querySelectorAll(".prof-brand:checked")].map(el => el.value);
+      if (!user || !pass || !allowedBrands.length) { alert("Login, parol va brend kiriting!"); return; }
+      const canIssue = Boolean(document.getElementById("prof-can-issue")?.checked);
+      const prof = { id: "PROF-" + Date.now(), name: name || user, user, pass, role, allowedBrands, canIssue };
+      localProfiles = [...localProfiles.filter(x => x.user !== user), prof]; localStorage.setItem("OMBOR_PROFILES", JSON.stringify(localProfiles)); state.profiles = localProfiles;
+      renderProfilesList(); await sendOp("createProfile", prof).catch(()=>{});
+    }
+    async function updateProfileCreds(i) {
+      const list = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : localProfiles, prof = list[i]; if (!prof) return;
+      prof.name = document.getElementById(`prof-edit-name-${i}`)?.value.trim() || prof.name;
+      prof.user = document.getElementById(`prof-edit-user-${i}`)?.value.trim() || prof.user;
+      const np = document.getElementById(`prof-edit-pass-${i}`)?.value; if (np) prof.pass = np;
+      localProfiles = list; localStorage.setItem("OMBOR_PROFILES", JSON.stringify(localProfiles)); state.profiles = localProfiles; editingProfileIdx = null; renderProfilesList();
+      await sendOp("updateProfile", prof).catch(()=>{});
+    }
+    async function deleteProfile(i) {
+      const list = Array.isArray(state.profiles) && state.profiles.length ? state.profiles : localProfiles, prof = list[i]; if (!prof) return;
+      list.splice(i, 1); localProfiles = list; localStorage.setItem("OMBOR_PROFILES", JSON.stringify(localProfiles)); state.profiles = localProfiles; renderProfilesList();
+      await sendOp("deleteProfile", { id: prof.id, user: prof.user }).catch(()=>{});
+    }
+
+    async function saveExactStock(productId, currentStock) {
+      const inp = document.getElementById("set-stock-" + productId); if (!inp) return;
+      const targetStock = Number(String(inp.value || "").replace(/[^0-9]/g, ""));
+      const delta = targetStock - Number(currentStock || 0); inp.dataset.dirty = "";
+      const p = (state.products||[]).find(x => x.id === productId); if (p) p.stock = targetStock; renderAll();
+      if (delta !== 0) await sendOp("adjustStock", { productId, delta, exactStock: targetStock }).catch(()=>{});
+    }
+    function isLowStockIgnored(productId) { const arr = Array.isArray(state.ignoredLowStock) && state.ignoredLowStock.length ? state.ignoredLowStock : localIgnoredLow; return arr.includes(String(productId)); }
+    async function toggleIgnoreLowStock(productId, checked) {
+      const set = new Set(Array.isArray(state.ignoredLowStock) && state.ignoredLowStock.length ? state.ignoredLowStock : localIgnoredLow);
+      if (checked) set.add(String(productId)); else set.delete(String(productId));
+      localIgnoredLow = [...set]; localStorage.setItem("OMBOR_IGNORED_LOW", JSON.stringify(localIgnoredLow)); state.ignoredLowStock = localIgnoredLow; renderLowStockModal();
+      await sendOp("setLowStockIgnore", { productId, ignored: checked }).catch(()=>{});
+    }
+    function openLowStockModal() { document.getElementById("low-stock-modal").classList.remove("hidden"); renderLowStockModal(); }
+    function closeLowStockModal() { document.getElementById("low-stock-modal").classList.add("hidden"); }
+    function renderLowStockModal() {
+      const brand = document.getElementById("low-stock-brand")?.value || "", showIgnored = Boolean(document.getElementById("low-stock-show-ignored")?.checked);
+      const items = (state.products||[]).filter(p => (!brand || p.brand === brand) && Number(p.stock||0) < 5 && (showIgnored || !isLowStockIgnored(p.id)));
+      document.getElementById("low-stock-list").innerHTML = !items.length ? `<div class="text-center text-slate-400 py-6">5 tadan kam qolgan tovarlar yo‘q.</div>` : items.map(p => `<div class="flex justify-between items-center p-3 rounded-xl border border-slate-200 bg-slate-50"><div><b>[${esc(p.brand)}] ${esc(p.name)}</b> · <span class="text-red-600 font-black">${Number(p.stock||0)} dona</span></div><label class="flex items-center gap-1.5 text-xs font-bold"><input type="checkbox" ${isLowStockIgnored(p.id)?"checked":""} onchange="toggleIgnoreLowStock('${esc(p.id)}',this.checked)" /><span>Ro‘yxatga tushmasin</span></label></div>`).join("");
+    }
+
+    function renderKassaCarts() {
+      const today = state.today || new Date().toISOString().slice(0, 10), groups = {};
+      (state.records||[]).forEach((r, idx) => {
+        const d = formatCleanDate(r.date), t = formatCleanTime(r.time, r.date), k = r.cartId || `${r.person}__${d}__${t}__${idx}`;
+        if (!groups[k]) groups[k] = { cartId: k, date: d, time: t, brand: r.brand || "", person: r.person || "Noma'lum", items: [] };
+        groups[k].items.push(r);
+      });
+      const carts = Object.values(groups).filter(g => {
+        const allPaid = g.items.every(x => Boolean(x.paid));
+        if (kassaTab === "TODAY") return g.date === today && !allPaid;
+        if (kassaTab === "DEBT") return !allPaid && g.date && g.date < today;
+        if (kassaTab === "PAID") return allPaid;
+        return true;
+      });
+      document.getElementById("kassa-carts-container").innerHTML = !carts.length ? `<div class="text-center text-slate-400 py-6 text-xs">Savatchalar yo‘q</div>` : carts.map(g => {
+        const allPaid = g.items.every(x => Boolean(x.paid));
+        return `<div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2 text-xs"><div class="flex justify-between items-center border-b border-slate-200 pb-2"><div><b class="text-sm text-slate-900">${esc(g.person)}</b> · <span class="text-blue-600 font-bold">${esc(g.brand)}</span> · <span class="text-slate-500">${esc(g.date)} ${esc(g.time)}</span></div>${allPaid ? `<span class="text-emerald-600 font-extrabold">✓ To‘langan</span>` : `<button type="button" onclick="sendOp('payCart',{cartId:'${esc(g.cartId)}'})" class="btn-accent px-3 py-1">Savatni yopish</button>`}</div>${g.items.map((it, i) => `<div class="flex justify-between items-center px-3 py-1.5 rounded-lg bg-white border border-slate-200"><span>${i+1}. <b>${esc(it.itemName||it.name)}</b> — ${Number(it.paidQty||0)}/${Number(it.qty||0)}</span>${it.paid?`<span class="text-emerald-600 font-bold">✓</span>`:`<button type="button" onclick="sendOp('payRecord',{id:'${esc(it.id)}'})" class="btn-warn px-2 py-0.5">To‘landi</button>`}</div>`).join("")}</div>`;
+      }).join("");
+    }
+
+    function exportToExcel() { if (session?.role !== "ADMIN") return; const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.products||[]), "Baza"); XLSX.writeFile(wb, "ombor_baza.xlsx"); }
+
+    let scanBuf = "", lastScanTs = 0;
+    window.addEventListener("keydown", e => {
+      const now = Date.now(); if (now - lastScanTs > 120) scanBuf = ""; lastScanTs = now;
+      if (e.key === "Enter" && scanBuf.length >= 3) {
+        const code = scanBuf; scanBuf = "";
+        if (!document.getElementById("give-cart-modal").classList.contains("hidden")) { e.preventDefault(); addScannedToIssueCart(code); }
+        else if (!document.getElementById("add-modal").classList.contains("hidden")) { e.preventDefault(); applyScannedCodeToAddModal(code); }
+        else if (!document.getElementById("code-modal").classList.contains("hidden")) { e.preventDefault(); document.getElementById("code-input-single").value = code; }
+        return;
+      }
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) scanBuf += e.key;
+    });
+
+    applyAuthUI();
+    if (session?.token) { viewAs = session.role === "ADMIN" ? "ADMIN" : session.role; startPolling(); syncFromSheets(true); }
   </script>
 </body>
 </html>
