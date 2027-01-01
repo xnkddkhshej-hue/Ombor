@@ -202,6 +202,7 @@
           <label id="admin-stealth-wrap" class="hidden items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer" title="Admin amallari doimo izsiz (jurnalga yozilmasdan) bajariladi">
             <input id="admin-stealth" type="checkbox" checked disabled /><span>Izsiz (Admin)</span>
           </label>
+          <button type="button" id="btn-problems" onclick="openProblemsSection()" class="hidden btn-dark px-3 py-1.5 text-xs font-bold" title="Tizim muammolari (faqat Admin)">⚠️ Muammo (0)</button>
           <button type="button" id="btn-sync" onclick="syncFromSheets(true)" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Yangilash</button>
           <button type="button" id="btn-excel" onclick="exportToExcel()" class="hidden btn-dark px-3 py-1.5 text-xs font-bold">Excel</button>
           <button type="button" onclick="toggleLang()" id="btn-lang" class="btn-dark px-3 py-1.5 text-xs font-bold">RU / UZ</button>
@@ -247,12 +248,24 @@
         <button type="button" onclick="closeAdminDrawer()" class="btn-dark px-3.5 py-1.5 text-xs font-bold">✕ Yopish</button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
         <button type="button" id="adm-tab-kassa" onclick="toggleAdminSection('kassa')" class="btn-dark py-2.5 px-3 text-xs font-black sm:col-span-2">Kassa — Savatchalar (Kim nima oldi)</button>
         <button type="button" id="adm-tab-workers" onclick="toggleAdminSection('workers')" class="btn-accent py-2.5 px-3 text-xs font-black">Ishchilar</button>
         <button type="button" id="adm-tab-profiles" onclick="toggleAdminSection('profiles')" class="btn-dark py-2.5 px-3 text-xs font-black">Profil yaratish</button>
         <button type="button" id="adm-tab-creds" onclick="toggleAdminSection('creds')" class="btn-dark py-2.5 px-3 text-xs font-black">Login / Parol</button>
-        <button type="button" id="adm-btn-low" onclick="closeAdminDrawer();openLowStockModal();" class="btn-warn py-2.5 px-3 text-xs font-black col-span-2 sm:col-span-5">Kam qolgan (&lt;5)</button>
+        <button type="button" id="adm-tab-problems" onclick="toggleAdminSection('problems')" class="btn-dark py-2.5 px-3 text-xs font-black">⚠️ Muammo (0)</button>
+        <button type="button" id="adm-btn-low" onclick="closeAdminDrawer();openLowStockModal();" class="btn-warn py-2.5 px-3 text-xs font-black col-span-2 sm:col-span-6">Kam qolgan (&lt;5)</button>
+      </div>
+
+      <div id="adm-sec-problems" class="hidden space-y-3 border border-red-300 rounded-xl p-4 bg-red-50/40">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-black uppercase text-red-700">⚠️ TIZIM MUAMMOLARI (FAQAT ADMIN KO‘RADI)</h3>
+            <p class="text-[11px] text-slate-600">Muammo aniqlansa shu yerga o‘zbek tilida chiqadi. Muammo hal bo‘lishi bilan avtomatik ro‘yxatdan o‘chiriladi.</p>
+          </div>
+          <button type="button" onclick="syncFromSheets(true)" class="btn-dark px-3 py-1 text-xs font-bold">Qayta tekshirish</button>
+        </div>
+        <div id="problems-list" class="space-y-2 text-xs"></div>
       </div>
 
       <div id="adm-sec-kassa" class="hidden space-y-3 border border-amber-300 rounded-xl p-3 bg-amber-50/20">
@@ -577,7 +590,7 @@
     let lang = localStorage.getItem("OMBOR_LANG") || "uz";
     let session = JSON.parse(localStorage.getItem("OMBOR_SESSION") || "null");
     let viewAs = "ADMIN";
-    let state = { today: "", products: [], workers: [], records: [], accounts: null, profiles: [], ignoredLowStock: [], sessionPerms: null };
+    let state = { today: "", products: [], workers: [], records: [], accounts: null, profiles: [], ignoredLowStock: [], problems: [], sessionPerms: null };
     let localProfiles = JSON.parse(localStorage.getItem("OMBOR_PROFILES") || "[]");
     let localIgnoredLow = JSON.parse(localStorage.getItem("OMBOR_IGNORED_LOW") || "[]");
     let localPrices = JSON.parse(localStorage.getItem("OMBOR_PRICES") || "{}");
@@ -717,6 +730,7 @@
       document.getElementById("adm-tab-workers").classList.toggle("hidden", !isAdminFull);
       document.getElementById("adm-tab-profiles").classList.toggle("hidden", !isAdminFull);
       document.getElementById("adm-tab-creds").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("adm-tab-problems").classList.toggle("hidden", !isAdminFull);
       document.getElementById("adm-btn-low").classList.toggle("hidden", !isAdminFull);
       document.getElementById("adm-tab-kassa").classList.toggle("hidden", !(isAdminFull || perms.canViewKassa));
 
@@ -887,6 +901,7 @@
             accounts: d.accounts || null,
             profiles: Array.isArray(d.profiles) ? d.profiles : [],
             ignoredLowStock: Array.isArray(d.ignoredLowStock) ? d.ignoredLowStock : [],
+            problems: Array.isArray(d.problems) ? d.problems : [],
             sessionPerms: d.sessionPerms || null
           };
           if (d.sessionPerms && session) {
@@ -1744,6 +1759,8 @@
       document.getElementById("admin-stealth-wrap").classList.toggle("flex", actualRole === "ADMIN");
       document.getElementById("btn-sync").classList.toggle("hidden", !isAdminFull);
       document.getElementById("btn-excel").classList.toggle("hidden", !isAdminFull);
+      document.getElementById("btn-problems").classList.toggle("hidden", !isAdminFull);
+      if (isAdminFull) renderProblems();
       document.getElementById("admin-quick-bar").classList.toggle("hidden", !(isAdminFull || perms.canIssue));
       document.getElementById("btn-add-product").classList.toggle("hidden", !isAdminFull);
       document.getElementById("btn-low-stock").classList.toggle("hidden", !isAdminFull);
@@ -1939,7 +1956,7 @@
       const isAdminFull = actualRole === "ADMIN" && effRole === "ADMIN";
       if (!isAdminFull && sec !== "kassa") return;
 
-      ["kassa", "workers", "profiles", "creds"].forEach(k => {
+      ["kassa", "workers", "profiles", "creds", "problems"].forEach(k => {
         const box = document.getElementById("adm-sec-" + k), btn = document.getElementById("adm-tab-" + k);
         if (!box) return;
         if (!isAdminFull && k !== "kassa") {
@@ -1961,7 +1978,45 @@
         }
       });
       if (sec === "kassa") renderKassaCarts();
+      if (isAdminFull && sec === "problems") renderProblems();
       if (isAdminFull && (sec === "profiles" || sec === "creds")) renderProfilesList();
+    }
+
+    function openProblemsSection() {
+      if (!(session?.role === "ADMIN" && viewAs === "ADMIN")) return;
+      openAdminDrawer();
+      toggleAdminSection("problems", true);
+    }
+
+    function renderProblems() {
+      const isAdminFull = session?.role === "ADMIN" && viewAs === "ADMIN";
+      const topBtn = document.getElementById("btn-problems");
+      const tabBtn = document.getElementById("adm-tab-problems");
+      const listEl = document.getElementById("problems-list");
+      if (!isAdminFull) {
+        if (topBtn) topBtn.classList.add("hidden");
+        if (tabBtn) tabBtn.classList.add("hidden");
+        return;
+      }
+      const probs = Array.isArray(state.problems) ? state.problems : [];
+      const count = probs.length;
+      if (topBtn) {
+        topBtn.textContent = count > 0 ? `⚠️ Muammo (${count})` : `✓ Muammo (0)`;
+        topBtn.className = count > 0
+          ? "bg-red-600 hover:bg-red-700 text-white rounded-lg px-3 py-1.5 text-xs font-black animate-pulse"
+          : "btn-dark px-3 py-1.5 text-xs font-bold text-emerald-700";
+      }
+      if (tabBtn) {
+        tabBtn.textContent = count > 0 ? `⚠️ Muammo (${count})` : `✓ Muammo (0)`;
+      }
+      if (listEl) {
+        listEl.innerHTML = !count
+          ? `<div class="text-center py-6 px-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-xs">✓ Hozircha tizimda hech qanday muammo yo‘q!</div>`
+          : probs.map((pr, idx) => `<div class="p-3 rounded-xl bg-white border-2 border-red-300 space-y-1">
+              <div class="font-black text-red-700">${idx + 1}. ${esc(pr.title || "Muammo")}</div>
+              <div class="text-xs font-semibold text-slate-800">${esc(pr.detail || "")}</div>
+            </div>`).join("");
+      }
     }
 
     async function editWorker(idx) {
