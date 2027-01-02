@@ -176,12 +176,12 @@
       }
       #print-root {
         display: block !important;
-        width: 48mm !important;
+        width: var(--lbl-page-w, 48mm) !important;
         margin: 0 !important;
         padding: 0 !important;
       }
       #print-root .label-40x30 {
-        width: 48mm !important;
+        width: var(--lbl-page-w, 48mm) !important;
         height: 30mm !important;
         margin: 0 !important;
         padding: 0.8mm 2.2mm 1.2mm 2.2mm !important;
@@ -524,13 +524,22 @@
   <div id="print-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <h3 class="text-base font-black">Chop etish (40mm × 30mm)</h3>
+        <h3 id="print-modal-title" class="text-base font-black">Chop etish (50mm × 30mm)</h3>
         <button type="button" onclick="closePrintModal()" class="btn-dark px-3 py-1 text-xs font-bold">✕</button>
       </div>
 
       <div class="flex items-center justify-center py-4 bg-slate-200/70 rounded-xl overflow-hidden" style="min-height: 195px;">
         <div style="zoom: 1.55;">
           <div id="preview-label-slot"></div>
+        </div>
+      </div>
+
+      <input type="hidden" id="print-size" value="50x30" />
+      <div>
+        <label class="text-[11px] font-bold text-slate-600">Qog‘oz (chek) o‘lchami:</label>
+        <div class="grid grid-cols-2 gap-2 mt-1">
+          <button type="button" id="size-btn-40x30" onclick="setPrintSize('40x30')" class="btn-dark py-2 px-3 text-xs font-black">40 × 30 mm</button>
+          <button type="button" id="size-btn-50x30" onclick="setPrintSize('50x30')" class="btn-accent py-2 px-3 text-xs font-black">50 × 30 mm</button>
         </div>
       </div>
 
@@ -1764,22 +1773,59 @@
       sanitizePrintCopies();
     }
 
+    function getPrintSize() {
+      const s = localStorage.getItem("OMBOR_LABEL_SIZE") || "50x30";
+      return s === "40x30" ? "40x30" : "50x30";
+    }
+    function applyPrintSizeCss(sz) {
+      const pageW = sz === "40x30" ? "40mm" : "48mm";
+      const labelTitle = sz === "40x30" ? "40mm × 30mm" : "50mm × 30mm";
+      document.documentElement.style.setProperty("--lbl-page-w", pageW);
+      let dyn = document.getElementById("dynamic-page-style");
+      if (!dyn) {
+        dyn = document.createElement("style");
+        dyn.id = "dynamic-page-style";
+        document.head.appendChild(dyn);
+      }
+      dyn.textContent = `@media print { @page { size: ${pageW} 30mm; margin: 0mm; } html, body { width: ${pageW} !important; } }`;
+      const titleEl = document.getElementById("print-modal-title");
+      if (titleEl) titleEl.textContent = `Chop etish (${labelTitle})`;
+      const inp = document.getElementById("print-size");
+      if (inp) inp.value = sz;
+      const b40 = document.getElementById("size-btn-40x30");
+      const b50 = document.getElementById("size-btn-50x30");
+      if (b40) b40.className = (sz === "40x30" ? "btn-accent" : "btn-dark") + " py-2 px-3 text-xs font-black";
+      if (b50) b50.className = (sz === "50x30" ? "btn-accent" : "btn-dark") + " py-2 px-3 text-xs font-black";
+    }
+    function setPrintSize(sz) {
+      const valid = sz === "40x30" ? "40x30" : "50x30";
+      try { localStorage.setItem("OMBOR_LABEL_SIZE", valid); } catch (e) {}
+      applyPrintSizeCss(valid);
+      renderPrintPreview();
+    }
+
     function sanitizePrintCopies() {
       const inp = document.getElementById("print-copies");
       let val = Math.trunc(Number(inp.value) || 1);
       if (val < 1) val = 1;
       if (val > 500) val = 500;
+      const sz = getPrintSize();
+      const szTxt = sz === "40x30" ? "40×30 mm" : "50×30 mm";
       const info = document.getElementById("print-info");
-      if (info) info.textContent = `Aynan ${val} ta 40×30 mm etiketka chop etiladi.`;
+      if (info) info.textContent = `Aynan ${val} ta ${szTxt} etiketka chop etiladi.`;
       return val;
     }
 
     function renderPrintPreview() {
       if (!activePrintProduct) return;
       const mode = document.getElementById("print-mode").value === "qr" ? "qr" : "bc";
+      const sz = getPrintSize();
       const slot = document.getElementById("preview-label-slot");
       slot.innerHTML = "";
-      slot.appendChild(buildLabelElement(activePrintProduct, mode));
+      const lbl = buildLabelElement(activePrintProduct, mode);
+      lbl.style.width = sz === "40x30" ? "40mm" : "48mm";
+      lbl.style.padding = sz === "40x30" ? "0.8mm 1.0mm 1.0mm 1.0mm" : "0.8mm 2.2mm 1.2mm 2.2mm";
+      slot.appendChild(lbl);
       sanitizePrintCopies();
     }
 
@@ -1804,6 +1850,7 @@
       if (!p) return;
       activePrintProduct = p;
       document.getElementById("print-copies").value = "1";
+      applyPrintSizeCss(getPrintSize());
       applyLabelShiftX();
       setPrintMode("bc");
       document.getElementById("print-modal").classList.remove("hidden");
@@ -1818,11 +1865,16 @@
       if (!activePrintProduct) return;
       const copies = sanitizePrintCopies();
       const mode = document.getElementById("print-mode").value === "qr" ? "qr" : "bc";
+      const sz = getPrintSize();
+      applyPrintSizeCss(sz);
       const root = document.getElementById("print-root");
       root.innerHTML = "";
 
       for (let i = 0; i < copies; i++) {
-        root.appendChild(buildLabelElement(activePrintProduct, mode));
+        const lbl = buildLabelElement(activePrintProduct, mode);
+        lbl.style.width = sz === "40x30" ? "40mm" : "48mm";
+        lbl.style.padding = sz === "40x30" ? "0.8mm 1.0mm 1.0mm 1.0mm" : "0.8mm 2.2mm 1.2mm 2.2mm";
+        root.appendChild(lbl);
       }
 
       const imgs = Array.from(root.querySelectorAll("img"));
