@@ -29,11 +29,11 @@
     html.theme-light .counter-card { background: #f3f6fa; border-color: #dbe3ee; }
     .counter-card { background: rgba(15, 23, 42, 0.72); border: 1px solid #334155; border-radius: 0.85rem; padding: 0.95rem 1.1rem; }
 
-    /* ===== 40x30 mm ETIKETKA STILI (203 DPI TERMOPRINTER UCHUN ANIQ VA XIRASIZ) ===== */
+    /* ===== 40x30 mm ETIKETKA STILI (40 MM TO'LIQ ENI, XIRASIZ, MATNSIZ SHTRIX-KOD) ===== */
     .label-40x30 {
       width: 40mm;
       height: 30mm;
-      padding: 0.6mm 0.8mm 0.5mm 0.8mm;
+      padding: 0.8mm 0.9mm 1.2mm 0.9mm;
       box-sizing: border-box;
       background: #ffffff;
       color: #000000;
@@ -50,18 +50,20 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 0.25mm;
+      gap: 0.35mm;
       flex-shrink: 0;
+      width: 100%;
     }
     .lbl-brand {
       font-weight: 900;
-      font-size: 13.5pt;
+      font-size: 12.5pt;
       line-height: 0.98;
-      letter-spacing: 0.4mm;
+      letter-spacing: 0.35mm;
       text-transform: uppercase;
       color: #000000;
       white-space: nowrap;
       overflow: hidden;
+      max-width: 100%;
     }
     .lbl-name {
       font-weight: 800;
@@ -77,9 +79,9 @@
     }
     .lbl-art {
       font-weight: 900;
-      font-size: 10pt;
+      font-size: 9.6pt;
       line-height: 1.02;
-      letter-spacing: 0.15mm;
+      letter-spacing: 0.12mm;
       color: #000000;
       white-space: nowrap;
       overflow: hidden;
@@ -88,20 +90,18 @@
     }
     .lbl-codes {
       flex: 1;
-      min-height: 13mm;
+      min-height: 11mm;
       display: flex;
       align-items: stretch;
       justify-content: center;
-      gap: 1mm;
       width: 100%;
       overflow: hidden;
-      margin-top: 0.4mm;
+      margin-top: 0.8mm;
     }
     .lbl-codes.mode-bc-only {
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: flex-end;
-      gap: 0.25mm;
     }
     .lbl-codes.mode-qr-only {
       justify-content: center;
@@ -110,41 +110,29 @@
     .lbl-bc-wrap {
       flex: 1;
       width: 100%;
+      height: 100%;
       min-width: 0;
       min-height: 10mm;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: stretch;
+      justify-content: stretch;
       overflow: hidden;
       background: #ffffff;
     }
     .lbl-bc-wrap img,
     .lbl-bc-wrap canvas {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: 100%;
+      width: 100% !important;
+      height: 100% !important;
       display: block;
+      object-fit: fill;
       image-rendering: -moz-crisp-edges;
       image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
-    .lbl-bc-text {
-      font-family: "Courier New", Courier, monospace;
-      font-size: 6.8pt;
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: 0.25mm;
-      color: #000000;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
     .lbl-qr-wrap {
-      width: 13mm;
-      height: 13mm;
+      width: 16.5mm;
+      height: 16.5mm;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -152,8 +140,8 @@
       overflow: hidden;
     }
     .lbl-codes.mode-qr-only .lbl-qr-wrap {
-      width: 15.5mm;
-      height: 15.5mm;
+      width: 17.5mm;
+      height: 17.5mm;
     }
     .lbl-qr-wrap canvas,
     .lbl-qr-wrap img {
@@ -530,7 +518,7 @@
     </div>
   </div>
 
-  <!-- 40x30 mm CHOP ETISH MODALI (NUSXA SONI + REJIM + KATTA PREVIEW!) -->
+  <!-- 40x30 mm CHOP ETISH MODALI (2 TA KATTA REJIM TUGMASI + TO'LIQ PREVIEW) -->
   <div id="print-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="panel-box max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -538,32 +526,28 @@
         <button type="button" onclick="closePrintModal()" class="btn-dark px-3 py-1 text-xs font-bold">✕</button>
       </div>
 
-      <div class="flex items-center justify-center py-6 bg-slate-200/70 rounded-xl overflow-hidden">
-        <div style="transform: scale(1.65); transform-origin: center;">
+      <div class="flex items-center justify-center py-4 bg-slate-200/70 rounded-xl overflow-hidden" style="min-height: 195px;">
+        <div style="zoom: 1.55;">
           <div id="preview-label-slot"></div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="print-copies" class="text-[11px] font-bold text-slate-600">Nechta chop etilsin (nusxa):</label>
-          <div class="flex items-center gap-1 mt-1">
-            <button type="button" onclick="stepPrintCopies(-1)" class="btn-dark w-9 h-10 text-base font-black">−</button>
-            <input id="print-copies" type="number" min="1" max="500" value="1" oninput="sanitizePrintCopies()" class="flex-1 min-w-0 h-10 border border-slate-300 rounded-lg px-2 text-sm font-black text-center text-slate-900 bg-white" />
-            <button type="button" onclick="stepPrintCopies(1)" class="btn-dark w-9 h-10 text-base font-black">+</button>
-          </div>
-        </div>
-        <div>
-          <label for="print-mode" class="text-[11px] font-bold text-slate-600">Kod ko‘rinishi:</label>
-          <select id="print-mode" onchange="renderPrintPreview()" class="w-full h-10 mt-1 border border-slate-300 rounded-lg px-2.5 text-xs font-bold text-slate-900 bg-white">
-            <option value="bc" selected>Faqat Shtrix (eng aniq)</option>
-            <option value="both">Shtrix + QR (ikkalasi)</option>
-            <option value="qr">Faqat QR (eng katta)</option>
-          </select>
+      <input type="hidden" id="print-mode" value="bc" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="mode-btn-bc" onclick="setPrintMode('bc')" class="btn-accent py-2.5 px-3 text-xs font-black">▌▌▌ Katta Shtrix-kod</button>
+        <button type="button" id="mode-btn-qr" onclick="setPrintMode('qr')" class="btn-dark py-2.5 px-3 text-xs font-black">▦ Katta QR-kod</button>
+      </div>
+
+      <div>
+        <label for="print-copies" class="text-[11px] font-bold text-slate-600">Nechta chop etilsin (nusxa):</label>
+        <div class="flex items-center gap-1.5 mt-1">
+          <button type="button" onclick="stepPrintCopies(-1)" class="btn-dark w-10 h-10 text-base font-black">−</button>
+          <input id="print-copies" type="number" min="1" max="500" value="1" oninput="sanitizePrintCopies()" class="flex-1 min-w-0 h-10 border border-slate-300 rounded-lg px-2 text-sm font-black text-center text-slate-900 bg-white" />
+          <button type="button" onclick="stepPrintCopies(1)" class="btn-dark w-10 h-10 text-base font-black">+</button>
         </div>
       </div>
 
-      <p id="print-info" class="text-[11px] text-center font-semibold text-slate-500">1 ta 40×30 mm etiketka chop etiladi.</p>
+      <p id="print-info" class="text-[11px] text-center font-semibold text-slate-500">Aynan 1 ta 40×30 mm etiketka chop etiladi.</p>
 
       <div class="flex gap-2">
         <button type="button" onclick="executePrint40x30()" class="btn-accent flex-1 py-2.5 text-sm">🖨 Chop etish</button>
@@ -1636,41 +1620,44 @@
       await sendOp("deleteProduct", { productId });
     }
 
-    // ===== 40x30 mm ETIKETKA GENERATSIYA (203 DPI 1-BIT CHIZIQLI, XIRASIZ SHTRIX-KOD) =====
-    function renderCrispBarcodeDataUrl(codeVal, maxTargetDots) {
-      // JsBarcode orqali aniq BUTUN (integer) bar width bilan Canvas ga chizib,
-      // har bir pikselni 100% qora (#000000) yoki 100% oq (#ffffff) qilamiz.
-      // Natijada 203 dpi termoprinterda chiziqlar aslo yopishib ketmaydi va xira chiqmaydi!
+    // ===== 40x30 mm ETIKETKA GENERATSIYA (40 MM TO'LIQ ENI, 1-BIT CHIZIQLI, XIRASIZ SHTRIX-KOD) =====
+    function renderCrispBarcodeDataUrl(codeVal) {
+      // High-res 1-bit PNG: chekning chapidan o'ngigacha to'liq cho'zilib,
+      // 203 dpi termoprinterda kulrang pikselsiz, bir-biriga yopishmasdan aniq chiqadi!
       const rawCanvas = document.createElement("canvas");
-      const tryWidths = [3, 2, 1];
-      let chosen = null;
-      for (const w of tryWidths) {
-        try {
-          JsBarcode(rawCanvas, codeVal, {
-            format: "CODE128",
-            displayValue: false,
-            lineColor: "#000000",
-            background: "#ffffff",
-            width: w,
-            height: 96,
-            margin: 6
-          });
-          chosen = { width: rawCanvas.width, height: rawCanvas.height, w };
-          if (rawCanvas.width <= maxTargetDots) break;
-        } catch (e) {}
-      }
-      if (!chosen) return "";
-      const ctx = rawCanvas.getContext("2d");
-      const img = ctx.getImageData(0, 0, rawCanvas.width, rawCanvas.height);
+      try {
+        JsBarcode(rawCanvas, codeVal, {
+          format: "CODE128",
+          displayValue: false,
+          lineColor: "#000000",
+          background: "#ffffff",
+          width: 4,
+          height: 120,
+          margin: 2
+        });
+      } catch (e) { return ""; }
+
+      const targetW = 620;
+      const targetH = 120;
+      const out = document.createElement("canvas");
+      out.width = targetW;
+      out.height = targetH;
+      const octx = out.getContext("2d");
+      octx.fillStyle = "#ffffff";
+      octx.fillRect(0, 0, targetW, targetH);
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(rawCanvas, 0, 0, targetW, targetH);
+
+      // Qat'iy 1-bit threshold: kulrang piksellar yo'qoladi, chiziqlar tiniq bo'ladi
+      const img = octx.getImageData(0, 0, targetW, targetH);
       const d = img.data;
-      // Qat'iy 1-bit threshold: kulrang piksellar butunlay yo'qoladi
       for (let i = 0; i < d.length; i += 4) {
         const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-        const v = lum < 160 ? 0 : 255;
+        const v = lum < 150 ? 0 : 255;
         d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
       }
-      ctx.putImageData(img, 0, 0);
-      return rawCanvas.toDataURL("image/png");
+      octx.putImageData(img, 0, 0);
+      return out.toDataURL("image/png");
     }
 
     function buildLabelElement(p, mode) {
@@ -1693,30 +1680,45 @@
       const nameEl = document.createElement("div");
       nameEl.className = "lbl-name";
       nameEl.textContent = nameStr;
-      if (nameStr.length > 34) nameEl.style.fontSize = "6.8pt";
-      else if (nameStr.length > 22) nameEl.style.fontSize = "7.6pt";
+      // Uzun nom bo'lsa bir-biriga tushib qolmasligi uchun avtomatik kichraytirish
+      if (nameStr.length > 48) nameEl.style.fontSize = "5.8pt";
+      else if (nameStr.length > 34) nameEl.style.fontSize = "6.5pt";
+      else if (nameStr.length > 22) nameEl.style.fontSize = "7.4pt";
       top.appendChild(nameEl);
 
       if (artStr && artStr !== "-") {
         const artEl = document.createElement("div");
         artEl.className = "lbl-art";
         artEl.textContent = artStr;
-        if (artStr.length > 20) artEl.style.fontSize = "8pt";
-        else if (artStr.length > 14) artEl.style.fontSize = "9pt";
+        if (artStr.length > 26) artEl.style.fontSize = "6.2pt";
+        else if (artStr.length > 20) artEl.style.fontSize = "7.2pt";
+        else if (artStr.length > 15) artEl.style.fontSize = "8.2pt";
         top.appendChild(artEl);
       }
 
       wrap.appendChild(top);
 
       const codesRow = document.createElement("div");
-      codesRow.className = "lbl-codes" + (mode === "bc" ? " mode-bc-only" : mode === "qr" ? " mode-qr-only" : "");
+      codesRow.className = "lbl-codes " + (mode === "qr" ? "mode-qr-only" : "mode-bc-only");
 
-      if (mode === "both" || mode === "bc") {
+      if (mode === "qr") {
+        const qrWrap = document.createElement("div");
+        qrWrap.className = "lbl-qr-wrap";
+        try {
+          new QRCode(qrWrap, {
+            text: qrVal,
+            width: 240,
+            height: 240,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch (e) {}
+        codesRow.appendChild(qrWrap);
+      } else {
         const bcWrap = document.createElement("div");
         bcWrap.className = "lbl-bc-wrap";
-        // 40mm @ 203dpi ≈ 320 dots (to'liq eni ~300 dot; QR bilan bo'lsa ~195 dot)
-        const maxDots = mode === "bc" ? 304 : 196;
-        const dataUrl = renderCrispBarcodeDataUrl(bcVal, maxDots);
+        const dataUrl = renderCrispBarcodeDataUrl(bcVal);
         if (dataUrl) {
           const imgEl = document.createElement("img");
           imgEl.src = dataUrl;
@@ -1724,33 +1726,21 @@
           bcWrap.appendChild(imgEl);
         }
         codesRow.appendChild(bcWrap);
-
-        if (mode === "bc") {
-          const txtEl = document.createElement("div");
-          txtEl.className = "lbl-bc-text";
-          txtEl.textContent = bcVal;
-          codesRow.appendChild(txtEl);
-        }
-      }
-
-      if (mode === "both" || mode === "qr") {
-        const qrWrap = document.createElement("div");
-        qrWrap.className = "lbl-qr-wrap";
-        try {
-          new QRCode(qrWrap, {
-            text: qrVal,
-            width: 180,
-            height: 180,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } catch (e) {}
-        codesRow.appendChild(qrWrap);
       }
 
       wrap.appendChild(codesRow);
       return wrap;
+    }
+
+    function setPrintMode(mode) {
+      const m = mode === "qr" ? "qr" : "bc";
+      const inp = document.getElementById("print-mode");
+      if (inp) inp.value = m;
+      const bBc = document.getElementById("mode-btn-bc");
+      const bQr = document.getElementById("mode-btn-qr");
+      if (bBc) bBc.className = (m === "bc" ? "btn-accent" : "btn-dark") + " py-2.5 px-3 text-xs font-black";
+      if (bQr) bQr.className = (m === "qr" ? "btn-accent" : "btn-dark") + " py-2.5 px-3 text-xs font-black";
+      renderPrintPreview();
     }
 
     function stepPrintCopies(delta) {
@@ -1775,7 +1765,7 @@
 
     function renderPrintPreview() {
       if (!activePrintProduct) return;
-      const mode = document.getElementById("print-mode").value || "bc";
+      const mode = document.getElementById("print-mode").value === "qr" ? "qr" : "bc";
       const slot = document.getElementById("preview-label-slot");
       slot.innerHTML = "";
       slot.appendChild(buildLabelElement(activePrintProduct, mode));
@@ -1787,9 +1777,7 @@
       if (!p) return;
       activePrintProduct = p;
       document.getElementById("print-copies").value = "1";
-      const modeEl = document.getElementById("print-mode");
-      if (modeEl && !modeEl.value) modeEl.value = "bc";
-      renderPrintPreview();
+      setPrintMode("bc");
       document.getElementById("print-modal").classList.remove("hidden");
     }
 
@@ -1801,7 +1789,7 @@
     function executePrint40x30() {
       if (!activePrintProduct) return;
       const copies = sanitizePrintCopies();
-      const mode = document.getElementById("print-mode").value || "bc";
+      const mode = document.getElementById("print-mode").value === "qr" ? "qr" : "bc";
       const root = document.getElementById("print-root");
       root.innerHTML = "";
 
@@ -1809,7 +1797,6 @@
         root.appendChild(buildLabelElement(activePrintProduct, mode));
       }
 
-      // Rasmlar (PNG shtrix-kod va QR) to'liq yuklangandan keyin chop etamiz
       const imgs = Array.from(root.querySelectorAll("img"));
       Promise.all(imgs.map(img => img.complete ? null : new Promise(res => { img.onload = img.onerror = res; }))).then(() => {
         setTimeout(() => {
