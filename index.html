@@ -121,10 +121,11 @@
     }
     .lbl-bc-wrap img,
     .lbl-bc-wrap canvas {
-      width: 100% !important;
-      height: 100% !important;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 100%;
       display: block;
-      object-fit: fill;
       image-rendering: -moz-crisp-edges;
       image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
@@ -1640,47 +1641,53 @@
       await sendOp("deleteProduct", { productId });
     }
 
-    // ===== 40x30 mm ETIKETKA GENERATSIYA (40 MM TO'LIQ ENI, 1-BIT CHIZIQLI, XIRASIZ SHTRIX-KOD) =====
-    function renderCrispBarcodeDataUrl(codeVal) {
-      // High-res 1-bit PNG: chekning chapidan o'ngigacha to'liq cho'zilib,
-      // 203 dpi termoprinterda kulrang pikselsiz, bir-biriga yopishmasdan aniq chiqadi!
+    // ===== 40x30 / 50x30 mm ETIKETKA (EXACT 203 DPI BUTUN NUQTA, CHIZIQLAR YOPISHMAYDI) =====
+    function renderCrispBarcodeDataUrl(codeVal, sizeKey) {
+      // DeTong P1 / iTech T1 = 203 DPI (8 dots/mm):
+      //   40x30 mm -> 320 dot kenglik (foydali ~312 dot)
+      //   50x30 mm -> 384 dot kenglik (foydali ~376 dot)
+      // MUHIM: Hech qachon kasr (resample) cho'zish qilinmaydi!
+      // Har bir chiziq va bo'sh joy ANIQ butun son nuqta (3, 2 yoki 1 dot) bo'ladi ->
+      // chiziqlar bir-biriga ASLO yopishib ketmaydi va skaner birinchi urishda o'qiydi!
+      const maxDots = sizeKey === "40x30" ? 312 : 376;
+      const cleanCode = String(codeVal || "").trim();
+      if (!cleanCode) return "";
+
       const rawCanvas = document.createElement("canvas");
-      try {
-        JsBarcode(rawCanvas, codeVal, {
-          format: "CODE128",
-          displayValue: false,
-          lineColor: "#000000",
-          background: "#ffffff",
-          width: 4,
-          height: 120,
-          margin: 2
-        });
-      } catch (e) { return ""; }
+      const tryWidths = [3, 2, 1];
+      let ok = false;
+      for (const w of tryWidths) {
+        try {
+          JsBarcode(rawCanvas, cleanCode, {
+            format: "CODE128",
+            displayValue: false,
+            lineColor: "#000000",
+            background: "#ffffff",
+            width: w,
+            height: 108,
+            margin: w * 3 // Skaner uchun toza oq quiet zone
+          });
+          ok = true;
+          if (rawCanvas.width <= maxDots) break;
+        } catch (e) {}
+      }
+      if (!ok || !rawCanvas.width) return "";
 
-      const targetW = 620;
-      const targetH = 120;
-      const out = document.createElement("canvas");
-      out.width = targetW;
-      out.height = targetH;
-      const octx = out.getContext("2d");
-      octx.fillStyle = "#ffffff";
-      octx.fillRect(0, 0, targetW, targetH);
-      octx.imageSmoothingEnabled = false;
-      octx.drawImage(rawCanvas, 0, 0, targetW, targetH);
-
-      // Qat'iy 1-bit threshold: kulrang piksellar yo'qoladi, chiziqlar tiniq bo'ladi
-      const img = octx.getImageData(0, 0, targetW, targetH);
+      // Qat'iy 1-bit threshold: kulrang piksellar butunlay yo'qoladi (#000000 yoki #FFFFFF)
+      const ctx = rawCanvas.getContext("2d");
+      const img = ctx.getImageData(0, 0, rawCanvas.width, rawCanvas.height);
       const d = img.data;
       for (let i = 0; i < d.length; i += 4) {
         const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-        const v = lum < 150 ? 0 : 255;
+        const v = lum < 128 ? 0 : 255;
         d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
       }
-      octx.putImageData(img, 0, 0);
-      return out.toDataURL("image/png");
+      ctx.putImageData(img, 0, 0);
+      return rawCanvas.toDataURL("image/png");
     }
 
-    function buildLabelElement(p, mode) {
+    function buildLabelElement(p, mode, sizeKey) {
+      const sz = sizeKey || getPrintSize();
       const bcVal = String(p.barcode || p.qrCode || p.id || "").trim();
       const qrVal = String(p.qrCode || p.barcode || p.id || "").trim();
       const nameStr = String(p.name || "").trim();
@@ -1688,19 +1695,26 @@
 
       const wrap = document.createElement("div");
       wrap.className = "label-40x30";
+      wrap.style.width = sz === "40x30" ? "40mm" : "48mm";
+      wrap.style.padding = sz === "40x30" ? "0.7mm 0.8mm 1.0mm 0.8mm" : "0.7mm 1.0mm 1.0mm 1.0mm";
 
       const top = document.createElement("div");
       top.className = "lbl-top";
 
       const brandEl = document.createElement("div");
       brandEl.className = "lbl-brand";
+      brandEl.style.fontFamily = "Arial, Helvetica, sans-serif";
+      brandEl.style.fontWeight = "900";
+      brandEl.style.fontSmooth = "never";
+      brandEl.style.webkitFontSmoothing = "none";
       brandEl.textContent = norm(p.brand) || "OMBOR";
       top.appendChild(brandEl);
 
       const nameEl = document.createElement("div");
       nameEl.className = "lbl-name";
+      nameEl.style.fontFamily = "Arial, Helvetica, sans-serif";
+      nameEl.style.webkitFontSmoothing = "none";
       nameEl.textContent = nameStr;
-      // Uzun nom bo'lsa bir-biriga tushib qolmasligi uchun avtomatik kichraytirish
       if (nameStr.length > 48) nameEl.style.fontSize = "5.8pt";
       else if (nameStr.length > 34) nameEl.style.fontSize = "6.5pt";
       else if (nameStr.length > 22) nameEl.style.fontSize = "7.4pt";
@@ -1709,6 +1723,8 @@
       if (artStr && artStr !== "-") {
         const artEl = document.createElement("div");
         artEl.className = "lbl-art";
+        artEl.style.fontFamily = "Arial, Helvetica, sans-serif";
+        artEl.style.webkitFontSmoothing = "none";
         artEl.textContent = artStr;
         if (artStr.length > 26) artEl.style.fontSize = "6.2pt";
         else if (artStr.length > 20) artEl.style.fontSize = "7.2pt";
@@ -1720,6 +1736,7 @@
 
       const codesRow = document.createElement("div");
       codesRow.className = "lbl-codes " + (mode === "qr" ? "mode-qr-only" : "mode-bc-only");
+      codesRow.style.alignItems = "center";
 
       if (mode === "qr") {
         const qrWrap = document.createElement("div");
@@ -1738,7 +1755,9 @@
       } else {
         const bcWrap = document.createElement("div");
         bcWrap.className = "lbl-bc-wrap";
-        const dataUrl = renderCrispBarcodeDataUrl(bcVal);
+        bcWrap.style.justifyContent = "center";
+        bcWrap.style.alignItems = "center";
+        const dataUrl = renderCrispBarcodeDataUrl(bcVal, sz);
         if (dataUrl) {
           const imgEl = document.createElement("img");
           imgEl.src = dataUrl;
@@ -1822,9 +1841,7 @@
       const sz = getPrintSize();
       const slot = document.getElementById("preview-label-slot");
       slot.innerHTML = "";
-      const lbl = buildLabelElement(activePrintProduct, mode);
-      lbl.style.width = sz === "40x30" ? "40mm" : "48mm";
-      lbl.style.padding = sz === "40x30" ? "0.8mm 1.0mm 1.0mm 1.0mm" : "0.8mm 2.2mm 1.2mm 2.2mm";
+      const lbl = buildLabelElement(activePrintProduct, mode, sz);
       slot.appendChild(lbl);
       sanitizePrintCopies();
     }
@@ -1871,9 +1888,7 @@
       root.innerHTML = "";
 
       for (let i = 0; i < copies; i++) {
-        const lbl = buildLabelElement(activePrintProduct, mode);
-        lbl.style.width = sz === "40x30" ? "40mm" : "48mm";
-        lbl.style.padding = sz === "40x30" ? "0.8mm 1.0mm 1.0mm 1.0mm" : "0.8mm 2.2mm 1.2mm 2.2mm";
+        const lbl = buildLabelElement(activePrintProduct, mode, sz);
         root.appendChild(lbl);
       }
 
