@@ -121,11 +121,10 @@
     }
     .lbl-bc-wrap img,
     .lbl-bc-wrap canvas {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
+      width: 100%;
       height: 100%;
       display: block;
+      object-fit: fill;
       image-rendering: -moz-crisp-edges;
       image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
@@ -1641,48 +1640,68 @@
       await sendOp("deleteProduct", { productId });
     }
 
-    // ===== 40x30 / 50x30 mm ETIKETKA (EXACT 203 DPI BUTUN NUQTA, CHIZIQLAR YOPISHMAYDI) =====
+    // ===== 40x30 / 50x30 mm ETIKETKA (203 DPI + ORASI OCHIQ "BWR" TERMOPRINTER TEXNOLOGIYASI) =====
     function renderCrispBarcodeDataUrl(codeVal, sizeKey) {
-      // DeTong P1 / iTech T1 = 203 DPI (8 dots/mm):
-      //   40x30 mm -> 320 dot kenglik (foydali ~312 dot)
-      //   50x30 mm -> 384 dot kenglik (foydali ~376 dot)
-      // MUHIM: Hech qachon kasr (resample) cho'zish qilinmaydi!
-      // Har bir chiziq va bo'sh joy ANIQ butun son nuqta (3, 2 yoki 1 dot) bo'ladi ->
-      // chiziqlar bir-biriga ASLO yopishib ketmaydi va skaner birinchi urishda o'qiydi!
-      const maxDots = sizeKey === "40x30" ? 312 : 376;
+      // Termoprinterda qora siyoh issiqda yonga yoyilib, oq oraliqni yopib qo'yadi.
+      // SHUNING UCHUN Bar Width Reduction (BWR) ishlatamiz:
+      // har bir QORA chiziqni chap va o'ngdan ingichkaroq qilamiz,
+      // natijada OQ oraliqlar keng va OCHIQ chiqadi -> scanner pult 1-urishda o'qiydi!
       const cleanCode = String(codeVal || "").trim();
       if (!cleanCode) return "";
 
       const rawCanvas = document.createElement("canvas");
-      const tryWidths = [3, 2, 1];
-      let ok = false;
-      for (const w of tryWidths) {
-        try {
-          JsBarcode(rawCanvas, cleanCode, {
-            format: "CODE128",
-            displayValue: false,
-            lineColor: "#000000",
-            background: "#ffffff",
-            width: w,
-            height: 108,
-            margin: w * 3 // Skaner uchun toza oq quiet zone
-          });
-          ok = true;
-          if (rawCanvas.width <= maxDots) break;
-        } catch (e) {}
-      }
-      if (!ok || !rawCanvas.width) return "";
+      try {
+        JsBarcode(rawCanvas, cleanCode, {
+          format: "CODE128",
+          displayValue: false,
+          lineColor: "#000000",
+          background: "#ffffff",
+          width: 4,      // 1 modul = 4 px (yuqori aniqlik, BWR uchun)
+          height: 112,
+          margin: 8      // Toza oq chekka (quiet zone)
+        });
+      } catch (e) { return ""; }
 
-      // Qat'iy 1-bit threshold: kulrang piksellar butunlay yo'qoladi (#000000 yoki #FFFFFF)
+      const w = rawCanvas.width;
+      const h = rawCanvas.height;
       const ctx = rawCanvas.getContext("2d");
-      const img = ctx.getImageData(0, 0, rawCanvas.width, rawCanvas.height);
-      const d = img.data;
-      for (let i = 0; i < d.length; i += 4) {
-        const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-        const v = lum < 128 ? 0 : 255;
-        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+      const src = ctx.getImageData(0, 0, w, h);
+      const sd = src.data;
+
+      // 1) 1-bit qora/oq massiv (true = qora, false = oq)
+      const isBlack = new Uint8Array(w);
+      const midRowOffset = Math.floor(h / 2) * w * 4;
+      for (let x = 0; x < w; x++) {
+        isBlack[x] = sd[midRowOffset + x * 4] < 128 ? 1 : 0;
       }
-      ctx.putImageData(img, 0, 0);
+
+      // 2) BWR: qora chiziqning har bir chap chetini 1 px oqqa suramiz (faqat 3+ px chiziqlarda),
+      //    shunda 1-modul chiziq ham ko'rinadi, oq oraliqlar esa KENG VA OCHIQ bo'ladi!
+      const outBlack = new Uint8Array(w);
+      for (let x = 0; x < w; x++) {
+        if (!isBlack[x]) {
+          outBlack[x] = 0;
+        } else {
+          const leftIsWhite = (x === 0) || !isBlack[x - 1];
+          // Har bir qora chiziqning chap chetidagi 1 pikselli issiqlik yoyilishini olib tashlaymiz
+          outBlack[x] = leftIsWhite ? 0 : 1;
+        }
+      }
+
+      // 3) Natijani tiniq 1-bit #000000 / #FFFFFF PNG ga yozamiz
+      const outImg = ctx.createImageData(w, h);
+      const od = outImg.data;
+      for (let x = 0; x < w; x++) {
+        const v = outBlack[x] ? 0 : 255;
+        for (let y = 0; y < h; y++) {
+          const idx = (y * w + x) * 4;
+          od[idx] = v;
+          od[idx + 1] = v;
+          od[idx + 2] = v;
+          od[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(outImg, 0, 0);
       return rawCanvas.toDataURL("image/png");
     }
 
